@@ -1,6 +1,6 @@
 'use strict'
 // Repository privato con i dati. La chiave deve avere accesso solo a questo.
-const API='https://api.github.com/repos/HL99s/manga-dati', FILE=API+'/contents/collezione.json'
+const API='https://api.github.com/repos/HL99s/libreria-dati', FILE=API+'/contents/collezione.json'
 const $=id=>document.getElementById(id)
 
 // ---- dati ----
@@ -100,7 +100,7 @@ $('fChiave').addEventListener('submit',async e=>{
  try{
   if(!/^[\w-]+$/.test(k))throw new Errore('La chiave contiene caratteri non validi')
   const r=await chiama(API,{},k)
-  if(r.status===404)throw new Errore('La chiave non vede il repository manga-dati: controlla di averlo selezionato')
+  if(r.status===404)throw new Errore('La chiave non vede il repository libreria-dati: controlla di averlo selezionato')
   if(!r.ok)throw new Errore('GitHub non risponde ('+r.status+')')
   localStorage.setItem('chiave',k);$('chiave').value='';avvia()
  }catch(x){$('erroreChiave').textContent=x.message}
