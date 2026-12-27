@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1124">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manga">
+<title>Manga</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png"><link rel="apple-touch-icon" href="icona-180.png">
+<link rel="stylesheet" href="stile.css">
+</head><body>
+
+<main id="accesso" hidden>
+ <h1>Manga</h1>
+ <p>Incolla la chiave di accesso a GitHub. Resta salvata solo in questo browser.</p>
+ <form id="fChiave">
+  <label>Chiave di accesso<input id="chiave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+  <button class="pieno">Collega</button>
+ </form>
+ <p id="erroreChiave" class="errore" role="alert"></p>
+ <button id="soloQui" class="testo">Usa solo su questo dispositivo</button>
+</main>
+
+<div id="app" hidden>
+ <header>
+  <h1>Manga</h1>
+  <button id="sync" class="testo"><span id="stato" role="status"></span></button>
+  <button id="nuova" class="pieno" aria-label="Aggiungi una serie">+ Serie</button>
+  <input id="cerca" type="search" autocomplete="off" placeholder="Cerca una serie" aria-label="Cerca una serie">
+  <nav>
+   <button data-vista="collezione">Collezione</button>
+   <button data-vista="comprare">Da comprare</button>
+   <button data-vista="uscite">Uscite</button>
+  </nav>
+ </header>
+ <main id="lista"></main>
+</div>
+
+<dialog id="scheda">
+ <form id="fSerie">
+  <h2 id="titoloScheda"></h2>
+  <label>Titolo<input id="titolo" required maxlength="120" autocomplete="off"></label>
+  <label>Volumi usciti in Italia<input id="usciti" type="number" inputmode="numeric" min="0" max="999" required></label>
+  <label>Volumi che possiedo<input id="posseduti" autocomplete="off" placeholder="es. 1-12, 14"></label>
+  <label>Uscita del prossimo volume<input id="prossima" type="date"></label>
+  <label class="spunta"><input id="conclusa" type="checkbox">Serie conclusa</label>
+  <label class="spunta"><input id="ferma" type="checkbox">Non la compro più</label>
+  <p id="erroreSerie" class="errore" role="alert"></p>
+  <div class="riga">
+   <button type="button" id="elimina" class="testo rosso">Elimina</button>
+   <button type="button" id="annulla" class="testo">Annulla</button>
+   <button class="pieno">Salva</button>
+  </div>
+ </form>
+</dialog>
+
+<div id="avviso" role="status" hidden><span></span><button class="testo">Annulla</button></div>
+<script src="app.js"></script>
+</body></html>

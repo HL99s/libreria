@@ -1,0 +1,5 @@
+{"name":"Manga","short_name":"Manga","lang":"it","start_url":"./","scope":"./","display":"standalone",
+"background_color":"#0d1124","theme_color":"#0d1124","icons":[
+{"src":"icona-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+{"src":"icona-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+{"src":"icona-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
