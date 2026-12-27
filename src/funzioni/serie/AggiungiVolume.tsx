@@ -25,6 +25,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   )
   const [altra, setAltra] = useState('')
   const n = Number(numero)
+  const domanda = volume ? 'Dove la aggiungi?' : 'Dove lo aggiungi?'
   const scelte = edizione === ALTRA ? daElenco(altra) : [edizione]
   const ho = scelte.length > 0 && scelte.every((e) => edizioni(s, n).includes(e))
   const inLista = dove === 'voglio' && scelte.length > 0 && scelte.every((e) => etichette(s.cerca, n).includes(e))
@@ -51,10 +52,10 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
               onChange={setNumero}
             />
           )}
-          <Input.Wrapper label="Dove lo aggiungi?" labelElement="div">
+          <Input.Wrapper label={domanda} labelElement="div">
             <SegmentedControl
               fullWidth
-              aria-label="Dove lo aggiungi?"
+              aria-label={domanda}
               mt={4}
               value={dove}
               onChange={setDove}

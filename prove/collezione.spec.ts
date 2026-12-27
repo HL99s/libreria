@@ -94,7 +94,7 @@ test('edizioni di un volume', async ({ page, github }) => {
   await nuova.getByRole('button', { name: 'Aggiungi alla collezione' }).click()
   await expect(page.getByRole('button', { name: 'Volume 1: Regular, Variant' })).toBeVisible()
   await apriNuova()
-  await nuova.getByText('Da comprare', { exact: true }).click()
+  await nuova.getByRole('radiogroup', { name: 'Dove la aggiungi?' }).getByText('Da comprare').click()
   await nuova.getByText('Altra', { exact: true }).click()
   await nuova.getByLabel("Nome dell'edizione").fill('variant funside')
   await nuova.getByRole('button', { name: 'Aggiungi a "Da comprare"' }).click()
