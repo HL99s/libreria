@@ -369,7 +369,7 @@ function apriVolume(id,n){
  $('ho').value=n?edizioni(s,n).join(', '):REG;$('voglio').value=n?etichette(s.cerca,n).join(', '):''
  scelte();$('schedaVolume').showModal()}
 // pulsanti rapidi: aggiungono o tolgono l'etichetta dal campo
-function scelte(){for(const d of document.querySelectorAll('.scelte')){const c=$(d.dataset.per),v=daElenco(c.value)
+function scelte(){for(const d of document.querySelectorAll('.scelte[data-per]')){const c=$(d.dataset.per),v=daElenco(c.value)
  d.replaceChildren(...[REG,'Variant','Limited','Deluxe','Box'].map(e=>el('button',{type:'button','aria-pressed':v.includes(e),click:()=>{const x=daElenco(c.value);c.value=(x.includes(e)?x.filter(y=>y!==e):[...x,e]).join(', ');scelte()}},e)))}}
 $('ho').addEventListener('input',scelte);$('voglio').addEventListener('input',scelte)
 $('annullaVolume').addEventListener('click',()=>$('schedaVolume').close())

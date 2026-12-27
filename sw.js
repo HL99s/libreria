@@ -1,6 +1,6 @@
 // Tiene una copia dell'app per aprirla senza rete. I dati non passano da qui.
 // VERSIONE la scrive versione.py: se cambia, il browser scarica la copia nuova e l'app propone "Aggiorna".
-const VERSIONE='576aafcf9d'
+const VERSIONE='375ff387bb'
 const COPIA='libreria-'+VERSIONE,FILE=['./','app.js','stile.css','manifest.webmanifest','icona-180.png','icona-192.png','icona-512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(COPIA)
