@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { cambia, dati } from '../servizi/archivio'
+import { dati } from '../servizi/archivio'
+import { cambia } from '../servizi/modifiche'
 import { aggiuntoIl, edizioni, etichette, salvaVolume } from '../dominio/serie'
 import { daElenco, dataEstesa, giorno } from '../dominio/testi'
 import { REGULAR } from '../dominio/tipi'

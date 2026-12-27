@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { serie } from './esempi'
 import { differenzeInParole, ripristinaSerie } from './ripristino'
 import type { Serie } from './tipi'
 import { unisci } from './unione'
 
-const serie = (x: Partial<Serie> = {}): Serie => ({
-  titolo: 'Prova', usciti: 0, prossima: '', conclusa: false, segui: false, eliminata: false, t: 1, vol: {}, ...x,
-})
 // quello che resta dopo la sincronizzazione con un dispositivo che ha ancora i dati sbagliati
 const sulDispositivo = (ora: Serie, poi?: Serie) =>
   unisci({ versione: 1, serie: { a: ora } }, { serie: poi ? { a: poi } : {} }).serie.a

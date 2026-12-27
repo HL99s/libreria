@@ -13,3 +13,5 @@ export const chiave = voce('chiave')
 export const ordineSalvato = voce('ordine')
 export const soloQui = segno('soloQui')
 export const daInviare = segno('daInviare')
+
+export const collegato = () => !!chiave.get()

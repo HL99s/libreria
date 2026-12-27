@@ -1,8 +1,7 @@
-// La collezione su questo dispositivo. Chi la modifica passa da qui, così viene sempre salvata e inviata.
+// La collezione su questo dispositivo. Per modificarla si passa da `modifiche.ts`, che la invia anche a GitHub.
 import { deposito } from './deposito'
 import { chiave, daInviare, soloQui } from './dispositivo'
-import { programma } from './sincronizza'
-import type { Dati, Serie } from '../dominio/tipi'
+import type { Dati } from '../dominio/tipi'
 import { testo, unisci } from '../dominio/unione'
 
 function leggi(): Dati {
@@ -20,16 +19,6 @@ export const dati = deposito<Dati>(leggi())
 export function salva(d: Dati) {
   localStorage.setItem('manga', JSON.stringify(d))
   dati.set(d)
-}
-
-/** Modifica una serie (o la crea) e programma l'invio. */
-export function cambia(id: string, f: (s: Serie) => Serie) {
-  const d = dati.get()
-  const nuova = f(d.serie[id])
-  if (nuova === d.serie[id]) return
-  daInviare.set(true)
-  salva({ ...d, serie: { ...d.serie, [id]: nuova } })
-  programma()
 }
 
 /**
@@ -60,6 +49,3 @@ export function seguiAltreSchede() {
     else salva(uniti)
   })
 }
-
-export const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-export const collegato = () => !!chiave.get()
