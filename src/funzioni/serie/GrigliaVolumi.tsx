@@ -153,7 +153,7 @@ function PiuVolumi({ id, proposto }: { id: string; proposto: number }) {
       </Popover.Target>
       <Popover.Dropdown>
         <Stack gap="sm">
-          <Text size="sm">Si segnano come regular quelli che non hai.</Text>
+          <Text size="sm">I volumi che non hai ancora vengono segnati come regular.</Text>
           <div className={stile.intervallo}>
             <NumberInput label="Dal" min={1} max={999} allowDecimal={false} value={da} onChange={setDa} />
             <NumberInput label="Al" min={1} max={999} allowDecimal={false} value={a} onChange={setA} />

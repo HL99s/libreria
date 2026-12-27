@@ -4,7 +4,7 @@ import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { completa, etichette, possedute } from '../../dominio/serie'
+import { completa, etichette, mancanti, possedute } from '../../dominio/serie'
 import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
@@ -18,7 +18,8 @@ import { StatoSerie } from './StatoSerie'
 function situazione(s: Serie) {
   const n = possedute(s).length
   if (!n) return 'Non hai ancora nessun volume.'
-  if (completa(s)) return n === 1 ? 'Hai il volume unico.' : `Hai tutti i ${n} volumi.`
+  // una serie segnata completa può avere volumi saltati: allora "tutti" non sarebbe vero
+  if (completa(s) && !mancanti(s).length) return n === 1 ? 'Hai il volume unico.' : `Hai tutti e ${n} i volumi.`
   return n === 1 ? 'Hai 1 volume.' : `Hai ${n} volumi.`
 }
 

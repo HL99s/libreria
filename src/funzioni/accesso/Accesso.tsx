@@ -48,7 +48,7 @@ export function Accesso({ entra }: { entra: () => void }) {
           required
           withAsterisk={false}
           autoFocus={!!chiave.get()}
-          visibilityToggleButtonProps={{ 'aria-label': 'Mostra o nascondi' }}
+          visibilityToggleButtonProps={{ 'aria-label': 'Mostra o nascondi la chiave' }}
         />
         <Text role="alert" c="var(--rosso-testo)">
           {errore}

@@ -52,7 +52,7 @@ test('avvisa delle modifiche non inviate, finché non partono', async ({ page, g
   const f = await apriFinestra(page)
   await expect(f.getByRole('alert')).toContainText('modifiche non ancora inviate')
   await expect(f.getByRole('button', { name: 'Scollega e perdi le modifiche' })).toBeVisible()
-  await expect(page.locator('#stato')).toHaveText('Senza rete · da inviare')
+  await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare')
 
   await page.unroute('https://api.github.com/**')
   await github.collega(page)

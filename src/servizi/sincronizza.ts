@@ -6,14 +6,14 @@ import type { Dati } from '../dominio/tipi'
 import { testo, unisci } from '../dominio/unione'
 
 const FILE = API + '/contents/collezione.json'
-const SCOLLEGATO = 'Solo qui · Collega'
+const SCOLLEGATO = 'Solo su questo dispositivo'
 
 /** Scritta sulla sincronizzazione. */
 export const stato = deposito('')
 export const chiaveDaRifare = () => !chiave.get() || /^Chiave|^La chiave/.test(stato.get())
 
 /** Le scritte che chiedono attenzione: errori, rete assente, chiave da rifare. */
-export const daSegnalare = (s: string) => !!s && !/^(Sincronizz|Solo qui|Da inviare)/.test(s)
+export const daSegnalare = (s: string) => !!s && !/^(Sincronizz|Solo su questo|Da inviare)/.test(s)
 
 let timer: ReturnType<typeof setTimeout> | undefined
 let inCorso = false
@@ -29,9 +29,9 @@ export function programma() {
 async function leggiRemoto(): Promise<{ sha?: string; remoto: Pick<Dati, 'serie'> }> {
   const r = await chiama(FILE)
   if (r.status === 404) return { remoto: { serie: {} } }
-  if (!r.ok) throw new Errore('GitHub non risponde (' + r.status + ')')
+  if (!r.ok) throw new Errore('GitHub ha risposto con un errore (' + r.status + ')')
   const f = await r.json().catch(() => {
-    throw new Errore('Senza rete') // interrotta a metà
+    throw new Errore('Nessuna connessione') // interrotta a metà
   })
   try {
     const remoto = JSON.parse(decodifica(f.content))
@@ -66,7 +66,7 @@ async function scambia() {
       body: JSON.stringify({ message: 'Aggiorna collezione', content: codifica(mio + '\n'), ...(sha && { sha }) }),
     })
     if (w.ok) return fatto(mio)
-    if (w.status === 404) throw new Errore('La chiave non vede il repository dei dati')
+    if (w.status === 404) throw new Errore('La chiave non ha accesso al repository dei dati')
     // un altro dispositivo ha scritto nel frattempo: si rilegge e si riprova
     if ((w.status !== 409 && w.status !== 422) || prova >= 4) throw new Errore('Invio non riuscito (' + w.status + ')')
     await new Promise((f) => setTimeout(f, 300 * (prova + 1)))
@@ -85,7 +85,9 @@ export async function sincronizza() {
   try {
     await scambia()
   } catch (e) {
-    stato.set((e instanceof Errore ? e.message : 'Errore imprevisto') + (daInviare.get() ? ' · da inviare' : ''))
+    stato.set(
+      (e instanceof Errore ? e.message : 'Errore imprevisto') + (daInviare.get() ? ' · modifiche da inviare' : ''),
+    )
     if (!(e instanceof Errore)) console.error(e)
   }
   inCorso = false

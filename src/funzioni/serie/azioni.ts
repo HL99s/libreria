@@ -30,7 +30,7 @@ export const segnaIntervallo = (id: string, da: number, a: number) =>
 
 export function segnaComprato(id: string, n: number, e: string) {
   const { titolo } = dati.get().serie[id]
-  cambiaVolumi(id, (s) => compra(s, n, e), `${titolo} ${n}${e === REGULAR ? '' : ' ' + e} comprato`)
+  cambiaVolumi(id, (s) => compra(s, n, e), `Comprato: ${titolo} ${n}${e === REGULAR ? '' : ' ' + e}`)
 }
 
 /** `aperta` = la serie come la si vede: si tolgono solo quelle edizioni. */
@@ -40,5 +40,5 @@ export const togliVolume = (id: string, n: number, aperta: Serie) =>
 export function eliminaSerie(id: string) {
   const { titolo } = dati.get().serie[id]
   cambia(id, (x) => elimina(x, true))
-  avvisa(titolo + ' eliminata', () => cambia(id, (x) => elimina(x, false)))
+  avvisa('Serie eliminata: ' + titolo, () => cambia(id, (x) => elimina(x, false)))
 }

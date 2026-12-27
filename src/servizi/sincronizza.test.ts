@@ -94,7 +94,7 @@ describe('sincronizzazione', () => {
     const vero = AbortSignal.timeout.bind(AbortSignal)
     vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => vero(20))
     appesa = true
-    expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('Senza rete')
+    expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('Nessuna connessione')
     appesa = false
     expect((await avvia()).stato).toBe('Sincronizzato')
   }, 1000)
@@ -108,7 +108,7 @@ describe('sincronizzazione', () => {
   it('segnala chiave scaduta e modifiche in sospeso', async () => {
     codice = 401
     memoria.set('daInviare', '1')
-    expect((await avvia(d({}))).stato).toBe('Chiave non valida o scaduta · da inviare')
+    expect((await avvia(d({}))).stato).toBe('Chiave non valida o scaduta · modifiche da inviare')
     expect(memoria.get('daInviare')).toBe('1')
   })
   it("se si scollega durante l'attesa non riscrive la collezione sul dispositivo", async () => {
@@ -118,7 +118,7 @@ describe('sincronizzazione', () => {
       memoria.delete('chiave')
       return vera(u, o)
     })
-    expect((await avvia()).stato).toBe('Solo qui · Collega')
+    expect((await avvia()).stato).toBe('Solo su questo dispositivo')
     expect(memoria.has('manga')).toBe(false)
   })
 })

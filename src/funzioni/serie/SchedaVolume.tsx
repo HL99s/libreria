@@ -54,7 +54,7 @@ export function SchedaVolume({ id, serie: s, iniziale, chiudi }: Props) {
       <Stack gap="lg" pb="md">
         {iniziale === null && (
           <NumberInput
-            label="Volume numero"
+            label="Numero del volume"
             min={1}
             max={999}
             allowDecimal={false}

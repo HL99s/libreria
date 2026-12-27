@@ -62,7 +62,7 @@ test('senza rete conserva la modifica e la invia dopo', async ({ page, github, c
   await context.setOffline(true)
   await page.route('https://api.github.com/**', (r) => r.abort())
   await aggiungiVolume(page, 'alba', '7')
-  await expect(page.locator('#stato')).toHaveText('Senza rete · da inviare', { timeout: 10_000 })
+  await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare', { timeout: 10_000 })
   await page.unroute('https://api.github.com/**')
   await github.collega(page)
   await context.setOffline(false)

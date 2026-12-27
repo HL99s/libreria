@@ -24,7 +24,7 @@ export function PaginaImpostazioni() {
         testo={
           collegato()
             ? 'La collezione è salvata su questo dispositivo e su GitHub.'
-            : 'La collezione è solo su questo dispositivo. Collega GitHub per averla anche sugli altri.'
+            : 'La collezione è solo su questo dispositivo. Collega GitHub per averla anche su altri dispositivi.'
         }
       >
         {collegato() && (

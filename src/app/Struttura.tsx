@@ -45,7 +45,7 @@ export function Struttura() {
           <div className={`${stile.riquadro} ${stile.problema}`} role="status">
             <span>{scritta}</span>
             <Button component={Link} to="/impostazioni" variant="default">
-              Apri impostazioni
+              Apri le impostazioni
             </Button>
           </div>
         )}

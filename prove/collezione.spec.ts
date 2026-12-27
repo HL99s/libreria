@@ -19,7 +19,7 @@ test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   const quante = page.locator('#quante')
   await expect(quante).toHaveText('5 serie')
   await page.getByText('Complete', { exact: true }).click()
-  await expect(schede(page)).toHaveText([/3 completa.*Bosco/])
+  await expect(schede(page)).toHaveText([/completa · 3.*Bosco/])
   await vista(page, 'Da comprare')
   await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(1)
@@ -137,7 +137,7 @@ test('un volume si toglie dalla sua finestra, e si può annullare', async ({ pag
   await expect(page.getByRole('button', { name: 'Aggiungi il volume 3' })).toBeVisible()
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
   await expect(page.getByRole('button', { name: 'Volume 3: Variant Natale' })).toBeVisible()
-  await expect(page.getByText('Hai tutti i 3 volumi.')).toBeVisible()
+  await expect(page.getByText('Hai tutti e 3 i volumi.')).toBeVisible()
 })
 
 test('volumi nuovi, uno o tanti', async ({ page }) => {
@@ -151,7 +151,7 @@ test('volumi nuovi, uno o tanti', async ({ page }) => {
   await aggiungiVolume(page, 'alba', '15')
   await expect(page.getByText('Hai 13 volumi.')).toBeVisible()
   await vista(page, 'Riepilogo')
-  const ultimi = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Ultimi aggiunti' }) })
+  const ultimi = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Ultimi volumi aggiunti' }) })
   await expect(ultimi).toContainText("Alba d'acciaio 5-12, 15")
 })
 
@@ -160,11 +160,11 @@ test('da comprare: segna comprato e annulla', async ({ page }) => {
   const eco = page
     .getByRole('listitem')
     .filter({ hasText: 'Eco' })
-    .getByRole('button', { name: 'Segna comprato: volume 2 Regular' })
-  await expect(page.getByRole('button', { name: /Segna comprato/ })).toHaveCount(4)
+    .getByRole('button', { name: 'Segna come comprato: volume 2 Regular' })
+  await expect(page.getByRole('button', { name: /Segna come comprato/ })).toHaveCount(4)
   await eco.click()
   await expect(eco).toBeHidden()
-  await expect(messaggio(page)).toContainText('Eco 2 comprato')
+  await expect(messaggio(page)).toContainText('Comprato: Eco 2')
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
   await expect(eco).toBeVisible()
 })
@@ -174,7 +174,7 @@ test('seguire una serie la mette tra le seguite e i saltati da comprare', async 
   await page.getByRole('switch', { name: 'Segui questa serie' }).click()
   await expect(page.getByRole('button', { name: 'Volume 3: manca', exact: true })).toBeVisible()
   await vista(page, 'Da comprare')
-  await expect(page.getByRole('button', { name: /Segna comprato/ })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: /Segna come comprato/ })).toHaveCount(1)
   await sincronizzata(page)
   expect(github.dati!.serie.drago.segui).toBe(false)
   await vista(page, 'Collezione')
@@ -202,6 +202,7 @@ test('segnare completa chiede conferma se ci sono volumi saltati', async ({ page
   await expect(segui).toBeHidden()
   await sincronizzata(page)
   expect(github.dati!.serie.drago.conclusa).toBe(true)
+  await expect(page.getByText('Hai 2 volumi.')).toBeVisible()
   // togliere la spunta, o segnare una serie senza buchi, non chiede nulla
   await completa.click()
   await expect(segui).toBeChecked()
@@ -220,7 +221,7 @@ test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {
   await expect(f).toContainText('Scrivi il titolo.')
   await titolo.fill('BOSCO')
   await aggiungi.click()
-  await expect(f).toContainText("Questa serie c'è già.")
+  await expect(f).toContainText('Questa serie è già nella collezione.')
   await titolo.fill('Zefiro')
   await f.getByText('Novel', { exact: true }).click()
   await aggiungi.click()
@@ -266,12 +267,12 @@ test('riepilogo', async ({ page }) => {
     'copie in tutto13',
     'edizioni speciali3',
     'serie complete1',
-    'da comprare4',
+    'volumi da comprare4',
   ])
   await expect(sezione('Copie per edizione').getByRole('listitem')).toHaveText(['Regular10', 'Variant2', 'Limited1'])
   await expect(sezione('Serie per editore').getByRole('listitem')).toHaveText(['Editore Due2', 'Editore Uno1'])
   // le importazioni non contano come aggiunte
-  await expect(sezione('Ultimi aggiunti')).toHaveCount(0)
+  await expect(sezione('Ultimi volumi aggiunti')).toHaveCount(0)
 })
 
 test('un volume da comprare in edizione speciale si segna in quella edizione', async ({ page, github }) => {

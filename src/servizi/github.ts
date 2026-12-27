@@ -19,7 +19,7 @@ export async function chiama(url: string, opzioni: RequestInit = {}, k = chiave.
       headers: { Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json' },
     })
   } catch {
-    throw new Errore('Senza rete')
+    throw new Errore('Nessuna connessione')
   }
   if (r.status === 401) throw new Errore('Chiave non valida o scaduta')
   if (r.status === 403 || r.status === 429) {
@@ -48,7 +48,9 @@ export async function collega(k: string) {
   if (!/^[\w-]+$/.test(k)) throw new Errore('La chiave contiene caratteri non validi')
   const r = await chiama(API, {}, k)
   if (r.status === 404)
-    throw new Errore('La chiave non vede il repository libreria-dati: controlla di averlo selezionato')
-  if (!r.ok) throw new Errore('GitHub non risponde (' + r.status + ')')
+    throw new Errore(
+      "La chiave non ha accesso al repository libreria-dati: controlla di averlo selezionato quando l'hai creata",
+    )
+  if (!r.ok) throw new Errore('GitHub ha risposto con un errore (' + r.status + ')')
   chiave.set(k)
 }

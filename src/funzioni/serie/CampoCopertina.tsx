@@ -61,7 +61,7 @@ export function CampoCopertina({ titolo, serie, scelta, setScelta, lettura, setL
             )}
           </Group>
         ) : (
-          <Text size="sm">Per cambiare la copertina collega GitHub dalle impostazioni.</Text>
+          <Text size="sm">Per cambiare la copertina, collega GitHub dalle Impostazioni.</Text>
         )}
         {scelta === undefined && serie?.cop && serie.copOr && (
           <Text size="sm" c="var(--tenue)">

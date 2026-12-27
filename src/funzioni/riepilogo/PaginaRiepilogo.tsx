@@ -20,14 +20,14 @@ export function PaginaRiepilogo() {
         <Dato n={r.copie} testo="copie in tutto" />
         <Dato n={r.speciali} testo="edizioni speciali" />
         <Dato n={r.complete} testo="serie complete" />
-        <Dato n={r.comprare} testo="da comprare" />
+        <Dato n={r.comprare} testo="volumi da comprare" />
       </dl>
       <div className={stile.sezioni}>
         <Barre titolo="Copie per edizione" righe={r.edizioni} />
         <Barre titolo="Serie per editore" righe={r.editori} />
         <Barre titolo="Serie con più volumi" righe={r.top} />
         {r.recenti.length > 0 && (
-          <Sezione titolo="Ultimi aggiunti">
+          <Sezione titolo="Ultimi volumi aggiunti">
             {r.recenti.map((g) => (
               <li key={g.giorno + g.titolo} className={stile.recente}>
                 <b>

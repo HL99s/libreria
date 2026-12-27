@@ -66,7 +66,8 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
     if (invio || lettura) return
     if (!campi.titolo.trim()) return setErrore('Scrivi il titolo.')
     const titolo = conTipo(campi.titolo.trim(), tipo, aperta)
-    if (voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo))) return setErrore("Questa serie c'è già.")
+    if (voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo)))
+      return setErrore('Questa serie è già nella collezione.')
     const codice = id ?? nuovoId()
     let copertina: string | null | undefined = scelta === null ? null : undefined
     if (scelta) {

@@ -17,7 +17,7 @@ export function PaginaAcquisti() {
       <Text mt={4} mb="lg" c="var(--tenue)">
         {acquisti.length
           ? "Tocca un volume quando l'hai comprato."
-          : 'Niente da comprare. Apri una serie e attiva "Segui questa serie", oppure scegli un volume e la sua edizione.'}
+          : 'Non c\'è niente da comprare. Apri una serie e scegli i volumi che vuoi, oppure attiva "Segui questa serie" per aggiungere quelli saltati.'}
       </Text>
       {acquisti.length > 0 && (
         <ul className={stile.elenco} aria-label="Da comprare">
@@ -37,7 +37,7 @@ export function PaginaAcquisti() {
                       variant="default"
                       px="sm"
                       miw={48}
-                      aria-label={`Segna comprato: volume ${n} ${e}`}
+                      aria-label={`Segna come comprato: volume ${n} ${e}`}
                       onClick={() => segnaComprato(id, n, e)}
                     >
                       {n + (e === REGULAR ? '' : ' ' + e)}

@@ -18,7 +18,7 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
     <Stack mt="lg">
       <Switch
         label="Serie completa"
-        description={vuota ? 'Segna prima i volumi che hai.' : 'È conclusa e hai tutti i volumi.'}
+        description={vuota ? 'Segna prima i volumi che hai.' : 'Attivalo se è conclusa e hai tutti i volumi.'}
         disabled={vuota}
         checked={tutta}
         onChange={() => {
@@ -29,7 +29,7 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
       {!tutta && (
         <Switch
           label="Segui questa serie"
-          description='La trovi nel filtro "Seguite" e i volumi saltati vanno in "Da comprare".'
+          description='Compare nel filtro "Seguite" e i volumi saltati vanno in "Da comprare".'
           checked={!!s.segui}
           onChange={(e) => salva({ segui: e.currentTarget.checked })}
         />
