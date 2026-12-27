@@ -96,6 +96,28 @@ test('edizioni di un volume', async ({ page, github }) => {
   })
 })
 
+test('regular, speciale ed entrambe si distinguono senza aprire il volume', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    d.serie.bosco.ed!['2|Limited'] = [1, Date.now()]
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await apriSerie(page, 'bosco')
+  const sfondo = (nome: string) =>
+    page.getByRole('button', { name: nome, exact: true }).evaluate((e) => {
+      const { backgroundColor, backgroundImage } = getComputedStyle(e)
+      return backgroundColor + backgroundImage
+    })
+  await expect(page.getByRole('button', { name: 'Volume 2: Regular, Limited' })).toBeVisible()
+  const sfondi = [
+    await sfondo('Volume 1: Regular'),
+    await sfondo('Volume 2: Regular, Limited'),
+    await sfondo('Volume 3: Variant Natale'),
+  ]
+  expect(new Set(sfondi).size).toBe(3)
+  const elenco = page.getByRole('region', { name: 'Edizioni speciali' })
+  await expect(elenco.locator('dl > div')).toHaveText(['2Regular, Limited', '3Variant Natale'])
+})
+
 test('un tocco segna un volume, e si può annullare', async ({ page, github }) => {
   await apriSerie(page, 'drago')
   await page.getByRole('button', { name: 'Volume 3: manca, da comprare' }).click()

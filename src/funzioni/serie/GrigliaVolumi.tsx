@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Button, NumberInput, Popover, Stack, UnstyledButton } from '@mantine/core'
-import { IconCheck, IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
-import { daComprare, edizioni, usciti } from '../../dominio/serie'
+import { Button, NumberInput, Popover, Stack, Title, UnstyledButton } from '@mantine/core'
+import { IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
+import { daComprare, edizioni, possedute, usciti } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { segnaIntervallo, segnaVolume } from './azioni'
 import stile from './GrigliaVolumi.module.css'
@@ -12,9 +12,19 @@ interface Props {
   apri: (n: number | 'altro') => void
 }
 
+/** Come si possiede un volume; undefined se manca. */
+function tipoDi(edizioni: string[]) {
+  const regular = edizioni.includes(REGULAR)
+  const speciale = edizioni.some((e) => e !== REGULAR)
+  return regular && speciale ? 'entrambe' : speciale ? 'speciale' : regular ? 'regular' : undefined
+}
+
 /** Un tocco su un volume che manca lo segna; su uno posseduto ne apre le edizioni, così non si toglie per sbaglio. */
 export function GrigliaVolumi({ id, serie: s, apri }: Props) {
   const u = usciti(s)
+  const speciali = possedute(s)
+    .map((n): [number, string[]] => [n, edizioni(s, n)])
+    .filter(([, e]) => e.some((x) => x !== REGULAR))
   const voluti = new Set(daComprare(s).map(([n]) => n))
 
   return (
@@ -22,20 +32,20 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
       <ul className={stile.griglia} aria-label="Volumi">
         {Array.from({ length: u }, (_, i) => i + 1).map((n) => {
           const e = edizioni(s, n)
-          const speciale = e.some((x) => x !== REGULAR)
+          const ho = tipoDi(e)
           const stato = [e.join(', ') || 'manca', voluti.has(n) && 'da comprare'].filter(Boolean).join(', ')
           return (
             <li key={n}>
               <UnstyledButton
                 className={stile.volume}
-                data-ho={e.length > 0 || undefined}
+                data-ho={ho}
                 data-voglio={(!e.length && voluti.has(n)) || undefined}
                 aria-label={`Volume ${n}: ${stato}`}
                 onClick={() => (e.length ? apri(n) : segnaVolume(id, n))}
               >
                 {n}
-                {speciale && <IconStarFilled className={stile.segno} aria-hidden="true" />}
-                {voluti.has(n) && !speciale && <IconShoppingBag className={stile.segno} aria-hidden="true" />}
+                {ho && ho !== 'regular' && <IconStarFilled className={stile.segno} aria-hidden="true" />}
+                {voluti.has(n) && <IconShoppingBag className={`${stile.segno} ${stile.voglio}`} aria-hidden="true" />}
               </UnstyledButton>
             </li>
           )
@@ -55,16 +65,20 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
       </ul>
       <ul className={stile.legenda} aria-label="Legenda">
         <li>
-          <i className={stile.volume} data-ho>
-            <IconCheck size={12} />
-          </i>
-          Ce l'ho
+          <i className={stile.volume} data-ho="regular" />
+          Regular
         </li>
         <li>
-          <i className={stile.volume} data-ho>
+          <i className={stile.volume} data-ho="speciale">
             <IconStarFilled size={10} />
           </i>
-          Anche o solo speciale
+          Speciale
+        </li>
+        <li>
+          <i className={stile.volume} data-ho="entrambe">
+            <IconStarFilled size={10} />
+          </i>
+          Entrambe
         </li>
         <li>
           <i className={stile.volume} data-voglio>
@@ -77,6 +91,21 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
           Manca
         </li>
       </ul>
+      {speciali.length > 0 && (
+        <section className={stile.speciali} aria-labelledby="speciali">
+          <Title order={2} size="h5" id="speciali">
+            Edizioni speciali
+          </Title>
+          <dl>
+            {speciali.map(([n, e]) => (
+              <div key={n}>
+                <dt>{n}</dt>
+                <dd>{e.join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       <div className={stile.azioni}>
         <PiuVolumi id={id} proposto={u + 1} />
         <Button variant="default" onClick={() => apri('altro')}>

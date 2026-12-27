@@ -5,9 +5,19 @@
   font-variant-numeric: tabular-nums; touch-action: manipulation;
 }
 .volume[data-ho] { background: var(--mantine-color-verde-7); border-color: var(--mantine-color-verde-7); color: #fff; font-weight: 750; }
+.volume[data-ho='speciale'] { background: var(--speciale); border-color: var(--speciale); }
+.volume[data-ho='entrambe'] {
+  border-color: transparent; background: linear-gradient(135deg, var(--mantine-color-verde-7) 50%, var(--speciale) 50%) border-box;
+}
 .volume[data-voglio] { border-color: var(--comprare); color: var(--comprare); }
 .nuovo { border-style: dashed; border-color: var(--tenue); background: none; }
 .segno { position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; }
+.voglio { right: auto; left: 4px; }
+.speciali { margin-top: 20px; }
+.speciali dl { margin: 6px 0 0; display: grid; gap: 4px; }
+.speciali dl div { display: grid; grid-template-columns: 32px 1fr; }
+.speciali dt { font-weight: 700; color: var(--speciale-testo); font-variant-numeric: tabular-nums; }
+.speciali dd { margin: 0; overflow-wrap: anywhere; }
 .legenda { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--tenue); }
 .legenda li { display: flex; align-items: center; gap: 7px; }
 .legenda .volume { width: 18px; height: 20px; border-radius: 3px; }
