@@ -3,12 +3,13 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { temaMantine } from './vite.tema.ts'
 
 // Solo nella versione pubblicata: in sviluppo Vite ha bisogno di script inline e websocket.
 const CSP =
   "default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob:; base-uri 'none'; form-action 'none'"
 
-function sicurezza(): Plugin {
+export function sicurezza(): Plugin {
   return {
     name: 'csp',
     apply: 'build',
@@ -48,7 +49,8 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [react(), sicurezza(), serviceWorker()],
+  // temaMantine serve solo a prototipo.html in sviluppo
+  plugins: [react(), sicurezza(), serviceWorker(), temaMantine()],
   css: { modules: { generateScopedName: '[name]__[local]' } },
   build: { modulePreload: false, assetsInlineLimit: 0 },
 })

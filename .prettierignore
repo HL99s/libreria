@@ -2,8 +2,10 @@
 *.css
 *.md
 index.html
+prototipo.html
 package-lock.json
 # generati
 dist
+dist-prototipo
 test-results
 playwright-report

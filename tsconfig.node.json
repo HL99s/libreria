@@ -13,9 +13,10 @@
     "erasableSyntaxOnly": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
     "tsBuildInfoFile": "node_modules/.tmp/node.tsbuildinfo"
   },
-  "include": ["script", "prove", "src/**/*.test.ts", "*.config.ts"]
+  "include": ["script", "prove", "prove-prototipo", "src/**/*.test.ts", "*.config.ts", "vite.tema.ts"]
 }

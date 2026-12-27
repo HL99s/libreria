@@ -1,0 +1,7 @@
+.fascetta {
+  position: absolute; inset: auto 0 9%; padding: 4cqw 8cqw; background: var(--fascetta); color: var(--su-fascetta);
+  font-size: max(12px, 10cqw); font-weight: 550; line-height: 1.15; white-space: nowrap; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+.fascetta b { font-size: 1.45em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fascetta i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--mantine-color-verde-6); }
+.completa { background: var(--mantine-color-verde-7); color: #fff; }

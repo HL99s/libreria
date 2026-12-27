@@ -1,0 +1,21 @@
+/* Colori e misure del prototipo, oltre al tema di Mantine (tema.ts). */
+:root[data-mantine-color-scheme='light'] {
+  --fondo: #eceff3; --piano: #ffffff; --inchiostro: #14171c; --tenue: #59616e; --linea: #cfd5dd;
+  --comprare: #a34a00; --verde-testo: #0f744b; --rosso-testo: #c22525;
+  --mantine-color-body: var(--piano);
+}
+:root[data-mantine-color-scheme='dark'] {
+  --fondo: #121418; --piano: #1d2026; --inchiostro: #f1f3f6; --tenue: #a4acb9; --linea: #373c46;
+  --comprare: #ffb066; --verde-testo: #6bc09b; --rosso-testo: #ff9d9d;
+  --mantine-color-body: var(--piano);
+}
+:root {
+  --fascetta: #fbfbf8; --su-fascetta: #14171c; /* la fascetta di carta è chiara anche col tema scuro */
+  --barra-telefono: calc(60px + env(safe-area-inset-bottom));
+  --barra-pc: 208px;
+}
+body { background: var(--fondo); color: var(--inchiostro); -webkit-text-size-adjust: 100%; }
+html:has([role='dialog'][aria-modal='true']) { overflow: hidden; }
+/* sotto i 16px Safari ingrandisce la pagina quando si tocca un campo */
+@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; } }

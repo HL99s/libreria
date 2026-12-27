@@ -7,7 +7,7 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error"
   },
-  "ignorePatterns": ["dist", "test-results", "playwright-report"],
+  "ignorePatterns": ["dist", "dist-prototipo", "test-results", "playwright-report"],
   "overrides": [
     {
       "files": ["src/dominio/**"],

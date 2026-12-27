@@ -1,0 +1,138 @@
+import { useState } from 'react'
+import { Button, NumberInput, Popover, Stack, UnstyledButton } from '@mantine/core'
+import { IconCheck, IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
+import { compra, daComprare, edizioni, possedute, usciti } from '../../dominio/serie'
+import { REGULAR, type Serie } from '../../dominio/tipi'
+import { cambia } from '../dati'
+import stile from './GrigliaVolumi.module.css'
+
+interface Props {
+  id: string
+  serie: Serie
+  apri: (n: number | 'altro') => void
+}
+
+/** Un tocco su un volume che manca lo segna; su uno posseduto ne apre le edizioni, così non si toglie per sbaglio. */
+export function GrigliaVolumi({ id, serie: s, apri }: Props) {
+  const u = usciti(s)
+  const voluti = new Set(daComprare(s).map(([n]) => n))
+  const segna = (n: number) => cambia(id, (x) => compra(x, n, REGULAR), `Volume ${n} segnato`)
+
+  return (
+    <>
+      <ul className={stile.griglia}>
+        {Array.from({ length: u }, (_, i) => i + 1).map((n) => {
+          const e = edizioni(s, n)
+          const speciale = e.some((x) => x !== REGULAR)
+          const stato = [e.join(', ') || 'manca', voluti.has(n) && 'da comprare'].filter(Boolean).join(', ')
+          return (
+            <li key={n}>
+              <UnstyledButton
+                className={stile.volume}
+                data-ho={e.length > 0 || undefined}
+                data-voglio={(!e.length && voluti.has(n)) || undefined}
+                aria-label={`Volume ${n}: ${stato}`}
+                onClick={() => (e.length ? apri(n) : segna(n))}
+              >
+                {n}
+                {speciale && <IconStarFilled className={stile.segno} aria-hidden="true" />}
+                {voluti.has(n) && !speciale && <IconShoppingBag className={stile.segno} aria-hidden="true" />}
+              </UnstyledButton>
+            </li>
+          )
+        })}
+        {!s.conclusa && (
+          <li>
+            <UnstyledButton
+              className={`${stile.volume} ${stile.nuovo}`}
+              aria-label={`Aggiungi il volume ${u + 1}`}
+              onClick={() => segna(u + 1)}
+            >
+              <IconPlus size={16} aria-hidden="true" />
+              {u + 1}
+            </UnstyledButton>
+          </li>
+        )}
+      </ul>
+      <ul className={stile.legenda} aria-label="Legenda">
+        <li>
+          <i className={stile.volume} data-ho>
+            <IconCheck size={12} />
+          </i>
+          Ce l'ho
+        </li>
+        <li>
+          <i className={stile.volume} data-ho>
+            <IconStarFilled size={10} />
+          </i>
+          Anche o solo speciale
+        </li>
+        <li>
+          <i className={stile.volume} data-voglio>
+            <IconShoppingBag size={12} />
+          </i>
+          Da comprare
+        </li>
+        <li>
+          <i className={stile.volume} />
+          Manca
+        </li>
+      </ul>
+      <div className={stile.azioni}>
+        <PiuVolumi id={id} proposto={u + 1} />
+        <Button variant="default" onClick={() => apri('altro')}>
+          Scegli volume ed edizione
+        </Button>
+      </div>
+    </>
+  )
+}
+
+/** Segna un intervallo in una volta, per le serie lunghe. */
+function PiuVolumi({ id, proposto }: { id: string; proposto: number }) {
+  const [aperto, setAperto] = useState(false)
+  const [da, setDa] = useState<number | string>(1)
+  const [a, setA] = useState<number | string>(proposto)
+  const valido = +da >= 1 && +a >= +da && +a <= 999
+
+  function salva() {
+    cambia(
+      id,
+      (s) => {
+        const ho = new Set(possedute(s))
+        let x = s
+        for (let n = +da; n <= +a; n++) if (!ho.has(n)) x = compra(x, n, REGULAR)
+        return x
+      },
+      `Volumi ${da}-${a} segnati`,
+    )
+    setAperto(false)
+  }
+  return (
+    <Popover opened={aperto} onChange={setAperto} shadow="md" trapFocus position="bottom-start">
+      <Popover.Target>
+        <Button
+          variant="default"
+          onClick={() => {
+            setDa(1)
+            setA(proposto)
+            setAperto(!aperto)
+          }}
+        >
+          Segna più volumi
+        </Button>
+      </Popover.Target>
+      <Popover.Dropdown>
+        <Stack gap="sm">
+          <div className={stile.intervallo}>
+            <NumberInput label="Dal" min={1} max={999} allowDecimal={false} value={da} onChange={setDa} />
+            <NumberInput label="Al" min={1} max={999} allowDecimal={false} value={a} onChange={setA} />
+          </div>
+          <Button disabled={!valido} onClick={salva}>
+            Segna
+          </Button>
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  )
+}
