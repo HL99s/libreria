@@ -6,6 +6,8 @@ App personale per la collezione di manga. React, TypeScript e Vite; i dati stann
 - `npm install`: la prima volta
 - `npm run dev`: app in sviluppo su http://localhost:5173, si aggiorna mentre si scrive
 - `npm test`: prove sulla logica dei dati
+- `npm run prove`: compila ed esegue le prove nel browser, con Chrome e dati inventati
+- `npm run controlla`: tutte le prove
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
 Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo".
@@ -17,4 +19,6 @@ Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per prov
 - `src/sw.js`: copia dell'app per aprirla senza rete; versione ed elenco dei file li scrive `vite.config.ts`
 
 ## Pubblicazione
-A ogni push su `main`, `.github/workflows/pubblica.yml` esegue prove e compilazione e pubblica su GitHub Pages.
+A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Se passano e il ramo è `main`, pubblica su GitHub Pages.
+
+Regole e dettagli per chi modifica il codice: `CLAUDE.md`.

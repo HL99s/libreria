@@ -1,0 +1,33 @@
+# Libreria
+
+App personale per una collezione di manga, usata da PC e iPhone. React, TypeScript e Vite, senza server: la pagina è su GitHub Pages, i dati in un repository privato a parte (`libreria-dati`), letto e scritto dal browser con le API di GitHub. Codice, commenti e testi sono in italiano.
+
+## Comandi
+- `npm run dev`: sviluppo su http://localhost:5173
+- `npm test`: prove sulla logica dei dati (Vitest, meno di un secondo)
+- `npm run prove`: compila ed esegue le prove nel browser (Playwright, circa 20 secondi). Una sola: `npx playwright test prove/collezione.spec.ts -g "filtri"`, dopo `npm run build`
+- `npm run controlla`: tutto. Va eseguito prima di ogni push
+
+## Struttura
+- `src/tema.css`: colori, caratteri, angoli e misure. `src/base.css`: regole comuni (`.pieno`, `.testo`, `.scelte`)
+- `src/componenti/`, `src/viste/`: ognuno con il suo `.module.css`
+- `src/dati/`: logica senza interfaccia
+  - `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi
+  - `archivio.ts` copia locale: ogni modifica passa da `cambia()`, che salva e programma l'invio
+  - `sincronizza.ts`, `github.ts`, `copertine.ts` rete
+- `src/sw.js`: apertura senza rete e aggiornamenti; versione ed elenco dei file li scrive `vite.config.ts`
+- `prove/`: prove nel browser. `base.ts` contiene la collezione inventata e il GitHub finto
+
+## Regole
+- **Il repository è pubblico.** Mai chiavi, dati veri della collezione o copertine, nemmeno nelle prove: usare la collezione inventata.
+- **Non perdere dati.** `serie.ts` e `unione.ts` restituiscono sempre oggetti nuovi. Ogni modifica a un volume o a una scheda aggiorna il suo momento `t` (con `dopo()`), altrimenti un altro dispositivo la annulla. Una serie si elimina con `eliminata: true`, mai togliendola. I campi sconosciuti vanno conservati.
+- **Compatibilità.** Non rinominare le voci di `localStorage` (`manga`, `chiave`, `soloQui`, `daInviare`, `ordine`), la cache `copertine` né i campi di `collezione.json`: ci sono dispositivi e dati esistenti.
+- **Aggiornamenti.** La versione nuova aspetta che si tocchi "Aggiorna". Non far attivare il service worker da solo e non cambiargli nome o posizione: i dispositivi resterebbero bloccati sulla versione vecchia.
+- La pagina pubblicata ha una Content-Security-Policy stretta (in `vite.config.ts`): niente script o stili in linea, font o immagini esterne. In sviluppo non è attiva, quindi un problema si vede solo con `npm run prove`.
+- Una correzione arriva con una prova che senza di essa fallisce. Per le finestre controllare che siano visibili, non solo il loro contenuto.
+- In sviluppo, con la chiave vera si modificano i dati veri. Per provare: "Usa solo su questo dispositivo".
+
+## Pubblicazione
+A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica. Quindi: lavorare in un ramo e unire a `main` solo quando l'utente ha dato l'ok.
+
+Su Windows WebKit non parte (lo blocca Smart App Control, da non disattivare): in locale il telefono è simulato con Chrome.
