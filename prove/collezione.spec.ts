@@ -121,10 +121,10 @@ test('regular, speciale ed entrambe si distinguono senza aprire il volume', asyn
 test('un tocco segna un volume, e si può annullare', async ({ page, github }) => {
   await apriSerie(page, 'drago')
   await page.getByRole('button', { name: 'Volume 3: manca, da comprare' }).click()
-  await expect(page.getByText('Hai 3 volumi su 5. Mancano 4-5.')).toBeVisible()
+  await expect(page.getByText('Hai 3 volumi su 5.')).toBeVisible()
   await sincronizzata(page)
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
-  await expect(page.getByText('Hai 2 volumi su 5. Mancano 3-5.')).toBeVisible()
+  await expect(page.getByText('Hai 2 volumi su 5.')).toBeVisible()
   await expect.poll(() => github.dati!.serie.drago.vol[3]?.[0], { timeout: 10_000 }).toBe(0)
 })
 
@@ -146,7 +146,7 @@ test('volumi nuovi, uno o tanti', async ({ page }) => {
   await page.getByRole('button', { name: 'Segna', exact: true }).click()
   await expect(page.getByText('Hai 12 volumi.')).toBeVisible()
   await aggiungiVolume(page, 'alba', '15')
-  await expect(page.getByText('Hai 13 volumi su 15. Mancano 13-14.')).toBeVisible()
+  await expect(page.getByText('Hai 13 volumi su 15.')).toBeVisible()
   await vista(page, 'Riepilogo')
   const ultimi = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Ultimi aggiunti' }) })
   await expect(ultimi).toContainText("Alba d'acciaio 5-12, 15")

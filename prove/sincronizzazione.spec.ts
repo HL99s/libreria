@@ -7,7 +7,8 @@ test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
       d.serie.alba.vol[8] = [1, Date.now()]
     })
   await aggiungiVolume(page, 'alba', '7')
-  await expect(page.getByText('Mancano 5-6.')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('button', { name: 'Volume 8: Regular' })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('button', { name: 'Volume 7: Regular' })).toBeVisible()
   await sincronizzata(page)
   expect(Object.keys(github.dati!.serie.alba.vol)).toEqual(['1', '2', '3', '4', '7', '8'])
 })
@@ -20,7 +21,7 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
       d.serie.alba.ed = { ...d.serie.alba.ed, [`1|Limited ${n}`]: [1, Date.now()] }
     })
     await page.evaluate(() => dispatchEvent(new Event('online')))
-    await expect(page.getByText(n === 8 ? 'Mancano 5-7.' : 'Mancano 5-7, 9.')).toBeVisible()
+    await expect(page.getByText(n === 8 ? 'Hai 5 volumi su 8.' : 'Hai 6 volumi su 10.')).toBeVisible()
     await sincronizzata(page)
   }
   const f = await modificaSerie(page, 'alba')
@@ -28,7 +29,7 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
   await f.getByLabel('Editore').fill('Editore Tre')
   await f.getByRole('button', { name: 'Salva' }).click()
   await expect(page.getByText('Manga · Editore Tre · in corso')).toBeVisible()
-  await expect(page.getByText('Hai 5 volumi su 8. Mancano 5-7.')).toBeVisible()
+  await expect(page.getByText('Hai 5 volumi su 8.')).toBeVisible()
 
   await page.getByRole('button', { name: /^Volume 1:/ }).click()
   await arriva(10)
@@ -47,11 +48,13 @@ test('due schede del browser non si sovrascrivono', async ({ page, context }) =>
   await page.goto('/')
   await altra.goto('/#/serie/alba')
   await aggiungiVolume(page, 'alba', '6')
-  await expect(altra.getByText('Hai 5 volumi su 6. Manca il 5.')).toBeVisible()
+  await expect(altra.getByRole('button', { name: 'Volume 6: Regular' })).toBeVisible()
   await aggiungiVolume(altra, 'alba', '8')
-  await expect(page.getByText('Mancano 5, 7.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Volume 6: Regular' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Volume 8: Regular' })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Mancano 5, 7.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Volume 6: Regular' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Volume 8: Regular' })).toBeVisible()
 })
 
 test('senza rete conserva la modifica e la invia dopo', async ({ page, github, context }) => {

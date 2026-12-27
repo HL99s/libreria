@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { campiDi, completa, etichette, mancanti, possedute, salvaSerie, usciti } from '../../dominio/serie'
-import { dataEstesa, inTesto, oggi } from '../../dominio/testi'
+import { dataEstesa, oggi } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
 import { cambia } from '../../servizi/modifiche'
@@ -17,12 +17,11 @@ import { SchedaVolume } from './SchedaVolume'
 
 function situazione(s: Serie) {
   const n = possedute(s).length
-  const m = mancanti(s)
   if (!n) return 'Non hai ancora nessun volume.'
   if (completa(s)) return n === 1 ? 'Hai il volume unico.' : `Hai tutti i ${n} volumi.`
-  if (!m.length)
+  if (!mancanti(s).length)
     return s.usciti ? `Sei in pari: hai tutti i ${n} usciti.` : n === 1 ? 'Hai 1 volume.' : `Hai ${n} volumi.`
-  return `Hai ${n} volumi su ${usciti(s)}. ${m.length === 1 ? 'Manca il' : 'Mancano'} ${inTesto(m)}.`
+  return `Hai ${n} ${n === 1 ? 'volume' : 'volumi'} su ${usciti(s)}.`
 }
 
 export function PaginaSerie() {
