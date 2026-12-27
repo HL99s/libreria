@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "prove": "npm run build && playwright test",
-    "controlla": "npm test && npm run prove"
+    "controlla": "npm test && npm run prove",
+    "pubblica": "node pubblica.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -6,7 +6,8 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `npm run dev`: sviluppo su http://localhost:5173
 - `npm test`: prove sulla logica dei dati (Vitest, meno di un secondo)
 - `npm run prove`: compila ed esegue le prove nel browser (Playwright, circa 20 secondi). Una sola: `npx playwright test prove/collezione.spec.ts -g "filtri"`, dopo `npm run build`
-- `npm run controlla`: tutto. Va eseguito prima di ogni push
+- `npm run controlla`: tutte le prove
+- `npm run pubblica`: tutte le prove e, se passano, push su `main`. Vuole tutto già in un commit
 
 ## Struttura
 - `src/tema.css`: colori, caratteri, angoli e misure. `src/base.css`: regole comuni (`.pieno`, `.testo`, `.scelte`)
@@ -28,7 +29,12 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - In sviluppo, con la chiave vera si modificano i dati veri. Per provare: "Usa solo su questo dispositivo".
 
 ## Pubblicazione
-A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica. Quindi: lavorare in un ramo e unire a `main` solo quando l'utente ha dato l'ok.
+A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica in circa 2 minuti.
+
+- Si lavora direttamente su `main`: i commit restano sul PC, **è il push che pubblica**. Farlo con `npm run pubblica` e solo quando l'utente ha dato l'ok.
+- Un ramo serve solo per lavori lunghi da lasciare a metà o per modifiche rischiose a `src/dati/` e `src/sw.js`.
+- Provare con `npm run dev`, non sulla pagina pubblicata, che usa i dati veri. Fa eccezione ciò che si vede solo sull'iPhone.
+- Per tornare indietro: `git revert` e di nuovo `npm run pubblica`.
 
 Nelle finestre private di Playwright WebKit svuota la cache a ogni ricarica: le prove che la riguardano usano un profilo normale (`prove/copia-copertine.spec.ts`).
 

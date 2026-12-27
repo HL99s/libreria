@@ -8,6 +8,7 @@ App personale per la collezione di manga. React, TypeScript e Vite; i dati stann
 - `npm test`: prove sulla logica dei dati
 - `npm run prove`: compila ed esegue le prove nel browser, con Chrome e dati inventati
 - `npm run controlla`: tutte le prove
+- `npm run pubblica`: tutte le prove e, se passano, push su `main`, che mette online l'app
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
 Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo".
