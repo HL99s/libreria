@@ -29,11 +29,7 @@ export async function chiama(url: string, opzioni: RequestInit = {}, k = chiave.
       r.headers.get('x-ratelimit-remaining') === '0' ||
       r.headers.has('retry-after') ||
       /rate limit/i.test(await r.text().catch(() => ''))
-    throw new Errore(
-      troppe
-        ? 'Troppe richieste, riprova più tardi'
-        : 'La chiave non ha il permesso di scrittura',
-    )
+    throw new Errore(troppe ? 'Troppe richieste, riprova più tardi' : 'La chiave non ha il permesso di scrittura')
   }
   return r
 }

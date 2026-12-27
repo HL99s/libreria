@@ -21,7 +21,10 @@ export function alterna(filtri: Filtro[], f: Filtro): Filtro[] {
 const ultima = (s: Serie) => Math.max(s.t, ...MAPPE.flatMap((m) => Object.values(s[m] || {}).map((v) => v[1])))
 export const ORDINI = {
   titolo: { nome: 'per titolo', confronta: null },
-  volumi: { nome: 'per numero di volumi', confronta: (a: Serie, b: Serie) => possedute(b).length - possedute(a).length },
+  volumi: {
+    nome: 'per numero di volumi',
+    confronta: (a: Serie, b: Serie) => possedute(b).length - possedute(a).length,
+  },
   recenti: { nome: 'per ultima modifica', confronta: (a: Serie, b: Serie) => ultima(b) - ultima(a) },
   aggiunta: {
     nome: 'per data di aggiunta',

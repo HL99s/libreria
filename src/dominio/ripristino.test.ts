@@ -12,13 +12,16 @@ describe('ripristino', () => {
   const allora = serie({ editore: 'Uno', t: 5, vol: { 1: [1, 2], 2: [1, 2] }, ed: { '1|Box': [1, 2] } })
   const domani = Date.now() + 86_400_000 // un dispositivo con l'orologio avanti
 
-  it('rimettere il file vecchio così com\'è non basta', () => {
+  it("rimettere il file vecchio così com'è non basta", () => {
     const ora = serie({ ...allora, vol: { 1: [1, 2], 2: [0, 9] } })
     expect(sulDispositivo(ora, allora).vol[2][0]).toBe(0)
   })
   it('vince sui dispositivi, per scheda, volumi ed edizioni', () => {
     const ora = serie({
-      editore: 'Due', t: domani, vol: { 1: [1, 2], 2: [0, domani], 3: [1, 9] }, ed: { '1|Box': [0, 9], '|Artbook': [1, 9] },
+      editore: 'Due',
+      t: domani,
+      vol: { 1: [1, 2], 2: [0, domani], 3: [1, 9] },
+      ed: { '1|Box': [0, 9], '|Artbook': [1, 9] },
       cerca: { '4|Regular': [1, 9] },
     })
     const x = sulDispositivo(ora, ripristinaSerie(ora, allora))
@@ -46,7 +49,12 @@ describe('ripristino', () => {
   })
   it('spiega le differenze', () => {
     const ora = serie({ editore: 'Due', vol: { 1: [1, 2], 5: [1, 2], 6: [1, 2] } })
-    expect(differenzeInParole(ora, allora)).toEqual(['editore: Due -> Uno', '+ volumi 2', '- volumi 5-6', '+ edizioni: Box del volume 1'])
+    expect(differenzeInParole(ora, allora)).toEqual([
+      'editore: Due -> Uno',
+      '+ volumi 2',
+      '- volumi 5-6',
+      '+ edizioni: Box del volume 1',
+    ])
     expect(differenzeInParole(ora, undefined)).toEqual(['viene eliminata'])
     expect(differenzeInParole(undefined, allora)[0]).toBe('ritorna nella collezione')
   })

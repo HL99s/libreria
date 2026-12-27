@@ -66,7 +66,13 @@ function Edizioni({ nome, titolo, valore, cambia }: PropsEdizioni) {
     <div className={stile.campo}>
       <label>
         {titolo}
-        <input id={nome} autoComplete="off" placeholder="Nessuna" value={valore} onChange={(e) => cambia(e.target.value)} />
+        <input
+          id={nome}
+          autoComplete="off"
+          placeholder="Nessuna"
+          value={valore}
+          onChange={(e) => cambia(e.target.value)}
+        />
       </label>
       <div className="scelte" data-per={nome}>
         {RAPIDE.map((e) => (

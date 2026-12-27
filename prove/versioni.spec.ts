@@ -6,7 +6,11 @@ import type { Page } from '@playwright/test'
 import { collezione, expect, schede, test } from './base'
 
 const TIPI: Record<string, string> = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
 }
 let server: Server
 let indirizzo: string
@@ -25,7 +29,11 @@ test.beforeEach(async () => {
     if (!existsSync(file)) return w.writeHead(404).end()
     let corpo: string | Buffer = readFileSync(file)
     // la versione successiva ha un'impronta diversa e si riconosce dal titolo
-    if (versione > 1 && nome === 'sw.js') corpo = corpo.toString().replace(/VERSIONE = "\w+"/, 'VERSIONE = "seconda"').replace(js, 'seconda.js')
+    if (versione > 1 && nome === 'sw.js')
+      corpo = corpo
+        .toString()
+        .replace(/VERSIONE = "\w+"/, 'VERSIONE = "seconda"')
+        .replace(js, 'seconda.js')
     if (versione > 1 && nome === 'index.html' && !paginaVecchia)
       corpo = corpo.toString().replace('<title>Libreria', '<title>Seconda').replace(js, 'seconda.js')
     w.writeHead(200, { 'content-type': TIPI[extname(nome)] }).end(corpo)
@@ -53,7 +61,9 @@ test('non installa una pagina rimasta alla versione precedente', async ({ page }
   paginaVecchia = true // GitHub Pages può servirla per qualche minuto dopo la pubblicazione
   const esito = await page.evaluate(async () => {
     const reg = (await navigator.serviceWorker.getRegistration())!
-    const nuovo = new Promise<ServiceWorker>((f) => reg.addEventListener('updatefound', () => f(reg.installing!), { once: true }))
+    const nuovo = new Promise<ServiceWorker>((f) =>
+      reg.addEventListener('updatefound', () => f(reg.installing!), { once: true }),
+    )
     reg.update().catch(() => {})
     const sw = await nuovo
     return new Promise((f) => {
@@ -83,7 +93,9 @@ test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
   await expect(page).toHaveTitle('Seconda')
   await expect(aggiorna).toBeHidden()
   await expect(schede(page)).toHaveCount(5)
-  await expect.poll(() => page.evaluate(async () => (await caches.keys()).sort())).toEqual(['copertine', 'libreria-seconda'])
+  await expect
+    .poll(() => page.evaluate(async () => (await caches.keys()).sort()))
+    .toEqual(['copertine', 'libreria-seconda'])
 
   server.closeAllConnections()
   server.close()

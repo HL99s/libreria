@@ -1,4 +1,4 @@
-// Ritorno a una versione precedente della collezione. Usato da salvataggi.mjs, non dall'app.
+// Ritorno a una versione precedente della collezione. Usato da script/salvataggi.ts, non dall'app.
 import { attive, dividi, dopo, elimina, regolari } from './serie'
 import { inTesto } from './testi'
 import { MAPPE, type Mappa, type Serie } from './tipi'
@@ -37,8 +37,12 @@ export function ripristinaSerie(ora: Serie | undefined, allora: Serie | undefine
 }
 
 const NOMI: Record<string, string> = {
-  altri: 'altri titoli', cop: 'copertina', copOr: 'copertina originale', segui: 'la sto completando',
-  usciti: 'volumi usciti', prossima: 'prossima uscita',
+  altri: 'altri titoli',
+  cop: 'copertina',
+  copOr: 'copertina originale',
+  segui: 'la sto completando',
+  usciti: 'volumi usciti',
+  prossima: 'prossima uscita',
 }
 const mostra = (v: unknown) => (v === true ? 'sì' : v === undefined || v === '' || v === false ? 'niente' : String(v))
 const voce = (k: string) => {

@@ -3,7 +3,8 @@ import { apri, apriSerie, cerca, collezione, expect, modificaSerie, schede, sinc
 test.beforeEach(({ page }) => apri(page))
 
 test('filtri', async ({ page }) => {
-  const filtro = (nome: string) => page.getByRole('group', { name: 'Filtri' }).getByRole('button', { name: nome, exact: true })
+  const filtro = (nome: string) =>
+    page.getByRole('group', { name: 'Filtri' }).getByRole('button', { name: nome, exact: true })
   await expect(page.locator('#quante')).toHaveText('5 serie')
   await filtro('Complete').click()
   await expect(schede(page)).toHaveText([/Bosco.*Completa · 1 speciale/])
@@ -54,7 +55,10 @@ test('edizioni di un volume', async ({ page, github }) => {
   await expect(f).toBeHidden()
   await expect(page.getByRole('button', { name: 'Volume 1: Regular, Variant' })).toBeVisible()
   await sincronizzata(page)
-  expect(github.dati!.serie.alba).toMatchObject({ ed: { '1|Variant': [1, expect.any(Number)] }, cerca: { '1|Box': [1, expect.any(Number)] } })
+  expect(github.dati!.serie.alba).toMatchObject({
+    ed: { '1|Variant': [1, expect.any(Number)] },
+    cerca: { '1|Box': [1, expect.any(Number)] },
+  })
 })
 
 test('volume aggiunto con "+"', async ({ page }) => {
@@ -120,7 +124,9 @@ test('la finestra si chiude con Esc e si riapre', async ({ page }) => {
 test('riepilogo', async ({ page }) => {
   await vista(page, 'Riepilogo')
   const sezione = (t: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: t }) })
-  await expect(page.locator('#lista section').first()).toHaveText('5serie11volumi diversi13copie in tutto3edizioni speciali1serie complete4da comprare')
+  await expect(page.locator('#lista section').first()).toHaveText(
+    '5serie11volumi diversi13copie in tutto3edizioni speciali1serie complete4da comprare',
+  )
   await expect(sezione('Copie per edizione').getByRole('listitem')).toHaveText(['Regular10', 'Variant2', 'Limited1'])
   await expect(sezione('Serie per editore').getByRole('listitem')).toHaveText(['Editore Due2', 'Editore Uno1'])
   // le importazioni non contano come aggiunte

@@ -20,5 +20,9 @@ export default defineConfig({
       use: ci ? iphone : { ...devices['Pixel 7'], channel: 'chrome', viewport: iphone.viewport },
     },
   ],
-  webServer: { command: 'npm run preview -- --port 4180 --strictPort', url: 'http://localhost:4180', reuseExistingServer: false },
+  webServer: {
+    command: 'npm run preview -- --port 4180 --strictPort',
+    url: 'http://localhost:4180',
+    reuseExistingServer: false,
+  },
 })

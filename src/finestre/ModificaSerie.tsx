@@ -109,7 +109,13 @@ export function ModificaSerie({ id, titoloProposto, chiudi, suCreata, suElimina 
         <h2>{s ? 'Modifica serie' : 'Nuova serie'}</h2>
         <label>
           Titolo
-          <input name="titolo" required maxLength={120} autoComplete="off" defaultValue={campi ? campi.titolo : titoloProposto} />
+          <input
+            name="titolo"
+            required
+            maxLength={120}
+            autoComplete="off"
+            defaultValue={campi ? campi.titolo : titoloProposto}
+          />
         </label>
         <div className={stile.copertina}>
           <Anteprima src={src} />
@@ -156,22 +162,26 @@ export function ModificaSerie({ id, titoloProposto, chiudi, suCreata, suElimina 
         </label>
         <label>
           Altri titoli, per trovarla
-          <input name="altri" maxLength={200} autoComplete="off" placeholder="es. Attack on Titan" defaultValue={campi?.altri} />
-        </label>
-        <label>
-          Volumi usciti in Italia (facoltativo)
           <input
-            name="usciti"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={999}
-            defaultValue={campi?.usciti || ''}
+            name="altri"
+            maxLength={200}
+            autoComplete="off"
+            placeholder="es. Attack on Titan"
+            defaultValue={campi?.altri}
           />
         </label>
         <label>
+          Volumi usciti in Italia (facoltativo)
+          <input name="usciti" type="number" inputMode="numeric" min={0} max={999} defaultValue={campi?.usciti || ''} />
+        </label>
+        <label>
           Volumi regular che ho
-          <input name="posseduti" autoComplete="off" placeholder="es. 1-12, 14" defaultValue={campi && inTesto([...campi.posseduti])} />
+          <input
+            name="posseduti"
+            autoComplete="off"
+            placeholder="es. 1-12, 14"
+            defaultValue={campi && inTesto([...campi.posseduti])}
+          />
         </label>
         <label>
           Extra

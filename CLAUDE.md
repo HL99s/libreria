@@ -6,19 +6,23 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `npm run dev`: sviluppo su http://localhost:5173
 - `npm test`: prove sulla logica dei dati (Vitest, meno di un secondo)
 - `npm run prove`: compila ed esegue le prove nel browser (Playwright, circa 20 secondi). Una sola: `npx playwright test prove/collezione.spec.ts -g "filtri"`, dopo `npm run build`
-- `npm run controlla`: tutte le prove
-- `npm run pubblica`: tutte le prove e, se passano, push su `main`. Vuole tutto già in un commit
-- `npm run copia`: copia i dati veri in `Documents\Backup\Libreria`. `npm run ripristina`: li riporta a una versione precedente, scrivendo su `libreria-dati`: lo conferma l'utente. Entrambi in `salvataggi.mjs`; per provarli usare un repository finto con le variabili `LIBRERIA_DATI` e `LIBRERIA_BACKUP`
+- `npm run stile`: Oxlint e Prettier. `npm run formatta` corregge ciò che può. Niente ESLint: `typescript-eslint` non supporta TypeScript 7
+- `npm run controlla`: stile e tutte le prove
+- `npm run pubblica`: stile, tutte le prove e, se passano, push su `main`. Vuole tutto già in un commit
+- `npm run copia`: copia i dati veri in `Documents\Backup\Libreria`. `npm run ripristina`: li riporta a una versione precedente, scrivendo su `libreria-dati`: lo conferma l'utente. Entrambi in `script/salvataggi.ts`; per provarli usare un repository finto con le variabili `LIBRERIA_DATI` e `LIBRERIA_BACKUP`
 
 ## Struttura
-- `src/tema.css`: colori, caratteri, angoli e misure. `src/base.css`: regole comuni (`.pieno`, `.testo`, `.scelte`)
-- `src/componenti/`, `src/viste/`: ognuno con il suo `.module.css`
-- `src/dati/`: logica senza interfaccia
-  - `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `salvataggi.mjs`)
-  - `archivio.ts` copia locale: ogni modifica passa da `cambia()`, che salva e programma l'invio
-  - `sincronizza.ts`, `github.ts`, `copertine.ts` rete
+- `src/app/`: avvio e struttura della pagina. `App.tsx` sceglie tra accesso e app, `Libreria.tsx` la vista e la finestra aperta, `azioni.ts` le modifiche con "Annulla". `tema.css`: colori, caratteri, angoli e misure. `base.css`: regole comuni (`.pieno`, `.testo`, `.scelte`)
+- `src/viste/`: le pagine. `src/finestre/`: i dialoghi sopra la pagina. `src/componenti/`: solo pezzi usati da più parti. Ognuno con il suo `.module.css`
+- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `esempi.ts` dati inventati per le prove
+- `src/servizi/`: browser e rete
+  - `archivio.ts` copia locale; `modifiche.ts`: ogni modifica passa da `cambia()`, che salva e programma l'invio
+  - `sincronizza.ts`, `github.ts`, `copertine.ts` rete; `dispositivo.ts` impostazioni in `localStorage`; `deposito.ts` valori condivisi con React (`useDeposito`); `aggiornamento.ts` nuove versioni
 - `src/sw.js`: apertura senza rete e aggiornamenti; versione ed elenco dei file li scrive `vite.config.ts`
+- `script/`: comandi per il PC, in TypeScript eseguito direttamente da Node (solo sintassi cancellabile: niente `enum`)
 - `prove/`: prove nel browser. `base.ts` contiene la collezione inventata e il GitHub finto
+
+Le dipendenze vanno in un verso solo: `app` → `viste` e `finestre` → `componenti` → `servizi` → `dominio`. Oxlint blocca le importazioni circolari e quelle che fanno uscire `dominio/` o `servizi/` dal loro strato. "Scheda" nel codice è il riquadro di una serie nell'elenco; il dialogo è una "finestra".
 
 ## Regole
 - **Il repository è pubblico.** Mai chiavi, dati veri della collezione o copertine, nemmeno nelle prove: usare la collezione inventata.
@@ -33,7 +37,7 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica in circa 2 minuti.
 
 - Si lavora direttamente su `main`: i commit restano sul PC, **è il push che pubblica**. Farlo con `npm run pubblica` e solo quando l'utente ha dato l'ok.
-- Un ramo serve solo per lavori lunghi da lasciare a metà o per modifiche rischiose a `src/dati/` e `src/sw.js`.
+- Un ramo serve solo per lavori lunghi da lasciare a metà o per modifiche rischiose a `src/dominio/`, `src/servizi/` e `src/sw.js`.
 - Provare con `npm run dev`, non sulla pagina pubblicata, che usa i dati veri. Fa eccezione ciò che si vede solo sull'iPhone.
 - Per tornare indietro: `git revert` e di nuovo `npm run pubblica`.
 

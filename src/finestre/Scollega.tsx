@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { dati, scollega } from '../servizi/archivio'
-import { usa } from '../servizi/deposito'
+import { useDeposito } from '../servizi/deposito'
 import { daInviare } from '../servizi/dispositivo'
 import { sincronizza, stato } from '../servizi/sincronizza'
 import { Finestra, Pulsanti } from '../componenti/Finestra'
@@ -8,8 +8,8 @@ import { Finestra, Pulsanti } from '../componenti/Finestra'
 /** Conferma prima di togliere chiave e collezione da questo dispositivo. */
 export function Scollega({ chiudi }: { chiudi: () => void }) {
   // si ridisegna quando arriva una modifica o finisce un invio
-  usa(dati)
-  usa(stato)
+  useDeposito(dati)
+  useDeposito(stato)
   const [lavoro, setLavoro] = useState(false)
   const perse = daInviare.get()
 

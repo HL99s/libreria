@@ -4,7 +4,7 @@ import { Lista } from '../../componenti/Lista'
 import { Strumenti } from './Strumenti'
 import { ordineSalvato } from '../../servizi/dispositivo'
 import { alterna, FILTRI, ordina, ORDINI, trovataPer, type Filtro, type Ordine } from '../../dominio/ricerca'
-import { deposito, usa } from '../../servizi/deposito'
+import { deposito, useDeposito } from '../../servizi/deposito'
 import type { Voce } from '../../dominio/tipi'
 
 // fuori dal componente: i filtri restano accesi cambiando vista
@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function Collezione({ voci, vuota, parole, aperta, setAperta, suModifica, suVolume }: Props) {
-  const filtri = usa(accesi)
+  const filtri = useDeposito(accesi)
   const [ordine, setOrdine] = useState<Ordine>(() => {
     const o = ordineSalvato.get()
     return o && Object.hasOwn(ORDINI, o) ? (o as Ordine) : 'titolo'

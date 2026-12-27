@@ -7,7 +7,7 @@ import { ModificaSerie } from '../finestre/ModificaSerie'
 import { ModificaVolume } from '../finestre/ModificaVolume'
 import { Scollega } from '../finestre/Scollega'
 import { dati } from '../servizi/archivio'
-import { usa } from '../servizi/deposito'
+import { useDeposito } from '../servizi/deposito'
 import { collegato } from '../servizi/dispositivo'
 import { chiaveDaRifare, sincronizza, stato } from '../servizi/sincronizza'
 import { Collezione } from '../viste/collezione/Collezione'
@@ -21,12 +21,13 @@ import { Testata, type Vista } from './Testata'
 import { useSincronizzazione } from './useSincronizzazione'
 
 /** Finestra aperta sopra la vista. */
-type Finestra = { tipo: 'serie'; id: string | null } | { tipo: 'volume'; id: string; n: number | null } | { tipo: 'scollega' }
+type Finestra =
+  { tipo: 'serie'; id: string | null } | { tipo: 'volume'; id: string; n: number | null } | { tipo: 'scollega' }
 
 /** L'app dopo l'accesso: quale vista si vede e quale finestra è aperta. */
 export function Libreria({ esci }: { esci: () => void }) {
-  const d = usa(dati)
-  const scritta = usa(stato)
+  const d = useDeposito(dati)
+  const scritta = useDeposito(stato)
   const [vista, setVista] = useState<Vista>('collezione')
   const [cerca, setCerca] = useState('')
   // null = nessuna scelta, '' = chiusa apposta (anche se è l'unica trovata)
@@ -73,7 +74,9 @@ export function Libreria({ esci }: { esci: () => void }) {
             suVolume={(id, n) => setFinestra({ tipo: 'volume', id, n })}
           />
         )}
-        {vista === 'comprare' && <DaComprare voci={trovate} suComprato={(...volume) => setMessaggio(segnaComprato(...volume))} />}
+        {vista === 'comprare' && (
+          <DaComprare voci={trovate} suComprato={(...volume) => setMessaggio(segnaComprato(...volume))} />
+        )}
         {vista === 'uscite' && <Uscite voci={trovate} suModifica={modifica} />}
         {vista === 'riepilogo' && (
           <Riepilogo

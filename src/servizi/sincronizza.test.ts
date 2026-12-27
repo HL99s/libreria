@@ -12,7 +12,13 @@ let appesa: boolean
 const memoria = new Map<string, string>()
 
 const serie = (vol: Serie['vol']): Serie => ({
-  titolo: 'Prova', usciti: 0, prossima: '', conclusa: false, eliminata: false, t: 1, vol,
+  titolo: 'Prova',
+  usciti: 0,
+  prossima: '',
+  conclusa: false,
+  eliminata: false,
+  t: 1,
+  vol,
 })
 const inFile = (d: unknown) => Buffer.from(typeof d === 'string' ? d : JSON.stringify(d)).toString('base64')
 const remoto = (): Dati => JSON.parse(Buffer.from(file!, 'base64').toString())
@@ -35,8 +41,7 @@ beforeEach(() => {
     removeItem: (k: string) => void memoria.delete(k),
   })
   vi.stubGlobal('fetch', async (_: string, o: RequestInit = {}) => {
-    if (appesa)
-      return new Promise((_, no) => o.signal?.addEventListener('abort', () => no(o.signal!.reason)))
+    if (appesa) return new Promise((_, no) => o.signal?.addEventListener('abort', () => no(o.signal!.reason)))
     if (codice) return new Response('{}', { status: codice, headers: intestazioni })
     if (o.method !== 'PUT') return file ? risposta(200, { sha: String(sha), content: file }) : risposta(404)
     primaDelPut?.()
@@ -106,7 +111,7 @@ describe('sincronizzazione', () => {
     expect((await avvia(d({}))).stato).toBe('Chiave non valida o scaduta · da inviare')
     expect(memoria.get('daInviare')).toBe('1')
   })
-  it('se si scollega durante l\'attesa non riscrive la collezione sul dispositivo', async () => {
+  it("se si scollega durante l'attesa non riscrive la collezione sul dispositivo", async () => {
     file = inFile(d({ 1: [1, 1] }))
     const vera = fetch
     vi.stubGlobal('fetch', async (u: string, o: RequestInit) => {

@@ -65,7 +65,7 @@ test('avvisa delle modifiche non inviate, finché non partono', async ({ page, g
   expect(github.dati!.serie.alba.vol[7][0]).toBe(1)
 })
 
-test("scollega anche le altre schede del browser", async ({ page, context, github }) => {
+test('scollega anche le altre schede del browser', async ({ page, context, github }) => {
   await entra(page)
   const altra = await context.newPage()
   await github.collega(altra)

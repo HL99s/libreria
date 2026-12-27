@@ -9,7 +9,11 @@ const test = base.extend({
     // cartella dal percorso corto: su Windows, con uno lungo, Chrome non riesce a scrivere la cache
     const profilo = mkdtempSync(join(tmpdir(), 'libreria-'))
     const c = await playwright[browserName].launchPersistentContext(profilo, {
-      channel, baseURL, locale, viewport, serviceWorkers: 'block',
+      channel,
+      baseURL,
+      locale,
+      viewport,
+      serviceWorkers: 'block',
     })
     await usa(c)
     await c.close()

@@ -13,6 +13,7 @@ export function Avviso({ messaggio, chiudi }: { messaggio: Messaggio | null; chi
     const t = setTimeout(chiudi, 6000)
     return () => clearTimeout(t)
     // il tempo riparte solo con un messaggio nuovo
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [messaggio])
 
   return (

@@ -20,7 +20,13 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
   await expect(f).toBeHidden()
   await cerca(page, 'eco')
   // ridotta a 400 pixel
-  await expect.poll(() => schede(page).locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(400)
+  await expect
+    .poll(() =>
+      schede(page)
+        .locator('img')
+        .evaluate((i: HTMLImageElement) => i.naturalWidth),
+    )
+    .toBe(400)
   await sincronizzata(page)
   expect(github.copertine).toEqual([github.dati!.serie.eco.cop])
   expect(github.dati!.serie.eco).not.toHaveProperty('copOr')

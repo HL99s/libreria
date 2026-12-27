@@ -5,7 +5,13 @@ import { daComprare } from '../dominio/serie'
 import { REGULAR, type Voce } from '../dominio/tipi'
 import stile from './DaComprare.module.css'
 
-export function DaComprare({ voci, suComprato }: { voci: Voce[]; suComprato: (id: string, n: number, e: string) => void }) {
+export function DaComprare({
+  voci,
+  suComprato,
+}: {
+  voci: Voce[]
+  suComprato: (id: string, n: number, e: string) => void
+}) {
   const l = voci.map(([id, s]) => ({ id, s, volumi: daComprare(s) })).filter((x) => x.volumi.length)
   return (
     <Lista vuoto={!l.length && 'Niente da comprare. Per aggiungere un volume, aprilo dalla collezione.'}>
@@ -18,7 +24,11 @@ export function DaComprare({ voci, suComprato }: { voci: Voce[]; suComprato: (id
           </div>
           <div className={`${comune.volumi} ${stile.volumi}`}>
             {volumi.map(([n, e]) => (
-              <button key={n + '|' + e} aria-label={`Segna comprato: volume ${n} ${e}`} onClick={() => suComprato(id, n, e)}>
+              <button
+                key={n + '|' + e}
+                aria-label={`Segna comprato: volume ${n} ${e}`}
+                onClick={() => suComprato(id, n, e)}
+              >
                 {n + (e === REGULAR ? '' : ' ' + e)}
               </button>
             ))}

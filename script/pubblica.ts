@@ -16,7 +16,8 @@ try {
 } catch {
   ferma('GitHub non risponde: controlla la rete.')
 }
-if (+git('rev-list --count HEAD..origin/main')) ferma('Su GitHub ci sono modifiche che qui mancano: fai prima git pull.')
+if (+git('rev-list --count HEAD..origin/main'))
+  ferma('Su GitHub ci sono modifiche che qui mancano: fai prima git pull.')
 if (!+git('rev-list --count origin/main..HEAD')) ferma('Niente da pubblicare: è già tutto su GitHub.')
 
 console.log('Da pubblicare:\n' + git('log --format="  %s" origin/main..HEAD') + '\n')
@@ -31,4 +32,4 @@ try {
   ferma('Prove superate, ma il push non è riuscito.')
 }
 console.log('\nInviato. Tra circa 2 minuti è online: https://hl99s.github.io/libreria/')
-console.log("Andamento: https://github.com/HL99s/libreria/actions")
+console.log('Andamento: https://github.com/HL99s/libreria/actions')

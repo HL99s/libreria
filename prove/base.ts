@@ -9,7 +9,16 @@ const T = 1_700_000_000_000 // stesso istante per tutte: vale come un'importazio
 
 const segna = (...k: (string | number)[]): Mappa => Object.fromEntries(k.map((x) => [x, [1, T]]))
 const serie = (x: Partial<Serie>): Serie => ({
-  titolo: '', usciti: 0, prossima: '', conclusa: false, segui: false, eliminata: false, aggiunta: '2024-03-01', t: T, vol: {}, ...x,
+  titolo: '',
+  usciti: 0,
+  prossima: '',
+  conclusa: false,
+  segui: false,
+  eliminata: false,
+  aggiunta: '2024-03-01',
+  t: T,
+  vol: {},
+  ...x,
 })
 
 /** 5 serie visibili, 11 volumi diversi, 13 copie di cui 3 speciali, 1 completa, 4 da comprare. */
@@ -17,11 +26,23 @@ export const collezione = (): Dati => ({
   versione: 1,
   serie: {
     alba: serie({ titolo: "Alba d'acciaio", editore: 'Editore Uno', cop: 'alba-a.jpg', vol: segna(1, 2, 3, 4) }),
-    bosco: serie({ titolo: 'Bosco', editore: 'Editore Due', usciti: 3, conclusa: true, vol: segna(1, 2), ed: segna('3|Variant Natale') }),
+    bosco: serie({
+      titolo: 'Bosco',
+      editore: 'Editore Due',
+      usciti: 3,
+      conclusa: true,
+      vol: segna(1, 2),
+      ed: segna('3|Variant Natale'),
+    }),
     cometa: serie({ titolo: 'Cometa (novel)', editore: 'Editore Due', aggiunta: '2020-01-01', vol: segna(1) }),
     drago: serie({ titolo: 'Drago di carta', altri: 'Paper Dragon', usciti: 5, segui: true, vol: segna(1, 2) }),
     eco: serie({
-      titolo: 'Eco', cop: 'eco-a.jpg', copOr: true, vol: segna(1), ed: segna('1|Limited', '1|Variant', '|Box'), cerca: segna('2|Regular'),
+      titolo: 'Eco',
+      cop: 'eco-a.jpg',
+      copOr: true,
+      vol: segna(1),
+      ed: segna('1|Limited', '1|Variant', '|Box'),
+      cerca: segna('2|Regular'),
     }),
     fantasma: serie({ titolo: 'Fantasma', eliminata: true, vol: segna(1) }),
   },
@@ -50,7 +71,11 @@ export class GitHubFinto {
   async collega(page: Page) {
     await page.route('https://api.github.com/**', async (route) => {
       const r = route.request()
-      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
+      const headers = {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': '*',
+        'access-control-allow-methods': '*',
+      }
       const rispondi = (status: number, corpo: unknown = {}) => route.fulfill({ status, headers, json: corpo })
       if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
       if (r.headers().authorization !== 'Bearer ' + CHIAVE) return rispondi(401)
@@ -104,10 +129,12 @@ export async function apri(page: Page) {
   await page.goto('/')
   await sincronizzata(page)
 }
-export const sincronizzata = (page: Page) => expect(page.locator('#stato')).toHaveText('Sincronizzato', { timeout: 10_000 })
+export const sincronizzata = (page: Page) =>
+  expect(page.locator('#stato')).toHaveText('Sincronizzato', { timeout: 10_000 })
 export const schede = (page: Page) => page.locator('#lista article')
 export const cerca = (page: Page, t: string) => page.getByRole('searchbox').fill(t)
-export const vista = (page: Page, nome: string) => page.getByRole('navigation').getByRole('button', { name: nome }).click()
+export const vista = (page: Page, nome: string) =>
+  page.getByRole('navigation').getByRole('button', { name: nome }).click()
 
 /** Cerca una serie, che essendo l'unica trovata si apre da sola. */
 export async function apriSerie(page: Page, titolo: string) {

@@ -27,7 +27,14 @@ export const edizioni = (s: Serie, n: number) => [...(s.vol[n]?.[0] ? [REGULAR] 
 
 /** Volumi posseduti in qualsiasi edizione. */
 export const possedute = (s: Serie) =>
-  [...new Set([...regolari(s), ...attive(s.ed).map((k) => +dividi(k)[0]).filter(Boolean)])].sort((a, b) => a - b)
+  [
+    ...new Set([
+      ...regolari(s),
+      ...attive(s.ed)
+        .map((k) => +dividi(k)[0])
+        .filter(Boolean),
+    ]),
+  ].sort((a, b) => a - b)
 
 /** Il prossimo volume conta come uscito quando arriva la sua data. */
 export const usciti = (s: Serie) =>
@@ -58,7 +65,12 @@ export const haSpeciali = (s: Serie) => attive(s.ed).some((k) => k[0] !== '|')
 
 /** Momento in cui è entrato il volume, in qualsiasi edizione. */
 export function aggiuntoIl(s: Serie, n: number): number | null {
-  const t = [s.vol[n], ...Object.keys(s.ed || {}).filter((k) => dividi(k)[0] === String(n)).map((k) => s.ed![k])]
+  const t = [
+    s.vol[n],
+    ...Object.keys(s.ed || {})
+      .filter((k) => dividi(k)[0] === String(n))
+      .map((k) => s.ed![k]),
+  ]
     .filter((v) => v?.[0])
     .map((v) => v[1])
   return t.length ? Math.min(...t) : null
@@ -105,7 +117,8 @@ export function salvaVolume(s: Serie, n: number, campi: CampiVolume, nuovo: bool
   const voglio = daElenco(campi.voglio).filter((e) => !ho.includes(e))
   let x = s
   for (const [e, si] of differenze(nuovo ? [] : edizioni(aperta, n), ho)) x = possiedi(x, n, e, si)
-  for (const [e, si] of differenze(nuovo ? [] : etichette(aperta.cerca, n), voglio)) x = metti(x, 'cerca', n + '|' + e, si)
+  for (const [e, si] of differenze(nuovo ? [] : etichette(aperta.cerca, n), voglio))
+    x = metti(x, 'cerca', n + '|' + e, si)
   for (const e of ho) x = metti(x, 'cerca', n + '|' + e, false)
   return x
 }

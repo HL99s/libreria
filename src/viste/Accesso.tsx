@@ -27,7 +27,16 @@ export function Accesso({ entra }: { entra: () => void }) {
       <p>Incolla la chiave di accesso a GitHub. Resta in questo browser e, se vuoi, nel tuo password manager.</p>
       <form onSubmit={invia}>
         {/* serve al password manager per dare un nome alla chiave */}
-        <input className="nascosto" name="username" type="text" autoComplete="username" value="libreria" readOnly tabIndex={-1} aria-hidden="true" />
+        <input
+          className="nascosto"
+          name="username"
+          type="text"
+          autoComplete="username"
+          value="libreria"
+          readOnly
+          tabIndex={-1}
+          aria-hidden="true"
+        />
         <label>
           Chiave di accesso
           <input

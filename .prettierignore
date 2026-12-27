@@ -1,0 +1,9 @@
+# scritti a mano in forma compatta
+*.css
+*.md
+index.html
+package-lock.json
+# generati
+dist
+test-results
+playwright-report

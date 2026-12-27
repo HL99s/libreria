@@ -17,7 +17,8 @@ self.addEventListener('install', (e) =>
           // non più esistenti. In quel caso l'installazione fallisce e il browser riprova al controllo successivo.
           if (f === './') {
             const pagina = await r.clone().text()
-            for (const [, a] of pagina.matchAll(/"\.\/(assets\/[^"]+)"/g)) if (!FILE.includes(a)) throw new Error('pagina vecchia')
+            for (const [, a] of pagina.matchAll(/"\.\/(assets\/[^"]+)"/g))
+              if (!FILE.includes(a)) throw new Error('pagina vecchia')
           }
           await c.put(f, r)
         }),

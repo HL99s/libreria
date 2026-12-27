@@ -17,4 +17,5 @@ export function deposito<T>(valore: T) {
   }
 }
 export type Deposito<T> = ReturnType<typeof deposito<T>>
-export const usa = <T>(d: Deposito<T>) => useSyncExternalStore(d.ascolta, d.get)
+/** Il valore attuale; il componente si ridisegna quando cambia. */
+export const useDeposito = <T>(d: Deposito<T>) => useSyncExternalStore(d.ascolta, d.get)

@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "import/no-cycle": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error"
+  },
+  "ignorePatterns": ["dist", "test-results", "playwright-report"],
+  "overrides": [
+    {
+      "files": ["src/dominio/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./|react)",
+                "message": "dominio/ contiene solo regole pure: niente rete, browser o interfaccia."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/servizi/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../app/*", "../viste/*", "../finestre/*", "../componenti/*"],
+                "message": "servizi/ non conosce l'interfaccia."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
