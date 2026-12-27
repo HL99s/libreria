@@ -25,7 +25,10 @@ export function Accesso({ entra }: { entra: () => void }) {
   return (
     <main className={stile.accesso}>
       <Title order={1}>Libreria</Title>
-      <p>Incolla la chiave di accesso a GitHub. Resta in questo browser e, se vuoi, nel tuo password manager.</p>
+      <p>
+        Per vedere la tua collezione, incolla la chiave di accesso a GitHub. Verrà salvata in questo browser, così non
+        dovrai inserirla ogni volta.
+      </p>
       <form onSubmit={invia}>
         {/* serve al password manager per dare un nome alla chiave */}
         <input
