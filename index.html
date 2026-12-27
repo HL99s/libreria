@@ -15,9 +15,10 @@
 
 <main id="accesso" hidden>
  <h1>Libreria</h1>
- <p>Incolla la chiave di accesso a GitHub. Resta salvata solo in questo browser.</p>
+ <p>Incolla la chiave di accesso a GitHub. Resta in questo browser e, se vuoi, nel tuo password manager.</p>
  <form id="fChiave">
-  <label>Chiave di accesso<input id="chiave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+  <input class="nascosto" name="username" type="text" autocomplete="username" value="libreria" readonly tabindex="-1" aria-hidden="true">
+  <label>Chiave di accesso<input id="chiave" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required></label>
   <button class="pieno">Collega</button>
  </form>
  <p id="erroreChiave" class="errore" role="alert"></p>
