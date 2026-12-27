@@ -1,0 +1,82 @@
+import { useState, type FormEvent } from 'react'
+import { Button, Chip, Group, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { Finestra } from '../../comuni/Finestra'
+import { edizioni, etichette, ultimoSegnato } from '../../dominio/serie'
+import { daElenco } from '../../dominio/testi'
+import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../dominio/tipi'
+import { segnaVolume, vogliVolume } from './azioni'
+
+const ALTRA = 'Altra'
+
+/** Aggiunge un volume qualsiasi, posseduto o da comprare. A differenza di `SchedaVolume` vale solo con "Aggiungi". */
+export function AggiungiVolume({ id, serie: s, chiudi }: { id: string; serie: Serie; chiudi: () => void }) {
+  const [numero, setNumero] = useState<number | string>(() => ultimoSegnato(s) + 1)
+  const [dove, setDove] = useState('ho')
+  const [edizione, setEdizione] = useState(REGULAR)
+  const [altra, setAltra] = useState('')
+  const n = Number(numero)
+  const scelte = edizione === ALTRA ? daElenco(altra) : [edizione]
+  const ho = scelte.length > 0 && scelte.every((e) => edizioni(s, n).includes(e))
+  const inLista = dove === 'voglio' && scelte.length > 0 && scelte.every((e) => etichette(s.cerca, n).includes(e))
+
+  function aggiungi(e: FormEvent) {
+    e.preventDefault()
+    if (dove === 'ho') segnaVolume(id, n, scelte)
+    else vogliVolume(id, n, scelte)
+    chiudi()
+  }
+
+  return (
+    <Finestra titolo="Aggiungi un volume" chiudi={chiudi}>
+      <form onSubmit={aggiungi}>
+        <Stack>
+          <NumberInput
+            label="Numero del volume"
+            min={1}
+            max={999}
+            allowDecimal={false}
+            clampBehavior="strict"
+            value={numero}
+            onChange={setNumero}
+          />
+          <SegmentedControl
+            fullWidth
+            aria-label="Ce l'hai già?"
+            value={dove}
+            onChange={setDove}
+            data={[
+              { value: 'ho', label: "Ce l'ho" },
+              { value: 'voglio', label: 'Voglio comprarlo' },
+            ]}
+          />
+          <Input.Wrapper label="Edizione" labelElement="div">
+            <Chip.Group value={edizione} onChange={(v) => setEdizione(v as string)}>
+              <Group gap="xs" mt={4} role="radiogroup" aria-label="Edizione">
+                {[...EDIZIONI_COMUNI, ALTRA].map((e) => (
+                  <Chip key={e} value={e} size="md">
+                    {e}
+                  </Chip>
+                ))}
+              </Group>
+            </Chip.Group>
+          </Input.Wrapper>
+          {edizione === ALTRA && (
+            <TextInput
+              label="Nome dell'edizione"
+              placeholder="es. Variant Natale"
+              autoComplete="off"
+              value={altra}
+              onChange={(e) => setAltra(e.currentTarget.value)}
+            />
+          )}
+          <Text role="status" size="sm" hidden={!ho && !inLista}>
+            {ho ? 'Hai già questo volume.' : 'Questo volume è già in "Da comprare".'}
+          </Text>
+          <Button type="submit" disabled={!n || !scelte.length || ho || inLista}>
+            {dove === 'ho' ? 'Aggiungi ai miei volumi' : 'Aggiungi a "Da comprare"'}
+          </Button>
+        </Stack>
+      </form>
+    </Finestra>
+  )
+}

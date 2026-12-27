@@ -9,6 +9,7 @@ import { completa, etichette, mancanti, possedute, ultimo } from '../../dominio/
 import { alNumero, dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
+import { AggiungiVolume } from './AggiungiVolume'
 import { eliminaSerie } from './azioni'
 import { GrigliaVolumi } from './GrigliaVolumi'
 import { ModuloSerie } from './ModuloSerie'
@@ -30,8 +31,8 @@ export function PaginaSerie() {
   const { id = '' } = useParams()
   const s = useSerie(id)
   const [modifica, setModifica] = useState(false)
-  // un numero = volume aperto, 'altro' = da scegliere
-  const [volume, setVolume] = useState<number | 'altro' | null>(null)
+  const [volume, setVolume] = useState<number | null>(null)
+  const [nuovo, setNuovo] = useState(false)
   const vai = useNavigate()
   const { key } = useLocation()
 
@@ -83,7 +84,7 @@ export function PaginaSerie() {
           </Button>
         </header>
         <section className={stile.volumi} aria-label="Volumi">
-          <GrigliaVolumi id={id} serie={s} apri={setVolume} />
+          <GrigliaVolumi id={id} serie={s} apri={setVolume} aggiungi={() => setNuovo(true)} />
           <StatoSerie id={id} serie={s} />
           <dl className={stile.dati}>
             {extra.length > 0 && (
@@ -101,9 +102,8 @@ export function PaginaSerie() {
           </dl>
         </section>
       </div>
-      {volume !== null && (
-        <SchedaVolume id={id} serie={s} iniziale={volume === 'altro' ? null : volume} chiudi={() => setVolume(null)} />
-      )}
+      {volume !== null && <SchedaVolume id={id} serie={s} n={volume} chiudi={() => setVolume(null)} />}
+      {nuovo && <AggiungiVolume id={id} serie={s} chiudi={() => setNuovo(false)} />}
       {modifica && (
         <ModuloSerie
           id={id}

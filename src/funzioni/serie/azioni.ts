@@ -1,6 +1,6 @@
 // Modifiche con un tocco solo: ognuna mostra un messaggio che permette di annullarla.
 import { avvisa } from '../../comuni/messaggio'
-import { annullaVolumi, compra, elimina, togli } from '../../dominio/serie'
+import { annullaVolumi, compra, elimina, togli, voglia } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { dati } from '../../servizi/archivio'
 import { cambia } from '../../servizi/modifiche'
@@ -14,8 +14,13 @@ function cambiaVolumi(id: string, f: (s: Serie) => Serie, testo: string) {
   return annulla
 }
 
-export const segnaVolume = (id: string, n: number, e = REGULAR) =>
-  cambiaVolumi(id, (s) => compra(s, n, e), `Volume ${n}${e === REGULAR ? '' : ' ' + e} segnato`)
+const nome = (n: number, e: string[]) => `Volume ${[n, ...e.filter((x) => x !== REGULAR)].join(' ')}`
+
+export const segnaVolume = (id: string, n: number, e = [REGULAR]) =>
+  cambiaVolumi(id, (s) => e.reduce((x, i) => compra(x, n, i), s), `${nome(n, e)} segnato`)
+
+export const vogliVolume = (id: string, n: number, e: string[]) =>
+  cambiaVolumi(id, (s) => e.reduce((x, i) => voglia(x, n, i), s), `${nome(n, e)} aggiunto a "Da comprare"`)
 
 /** Restituisce la funzione che annulla. */
 export function segnaComprato(id: string, n: number, e: string) {

@@ -152,6 +152,39 @@ test('volumi nuovi, anche saltandone', async ({ page }) => {
   await expect(ultimi).toContainText("Alba d'acciaio 5-6, 15")
 })
 
+test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, github }) => {
+  await apriSerie(page, 'drago')
+  const f = page.getByRole('dialog', { name: 'Aggiungi un volume' })
+  const apriFinestra = async () => {
+    await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
+    await expect(f).toBeVisible()
+  }
+  await apriFinestra()
+  await expect(f.getByLabel('Numero del volume')).toHaveValue('6')
+  await f.getByText('Voglio comprarlo').click()
+  await f.getByText('Altra', { exact: true }).click()
+  const metti = f.getByRole('button', { name: 'Aggiungi a "Da comprare"' })
+  await expect(metti).toBeDisabled()
+  await f.getByLabel("Nome dell'edizione").fill('variant natale')
+  await metti.click()
+  await expect(f).toBeHidden()
+  await expect(messaggio(page)).toContainText('Volume 6 Variant natale aggiunto a "Da comprare"')
+  await expect(page.getByRole('button', { name: 'Volume 6: manca, da comprare' })).toBeVisible()
+  // ciò che si ha già non si aggiunge di nuovo
+  await apriFinestra()
+  await f.getByLabel('Numero del volume').fill('5')
+  await expect(f).toContainText('Hai già questo volume.')
+  await expect(f.getByRole('button', { name: 'Aggiungi ai miei volumi' })).toBeDisabled()
+  await f.getByText('Limited', { exact: true }).click()
+  await f.getByRole('button', { name: 'Aggiungi ai miei volumi' }).click()
+  await expect(page.getByRole('button', { name: 'Volume 5: Regular, Limited' })).toBeVisible()
+  await sincronizzata(page)
+  expect(github.dati!.serie.drago).toMatchObject({
+    ed: { '5|Limited': [1, expect.any(Number)] },
+    cerca: { '6|Variant natale': [1, expect.any(Number)] },
+  })
+})
+
 test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', async ({ page }) => {
   await vista(page, 'Da comprare')
   const drago = page.getByRole('listitem').filter({ hasText: 'Drago' })

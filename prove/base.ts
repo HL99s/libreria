@@ -158,11 +158,10 @@ export async function modificaSerie(page: Page, titolo: string) {
 /** Segna un volume qualsiasi, anche oltre l'ultimo. */
 export async function aggiungiVolume(page: Page, titolo: string, n: string) {
   await apriSerie(page, titolo)
-  await page.getByRole('button', { name: 'Scegli volume ed edizione' }).click()
-  const f = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
+  const f = page.getByRole('dialog', { name: 'Aggiungi un volume' })
   await expect(f).toBeVisible()
   await f.getByLabel('Numero del volume').fill(n)
-  await f.getByRole('group', { name: "Ce l'ho" }).getByText('Regular', { exact: true }).click()
-  await page.keyboard.press('Escape')
+  await f.getByRole('button', { name: 'Aggiungi ai miei volumi' }).click()
   await expect(f).toBeHidden()
 }

@@ -54,6 +54,9 @@ export function daComprare(s: Serie): [number, string][] {
   return l.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], 'it'))
 }
 
+/** Il numero più alto tra i volumi posseduti e quelli da comprare. */
+export const ultimoSegnato = (s: Serie) => Math.max(ultimo(s), ...daComprare(s).map(([n]) => n))
+
 export const elenco = (d: Dati): Voce[] =>
   Object.entries(d.serie)
     .filter(([, s]) => !s.eliminata)
@@ -93,6 +96,10 @@ const possiedi = (s: Serie, n: number, e: string, si: boolean) =>
 export function compra(s: Serie, n: number, e: string) {
   return metti(possiedi(s, n, e, true), 'cerca', n + '|' + e, false)
 }
+/** Mette tra quelli da comprare l'edizione di un volume, se non la si ha già. */
+export const voglia = (s: Serie, n: number, e: string) =>
+  edizioni(s, n).includes(e) ? s : metti(s, 'cerca', n + '|' + e, true)
+
 /**
  * Annulla la modifica che ha portato i volumi da `prima` a `dopo_`. Tocca solo quelli cambiati e con un momento nuovo:
  * rimettere la serie di prima cancellerebbe ciò che è arrivato nel frattempo, e un altro dispositivo la rifarebbe.
