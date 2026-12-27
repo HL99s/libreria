@@ -1,13 +1,17 @@
-// Tiene una copia dell'app per aprirla senza rete. La copia si aggiorna in sottofondo:
-// una versione nuova si vede dalla seconda apertura. I dati non passano da qui.
-const COPIA='manga-app',FILE=['./','app.js','stile.css','manifest.webmanifest','icona-180.png','icona-192.png','icona-512.png']
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(COPIA).then(c=>c.addAll(FILE.map(f=>new Request(f,{cache:'reload'})))))})
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
+// Tiene una copia dell'app per aprirla senza rete. I dati non passano da qui.
+// VERSIONE la scrive versione.py: se cambia, il browser scarica la copia nuova e l'app propone "Aggiorna".
+const VERSIONE='21d4847167'
+const COPIA='libreria-'+VERSIONE,FILE=['./','app.js','stile.css','manifest.webmanifest','icona-180.png','icona-192.png','icona-512.png']
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(COPIA)
+ await Promise.all(FILE.map(async f=>{const r=await fetch(f+'?v='+VERSIONE,{cache:'reload'});if(!r.ok)throw new Error(f);await c.put(f,r)}))
+ // la prima versione (copia 'manga-app') non sa proporre l'aggiornamento: la si sostituisce subito
+ if(await caches.has('manga-app'))self.skipWaiting()})()))
+self.addEventListener('message',e=>{if(e.data==='aggiorna')self.skipWaiting()})
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k==='manga-app'||(k.startsWith('libreria-')&&k!==COPIA))await caches.delete(k)
+ await self.clients.claim()})()))
 self.addEventListener('fetch',e=>{
- const u=new URL(e.request.url)
- if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope))return
- e.respondWith(caches.open(COPIA).then(async c=>{
-  const vecchia=await c.match(e.request,{ignoreSearch:true})
-  const nuova=fetch(e.request.url,{cache:'no-cache'}).then(async r=>{if(r.ok)await c.put(u.origin+u.pathname,r.clone());return r})
-  if(vecchia){e.waitUntil(nuova.catch(()=>{}));return vecchia}
-  return nuova}))})
+ if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
+ e.respondWith((async()=>{const c=await caches.open(COPIA)
+  return await c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})||fetch(e.request)})())})

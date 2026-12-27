@@ -4,7 +4,7 @@ const API='https://api.github.com/repos/HL99s/libreria-dati', FILE=API+'/content
 const $=id=>document.getElementById(id)
 
 // ---- dati ----
-// serie[id] = {titolo, usciti, prossima, conclusa, segui, eliminata, t, vol, ed, cerca}
+// serie[id] = {titolo, altri (altri titoli, per la ricerca), usciti, prossima, conclusa, segui, eliminata, t, vol, ed, cerca}
 //  vol   {numero: [0/1, t]}               volumi in edizione regular
 //  ed    {"numero|etichetta": [0/1, t]}   altre edizioni; senza numero sono gli extra (fanbook, artbook...)
 //  cerca {"numero|etichetta": [0/1, t]}   edizioni da comprare
@@ -147,11 +147,66 @@ function el(tag,attr={},...figli){
 const data=d=>new Date(d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 
-function cartaCollezione(id,s,apri){
+// ---- ricerca, filtri e ordine ----
+const novel=s=>/\bnovel\b/i.test(s.titolo)
+const completa=s=>!!s.conclusa&&usciti(s)>0&&!mancanti(s).length
+const haSpeciali=s=>attive(s.ed).some(k=>k[0]!=='|')
+const FILTRI={complete:['Complete',completa],speciali:['Con speciali',haSpeciali],uno:['Un solo volume',s=>possedute(s).length===1],manga:['Manga',s=>!novel(s)],novel:['Novel',novel]}
+const filtri=new Set
+const ultima=s=>Math.max(s.t,...MAPPE.flatMap(m=>Object.values(s[m]||{}).map(v=>v[1])))
+const ORDINI={titolo:null,volumi:(a,b)=>possedute(b[1]).length-possedute(a[1]).length,recenti:(a,b)=>ultima(b[1])-ultima(a[1])}
+let ordine=localStorage.getItem('ordine');if(!(ordine in ORDINI))ordine='titolo'
+// ogni parola deve trovarsi nei titoli o nelle edizioni, possedute o da comprare
+const parole=()=>norm($('cerca').value).split(/\s+/).filter(Boolean)
+const etichetteTutte=s=>[...attive(s.ed),...attive(s.cerca)].map(dividi)
+function trovata(s,p){const t=norm([s.titolo,s.altri||'',...etichetteTutte(s).map(([,e])=>e)].join(' '));return p.every(x=>t.includes(x))}
+// edizioni che spiegano perche' la serie e' stata trovata
+function trovate(s,p){
+ const t=norm(s.titolo+' '+(s.altri||'')),resto=p.filter(x=>!t.includes(x));if(!resto.length)return ''
+ const l=attive(s.ed).map(dividi).filter(([,e])=>resto.some(x=>norm(e).includes(x))).map(([n,e])=>(n?n+' ':'')+e)
+ return l.slice(0,3).join(', ')+(l.length>3?'…':'')}
+function strumenti(quante){
+ $('strumenti').hidden=vista!=='collezione'||!elenco().length
+ $('quante').textContent=quante===1?'1 serie':quante+' serie'
+ $('ordine').value=ordine
+ $('filtri').replaceChildren(...Object.entries(FILTRI).map(([k,[nome]])=>el('button',{'data-k':'filtro/'+k,'aria-pressed':filtri.has(k),click:()=>{
+  if(filtri.has(k))filtri.delete(k);else{filtri.add(k);if(k==='manga')filtri.delete('novel');if(k==='novel')filtri.delete('manga')}
+  aperta=null;disegna()}},nome)))}
+$('ordine').addEventListener('change',e=>{ordine=e.target.value;localStorage.setItem('ordine',ordine);disegna()})
+
+// ---- riepilogo ----
+const GRUPPI=[['Variant',/^variant/],['Limited',/^limited/],['Deluxe',/^deluxe/],['Box',/^(box|cofanetto)/],['Cut price',/^cut price/]]
+function riepilogo(){
+ const l=elenco().map(x=>x[1]),somma=f=>l.reduce((a,s)=>a+f(s),0),num=n=>n.toLocaleString('it-IT')
+ const speciali=l.flatMap(s=>attive(s.ed).map(dividi)).filter(([n])=>n).map(([,e])=>norm(e))
+ const regular=somma(s=>regolari(s).length),conta=new Map([[REG,regular],...GRUPPI.map(([g])=>[g,0]),['Altre',0]])
+ for(const e of speciali){const g=GRUPPI.find(([,x])=>x.test(e));conta.set(g?g[0]:'Altre',conta.get(g?g[0]:'Altre')+1)}
+ const dato=(n,t)=>el('div',{class:'dato'},el('b',{},num(n)),el('span',{},t))
+ const barre=(titolo,righe)=>{const max=Math.max(...righe.map(x=>x[1]))
+  return el('section',{class:'serie riquadro'},el('h2',{},titolo),el('ul',{class:'barre'},...righe.map(([t,n])=>{
+   const i=el('i');i.style.width=n/max*100+'%';return el('li',{},el('span',{},t),el('b',{},num(n)),el('span',{class:'riga-barra','aria-hidden':'true'},i))})))}
+ // aggiunte recenti per serie e giorno; se piu' serie hanno lo stesso istante e' un'importazione e non conta
+ const istanti=new Map,gruppi=new Map
+ const voci=l.flatMap(s=>[...regolari(s).map(n=>[s,n,s.vol[n][1]]),...attive(s.ed).filter(k=>k[0]!=='|').map(k=>[s,+dividi(k)[0],s.ed[k][1]])])
+ for(const [s,,t] of voci){if(!istanti.has(t))istanti.set(t,new Set);istanti.get(t).add(s)}
+ for(const [s,n,t] of voci){if(istanti.get(t).size>1)continue
+  const giorno=new Date(t).toLocaleDateString('sv'),k=giorno+s.titolo,g=gruppi.get(k)||{s,giorno,t:0,n:new Set};g.t=Math.max(g.t,t);g.n.add(n);gruppi.set(k,g)}
+ const recenti=[...gruppi.values()].sort((a,b)=>b.t-a.t).slice(0,5)
+ const top=l.map(s=>[s.titolo,possedute(s).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
+ const edizioniUsate=[...conta].filter(x=>x[1]).sort((a,b)=>(a[0]==='Altre')-(b[0]==='Altre')||b[1]-a[1])
+ return[
+  el('section',{class:'dati'},dato(l.length,'serie'),dato(somma(s=>possedute(s).length),'volumi diversi'),dato(regular+speciali.length,'copie in tutto'),
+   dato(speciali.length,'edizioni speciali'),dato(l.filter(completa).length,'serie complete'),dato(somma(s=>daComprare(s).length),'da comprare')),
+  edizioniUsate.length?barre('Copie per edizione',edizioniUsate):null,
+  top.length?barre('Serie con più volumi',top):null,
+  recenti.length?el('section',{class:'serie riquadro'},el('h2',{},'Ultimi aggiunti'),el('ul',{class:'recenti'},...recenti.map(g=>
+   el('li',{},el('b',{},g.s.titolo+' '+inTesto([...g.n].sort((a,b)=>a-b))),el('small',{},data(g.giorno)))))):null].filter(Boolean)}
+
+function cartaCollezione(id,s,apri,perche){
  const p=possedute(s),m=mancanti(s),u=usciti(s),conta=s.segui||s.usciti>0
  const extra=etichette(s.ed,''),speciali=p.map(n=>[n,edizioni(s,n)]).filter(([,e])=>e.some(x=>x!==REG))
  const cosa=conta&&!m.length&&u?(s.conclusa?'Completa':'In pari'):s.segui?(m.length===1?'Manca il ':'Mancano ')+inTesto(m):p.length?'Ho '+(p.length===1?'il ':'')+inTesto(p):'Nessun volume'
- const note=[cosa,speciali.length&&(speciali.length===1?'1 speciale':speciali.length+' speciali'),extra.length&&(extra.length===1?'1 extra':extra.length+' extra')].filter(Boolean).join(' · ')
+ const note=[cosa,speciali.length&&(speciali.length===1?'1 speciale':speciali.length+' speciali'),extra.length&&(extra.length===1?'1 extra':extra.length+' extra'),perche&&'trovata per: '+perche].filter(Boolean).join(' · ')
  let barra=null
  if(conta){const i=el('i');i.style.width=(u?p.length/u*100:0)+'%';barra=el('span',{class:'barra'},i)}
  const numeri=s.segui?Array.from({length:u},(_,i)=>i+1):p
@@ -166,21 +221,25 @@ function cartaCollezione(id,s,apri){
   apri?el('button',{class:'testo modifica',click:()=>modifica(id)},'Modifica serie'):null)}
 
 function disegna(){
- const q=norm($('cerca').value.trim()),fuoco=document.activeElement&&document.activeElement.dataset.k
- let l=elenco().filter(([,s])=>norm(s.titolo).includes(q)),carte,vuoto
+ const p=parole(),q=p.length,fuoco=document.activeElement&&document.activeElement.dataset.k
+ let l=elenco().filter(([,s])=>trovata(s,p)),carte,vuoto
  if(vista==='collezione'){
+  l=l.filter(([,s])=>[...filtri].every(k=>FILTRI[k][1](s)))
+  if(ORDINI[ordine])l.sort(ORDINI[ordine])
   // una sola serie trovata: si apre da sola
-  carte=l.map(([id,s])=>cartaCollezione(id,s,aperta===id||(!!q&&l.length===1&&aperta!=='')))
-  vuoto=q?'Nessuna serie trovata.':'Nessuna serie. Aggiungi la prima con "+ Serie".'
+  carte=l.map(([id,s])=>cartaCollezione(id,s,aperta===id||(!!q&&l.length===1&&aperta!==''),trovate(s,p)))
+  vuoto=q||filtri.size?'Nessuna serie trovata'+(filtri.size?' con questi filtri.':'.'):'Nessuna serie. Aggiungi la prima con "+ Serie".'
  }else if(vista==='comprare'){
   carte=l.filter(([,s])=>daComprare(s).length).map(([id,s])=>{const c=daComprare(s)
    return el('article',{class:'serie'},el('div',{class:'testa'},el('b',{},s.titolo),el('span',{},String(c.length))),
     el('div',{class:'volumi compra'},...c.map(([n,e])=>el('button',{'data-k':id+'/'+n+'/'+e,'aria-label':'Segna comprato: volume '+n+' '+e,click:()=>comprato(id,n,e)},n+(e===REG?'':' '+e)))))})
   vuoto='Niente da comprare. Per aggiungere un volume, aprilo dalla collezione.'
+ }else if(vista==='riepilogo'){carte=riepilogo();vuoto=''
  }else{
   carte=l.filter(([,s])=>s.prossima>oggi()).sort((a,b)=>a[1].prossima.localeCompare(b[1].prossima)).map(([id,s])=>
    el('article',{class:'serie'},el('button',{class:'testa','data-k':id,click:()=>modifica(id)},el('b',{},s.titolo+' '+(s.usciti+1)),el('small',{},data(s.prossima)))))
   vuoto='Nessuna uscita in programma. La data si inserisce da "Modifica serie".'}
+ $('cerca').hidden=vista==='riepilogo';strumenti(l.length)
  $('lista').replaceChildren(...(carte.length?carte:[el('p',{class:'vuoto'},vuoto)]))
  for(const b of document.querySelectorAll('nav button'))b.dataset.vista===vista?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')
  if(fuoco){const b=[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===fuoco);if(b)b.focus({preventScroll:true})}}
@@ -199,6 +258,7 @@ function modifica(id){
  inModifica=id;const s=id&&dati.serie[id],passata=s&&s.prossima&&s.prossima<=oggi()
  $('titoloScheda').textContent=s?'Modifica serie':'Nuova serie'
  $('titolo').value=s?s.titolo:$('cerca').value.trim()
+ $('altri').value=s&&s.altri||''
  $('usciti').value=s&&(s.usciti||passata)?usciti(s):''
  $('posseduti').value=s?inTesto(regolari(s)):''
  $('extra').value=s?etichette(s.ed,'').join(', '):''
@@ -215,7 +275,7 @@ $('fSerie').addEventListener('submit',e=>{
  if(elenco().some(([id,s])=>id!==inModifica&&norm(s.titolo)===norm(titolo)))return err('Questa serie c\'è già.')
  const id=inModifica||Date.now().toString(36)+Math.random().toString(36).slice(2,6)
  const v=dati.serie[id]||{vol:{}},n=+$('usciti').value
- const x={...v,titolo,usciti:n?Math.max(n,...poss):0,prossima:$('prossima').value,conclusa:$('conclusa').checked,segui:$('segui').checked,eliminata:false,t:dopo(v.t)}
+ const x={...v,titolo,altri:$('altri').value.trim(),usciti:n?Math.max(n,...poss):0,prossima:$('prossima').value,conclusa:$('conclusa').checked,segui:$('segui').checked,eliminata:false,t:dopo(v.t)}
  delete x.ferma
  for(const k of new Set([...poss,...regolari(v)]))metti(x,'vol',k,poss.has(k))
  const extra=daElenco($('extra').value)
@@ -253,4 +313,16 @@ function avvia(){
  $('accesso').hidden=!!dentro;$('app').hidden=!dentro
  if(dentro){disegna();if(chiave())sincronizza();else stato('Solo qui · Collega')}}
 avvia()
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
+
+// ---- nuova versione ----
+// sw.js cambia a ogni pubblicazione: la versione nuova si scarica da sola e aspetta che si tocchi "Aggiorna".
+if('serviceWorker'in navigator){
+ let richiesto=false
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(richiesto)location.reload()})
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  const pronta=()=>{if(reg.waiting&&navigator.serviceWorker.controller)$('nuovaVersione').hidden=false}
+  const segui=()=>{const w=reg.installing;if(w)w.addEventListener('statechange',pronta)}
+  pronta();segui();reg.addEventListener('updatefound',segui)
+  $('aggiorna').addEventListener('click',()=>{richiesto=true;if(reg.waiting)reg.waiting.postMessage('aggiorna');else location.reload()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})
+ }).catch(()=>{})}

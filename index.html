@@ -30,13 +30,20 @@
   <h1>Libreria</h1>
   <button id="sync" class="testo"><span id="stato" role="status"></span></button>
   <button id="nuova" class="pieno" aria-label="Aggiungi una serie">+ Serie</button>
-  <input id="cerca" type="search" autocomplete="off" placeholder="Cerca una serie" aria-label="Cerca una serie">
+  <input id="cerca" type="search" autocomplete="off" placeholder="Cerca una serie o un'edizione" aria-label="Cerca una serie o un'edizione">
   <nav>
    <button data-vista="collezione">Collezione</button>
    <button data-vista="comprare">Da comprare</button>
    <button data-vista="uscite">Uscite</button>
+   <button data-vista="riepilogo">Riepilogo</button>
   </nav>
  </header>
+ <div id="nuovaVersione" role="status" hidden><span>È disponibile una nuova versione.</span><button id="aggiorna" class="pieno">Aggiorna</button></div>
+ <div id="strumenti" hidden>
+  <div class="riga-strumenti"><span id="quante" role="status"></span>
+   <label>Ordina<select id="ordine"><option value="titolo">per titolo</option><option value="volumi">per numero di volumi</option><option value="recenti">per ultima modifica</option></select></label></div>
+  <div id="filtri" class="scelte" role="group" aria-label="Filtri"></div>
+ </div>
  <main id="lista"></main>
 </div>
 
@@ -44,6 +51,7 @@
  <form id="fSerie">
   <h2 id="titoloScheda"></h2>
   <label>Titolo<input id="titolo" required maxlength="120" autocomplete="off"></label>
+  <label>Altri titoli, per trovarla<input id="altri" maxlength="200" autocomplete="off" placeholder="es. Attack on Titan"></label>
   <label>Volumi usciti in Italia (facoltativo)<input id="usciti" type="number" inputmode="numeric" min="0" max="999"></label>
   <label>Volumi regular che ho<input id="posseduti" autocomplete="off" placeholder="es. 1-12, 14"></label>
   <label>Extra<input id="extra" autocomplete="off" placeholder="es. Fanbook, Artbook"></label>
