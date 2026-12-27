@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { Button, NumberInput, Popover, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { Button, Title, UnstyledButton } from '@mantine/core'
 import { IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
 import { completa, daComprare, edizioni, possedute, ultimo } from '../../dominio/serie'
+import { ilNumero } from '../../dominio/testi'
 import { REGULAR, type Serie } from '../../dominio/tipi'
-import { segnaIntervallo, segnaVolume } from './azioni'
+import { compraVolume, segnaVolume } from './azioni'
 import stile from './GrigliaVolumi.module.css'
 
 interface Props {
@@ -117,52 +117,19 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
         </section>
       )}
       <div className={stile.azioni}>
-        <PiuVolumi id={id} proposto={fine + 1} />
+        {!completa(s) && (
+          <Button
+            variant="default"
+            leftSection={<IconShoppingBag size={18} aria-hidden="true" />}
+            onClick={() => compraVolume(id, fine + 1)}
+          >
+            Compra {ilNumero(fine + 1)}
+          </Button>
+        )}
         <Button variant="default" onClick={() => apri('altro')}>
           Scegli volume ed edizione
         </Button>
       </div>
     </>
-  )
-}
-
-/** Segna un intervallo in una volta, per le serie lunghe. */
-function PiuVolumi({ id, proposto }: { id: string; proposto: number }) {
-  const [aperto, setAperto] = useState(false)
-  const [da, setDa] = useState<number | string>(1)
-  const [a, setA] = useState<number | string>(proposto)
-  const valido = +da >= 1 && +a >= +da && +a <= 999
-
-  function salva() {
-    segnaIntervallo(id, +da, +a)
-    setAperto(false)
-  }
-  return (
-    <Popover opened={aperto} onChange={setAperto} shadow="md" trapFocus position="bottom-start">
-      <Popover.Target>
-        <Button
-          variant="default"
-          onClick={() => {
-            setDa(1)
-            setA(proposto)
-            setAperto(!aperto)
-          }}
-        >
-          Segna più volumi
-        </Button>
-      </Popover.Target>
-      <Popover.Dropdown>
-        <Stack gap="sm">
-          <Text size="sm">I volumi che non hai ancora vengono segnati come regular.</Text>
-          <div className={stile.intervallo}>
-            <NumberInput label="Dal" min={1} max={999} allowDecimal={false} value={da} onChange={setDa} />
-            <NumberInput label="Al" min={1} max={999} allowDecimal={false} value={a} onChange={setA} />
-          </div>
-          <Button disabled={!valido} onClick={salva}>
-            Segna
-          </Button>
-        </Stack>
-      </Popover.Dropdown>
-    </Popover>
   )
 }

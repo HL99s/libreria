@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Button, Text, Title } from '@mantine/core'
 import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { completa, etichette, mancanti, possedute } from '../../dominio/serie'
-import { dataEstesa } from '../../dominio/testi'
+import { completa, etichette, mancanti, possedute, ultimo } from '../../dominio/serie'
+import { alNumero, dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
 import { eliminaSerie } from './azioni'
@@ -20,7 +21,9 @@ function situazione(s: Serie) {
   if (!n) return 'Non hai ancora nessun volume.'
   // una serie segnata completa può avere volumi saltati: allora "tutti" non sarebbe vero
   if (completa(s) && !mancanti(s).length) return n === 1 ? 'Hai il volume unico.' : `Hai tutti e ${n} i volumi.`
-  return n === 1 ? 'Hai 1 volume.' : `Hai ${n} volumi.`
+  const u = ultimo(s)
+  if (n === 1) return u === 1 ? 'Hai 1 volume.' : `Hai solo il volume ${u}.`
+  return u === n ? `Hai ${n} volumi.` : `Hai ${n} volumi, fino ${alNumero(u)}.`
 }
 
 export function PaginaSerie() {
@@ -106,6 +109,8 @@ export function PaginaSerie() {
           id={id}
           chiudi={() => setModifica(false)}
           suElimina={() => {
+            // la finestra va chiusa prima: finché è aperta "Indietro" chiuderebbe solo quella
+            flushSync(() => setModifica(false))
             indietro()
             eliminaSerie(id)
           }}

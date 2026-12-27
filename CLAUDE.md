@@ -30,6 +30,8 @@ Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `ser
 - **Mantine e la CSP.** Mantine inserirebbe alcuni `<style>`, che la CSP blocca. Per questo le variabili del tema si scrivono in un file CSS alla compilazione (`vite.tema.ts`), lo scorrimento sotto le finestre si blocca da `tema.css` e `useMantineColorScheme` vuole `keepTransitions`. Non usare le proprietà di stile con valori diversi per larghezza (`mt={{ base: 10, md: 20 }}`), `Grid`, `SimpleGrid`, `visibleFrom` e `hiddenFrom`: usare CSS Modules. Le prove falliscono a ogni blocco della CSP.
 - La larghezza che separa telefono e PC è 800px, nei CSS e in `comuni/schermo.ts`.
 - Ricerca e filtri stanno nell'indirizzo, ma i campi leggono lo stato locale (`collezione/ricerca.ts`): l'indirizzo si aggiorna in ritardo e si perderebbero lettere.
+- "Indietro" chiude la finestra aperta: ogni finestra usa `useChiudiConIndietro` (`Finestra` lo fa già) e il blocco è uno solo, in `Struttura.tsx`. Prima di cambiare pagina da una finestra va chiusa, come in "Elimina serie".
+- In "Da comprare" niente deve spostarsi sotto il dito: né i volumi comprati né l'avviso di rete assente.
 - "Annulla" non rimette mai la serie di prima: usa `annullaVolumi`, che tocca solo ciò che è cambiato e vince sugli altri dispositivi.
 
 ## Regole

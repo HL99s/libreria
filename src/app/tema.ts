@@ -1,11 +1,14 @@
 import {
   Button,
   Checkbox,
+  Chip,
   createTheme,
   Drawer,
   Modal,
   NativeSelect,
   NumberInput,
+  SegmentedControl,
+  Switch,
   TextInput,
   type MantineColorsTuple,
 } from '@mantine/core'
@@ -24,6 +27,8 @@ const verde: MantineColorsTuple = [
   '#00492d',
 ]
 
+const CHIUDI = { 'aria-label': 'Chiudi', size: 44, iconSize: 20 }
+
 export const tema = createTheme({
   primaryColor: 'verde',
   primaryShade: { light: 7, dark: 7 },
@@ -35,13 +40,15 @@ export const tema = createTheme({
   components: {
     // abbastanza grandi per le dita
     ...Object.fromEntries(
-      Object.entries({ Button, Checkbox, NativeSelect, NumberInput, TextInput }).map(([nome, c]) => [
+      Object.entries({ Button, Checkbox, NativeSelect, NumberInput, Switch, TextInput }).map(([nome, c]) => [
         nome,
         c.extend({ defaultProps: { size: 'md' } }),
       ]),
     ),
+    Chip: Chip.extend({ styles: { label: { height: 44 } } }),
+    SegmentedControl: SegmentedControl.extend({ styles: { label: { paddingBlock: 'var(--filtro)' } } }),
     // il blocco dello scorrimento inserisce un <style>, vietato dalla CSP: lo fa tema.css
-    Modal: Modal.extend({ defaultProps: { lockScroll: false, closeButtonProps: { 'aria-label': 'Chiudi' } } }),
-    Drawer: Drawer.extend({ defaultProps: { lockScroll: false, closeButtonProps: { 'aria-label': 'Chiudi' } } }),
+    Modal: Modal.extend({ defaultProps: { lockScroll: false, closeButtonProps: CHIUDI } }),
+    Drawer: Drawer.extend({ defaultProps: { lockScroll: false, closeButtonProps: CHIUDI } }),
   },
 })

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Modal } from '@mantine/core'
+import { useChiudiConIndietro } from './indietro'
 import { usePc } from './schermo'
 
 interface Props {
@@ -7,11 +8,14 @@ interface Props {
   chiudi: () => void
   /** Contiene campi da compilare: sul telefono occupa tutto lo schermo e un clic fuori non la chiude. */
   modulo?: boolean
+  /** Ha un'altra finestra sopra: Esc deve chiudere solo quella. */
+  coperta?: boolean
   children: ReactNode
 }
 
 /** Finestra sopra la pagina: è aperta finché esiste. */
-export function Finestra({ titolo, chiudi, modulo = false, children }: Props) {
+export function Finestra({ titolo, chiudi, modulo = false, coperta = false, children }: Props) {
+  useChiudiConIndietro(chiudi)
   const piena = !usePc() && modulo
   return (
     <Modal
@@ -19,6 +23,7 @@ export function Finestra({ titolo, chiudi, modulo = false, children }: Props) {
       onClose={chiudi}
       centered
       closeOnClickOutside={!modulo}
+      closeOnEscape={!coperta}
       fullScreen={piena}
       title={titolo}
       styles={{

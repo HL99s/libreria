@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Button, Group, Stack, Switch } from '@mantine/core'
-import { Finestra } from '../../comuni/Finestra'
+import { Stack, Switch } from '@mantine/core'
+import { Conferma } from '../../comuni/Conferma'
 import { campiDi, completa, mancanti, possedute, salvaSerie, type CampiSerie } from '../../dominio/serie'
 import { inTesto } from '../../dominio/testi'
 import type { Serie } from '../../dominio/tipi'
@@ -35,27 +35,19 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
         />
       )}
       {conferma && (
-        <Finestra titolo="Ci sono volumi saltati" chiudi={() => setConferma(false)}>
-          <Stack>
-            <p>
-              {saltati.length === 1 ? 'Manca il volume' : 'Mancano i volumi'} {inTesto(saltati)}. Vuoi segnare lo stesso
-              la serie come completa?
-            </p>
-            <Group justify="flex-end" gap="xs">
-              <Button variant="default" onClick={() => setConferma(false)}>
-                Annulla
-              </Button>
-              <Button
-                onClick={() => {
-                  salva({ conclusa: true })
-                  setConferma(false)
-                }}
-              >
-                Segna come completa
-              </Button>
-            </Group>
-          </Stack>
-        </Finestra>
+        <Conferma
+          titolo="Ci sono volumi saltati"
+          no="Annulla"
+          si="Segna come completa"
+          chiudi={() => setConferma(false)}
+          conferma={() => {
+            salva({ conclusa: true })
+            setConferma(false)
+          }}
+        >
+          {saltati.length === 1 ? 'Manca il volume' : 'Mancano i volumi'} {inTesto(saltati)}. Vuoi segnare lo stesso la
+          serie come completa?
+        </Conferma>
       )}
     </Stack>
   )

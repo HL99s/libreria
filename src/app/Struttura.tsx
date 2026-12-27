@@ -1,10 +1,11 @@
 import { Button } from '@mantine/core'
 import { IconBooks, IconChartBar, IconSettings, IconShoppingBag } from '@tabler/icons-react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { useIndietro } from '../comuni/indietro'
 import { ultimaRicerca } from '../funzioni/collezione/ricerca'
 import { dati } from '../servizi/archivio'
 import { useDeposito } from '../servizi/deposito'
-import { daSegnalare, stato } from '../servizi/sincronizza'
+import { problema, SENZA_RETE, stato } from '../servizi/sincronizza'
 import { Messaggi } from './Messaggi'
 import { NuovaVersione } from './NuovaVersione'
 import stile from './Struttura.module.css'
@@ -20,12 +21,15 @@ const VOCI = [
 /** Navigazione, in basso su telefono e a sinistra su PC, intorno alla pagina aperta. */
 export function Struttura() {
   const scritta = useDeposito(stato)
+  const errore = useDeposito(problema)
+  const senzaRete = SENZA_RETE.test(errore)
   const ricerca = useDeposito(ultimaRicerca)
   const { pathname } = useLocation()
   useSincronizzazione(useDeposito(dati), scritta, pathname)
+  useIndietro()
 
   return (
-    <div className={stile.struttura}>
+    <div className={stile.struttura} data-senza-rete={senzaRete || undefined}>
       <nav className={stile.barra} aria-label="Principale">
         <span className={stile.nome}>Libreria</span>
         {VOCI.map(({ a, nome, Icona }) => (
@@ -41,9 +45,9 @@ export function Struttura() {
       <main className={stile.pagina}>
         <NuovaVersione />
         {/* sul telefono la scritta non c'è sempre: compare solo quando serve fare qualcosa */}
-        {daSegnalare(scritta) && pathname !== '/impostazioni' && (
+        {errore && !senzaRete && pathname !== '/impostazioni' && (
           <div className={`${stile.riquadro} ${stile.problema}`} role="status">
-            <span>{scritta}</span>
+            <span>{errore}</span>
             <Button component={Link} to="/impostazioni" variant="default">
               Apri le impostazioni
             </Button>
@@ -51,6 +55,12 @@ export function Struttura() {
         )}
         <Outlet />
       </main>
+      {/* sta sopra la barra e non sposta la pagina: in negozio la rete va e viene mentre si tocca l'elenco */}
+      {senzaRete && (
+        <div className={stile.senzaRete} role="status">
+          {errore}
+        </div>
+      )}
       <Messaggi />
       <ScrollRestoration />
     </div>

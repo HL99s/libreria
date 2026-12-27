@@ -1,4 +1,4 @@
-import { aggiungiVolume, apri, collezione, expect, modificaSerie, sincronizzata, test } from './base'
+import { aggiungiVolume, apri, collezione, expect, modificaSerie, sincronizzata, test, vista } from './base'
 
 test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
   await apri(page)
@@ -21,7 +21,7 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
       d.serie.alba.ed = { ...d.serie.alba.ed, [`1|Limited ${n}`]: [1, Date.now()] }
     })
     await page.evaluate(() => dispatchEvent(new Event('online')))
-    await expect(page.getByText(n === 8 ? 'Hai 5 volumi.' : 'Hai 6 volumi.')).toBeVisible()
+    await expect(page.getByText(n === 8 ? "Hai 5 volumi, fino all'8." : 'Hai 6 volumi, fino al 10.')).toBeVisible()
     await sincronizzata(page)
   }
   const f = await modificaSerie(page, 'alba')
@@ -29,7 +29,7 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
   await f.getByLabel('Editore').fill('Editore Tre')
   await f.getByRole('button', { name: 'Salva' }).click()
   await expect(page.getByText('Manga · Editore Tre')).toBeVisible()
-  await expect(page.getByText('Hai 5 volumi.')).toBeVisible()
+  await expect(page.getByText("Hai 5 volumi, fino all'8.")).toBeVisible()
 
   await page.getByRole('button', { name: /^Volume 1:/ }).click()
   await arriva(10)
@@ -68,6 +68,20 @@ test('senza rete conserva la modifica e la invia dopo', async ({ page, github, c
   await context.setOffline(false)
   await sincronizzata(page)
   expect(github.dati!.serie.alba.vol[7][0]).toBe(1)
+})
+
+test("senza rete l'avviso non sposta la pagina", async ({ page, context }) => {
+  await apri(page)
+  await vista(page, 'Da comprare')
+  const titolo = page.getByRole('heading', { name: 'Da comprare' })
+  const prima = await titolo.boundingBox()
+  await context.setOffline(true)
+  await page.route('https://api.github.com/**', (r) => r.abort())
+  await page.getByRole('button', { name: 'Segna come comprato: volume 2 Regular' }).first().click()
+  await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare', { timeout: 10_000 })
+  if (page.viewportSize()!.width < 800)
+    await expect(page.getByRole('status').filter({ hasText: 'Nessuna connessione' })).toBeVisible()
+  expect(await titolo.boundingBox()).toEqual(prima)
 })
 
 test('non sovrascrive un file rovinato', async ({ page, github }) => {

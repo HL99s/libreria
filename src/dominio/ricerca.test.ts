@@ -10,6 +10,10 @@ describe('ricerca', () => {
     expect(trovata(s, parole('citta box'))).toBe(false)
     expect(trovataPer(s, parole('citta funside'))).toBe('1 Variant Funside')
   })
+  it("non distingue l'apostrofo dritto da quello curvo dell'iPhone", () => {
+    expect(trovata(serie({ titolo: "Alba d'acciaio" }), parole('d\u2019acciaio'))).toBe(true)
+    expect(trovata(serie({ titolo: 'Alba d\u2019acciaio' }), parole("d'acciaio"))).toBe(true)
+  })
   it('i filtri si sommano', () => {
     const voci: Voce[] = [
       ['a', serie({ titolo: 'A', segui: true, vol: { 1: [1, 1], 2: [1, 1] } })],

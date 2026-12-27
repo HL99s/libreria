@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Accordion, Button, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { Conferma } from '../../comuni/Conferma'
 import { Finestra } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
@@ -36,17 +37,20 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
   const voci = useVoci()
   // la serie com'era all'apertura: al salvataggio si applicano solo le differenze
   const [aperta] = useState(() => (id ? dati.get().serie[id] : undefined))
-  const [campi, setCampi] = useState<CampiSerie>(() => {
+  const [iniziali] = useState<CampiSerie>(() => {
     if (!aperta) return vuoti(titoloProposto)
     const c = campiDi(aperta)
     return { ...c, titolo: senzaTipo(c.titolo) }
   })
-  const [tipo, setTipo] = useState<Tipo>(() => (aperta ? tipoDi(aperta) : 'manga'))
+  const [campi, setCampi] = useState(iniziali)
+  const tipoIniziale: Tipo = aperta ? tipoDi(aperta) : 'manga'
+  const [tipo, setTipo] = useState(tipoIniziale)
   const [errore, setErrore] = useState('')
   const [scelta, setScelta] = useState<Scelta>()
   const [guasto, setGuasto] = useState('')
   const [invio, setInvio] = useState(false)
   const [lettura, setLettura] = useState(false)
+  const [uscita, setUscita] = useState(false)
   // se durante l'invio della copertina la finestra viene chiusa, non si salva più nulla
   const montata = useRef(true)
   useEffect(() => {
@@ -60,6 +64,12 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
     onChange: (e: { currentTarget: { value: string } }) => metti({ [nome]: e.currentTarget.value }),
     autoComplete: 'off',
   })
+
+  const cambiato =
+    tipo !== tipoIniziale ||
+    scelta !== undefined ||
+    Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiSerie])
+  const esci = () => (cambiato ? setUscita(true) : chiudi())
 
   async function salva(e: FormEvent) {
     e.preventDefault()
@@ -91,7 +101,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
   }
 
   return (
-    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={chiudi} modulo>
+    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={esci} modulo coperta={uscita}>
       <form onSubmit={salva}>
         <Stack>
           <TextInput
@@ -170,6 +180,17 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
           </Group>
         </Stack>
       </form>
+      {uscita && (
+        <Conferma
+          titolo="Modifiche non salvate"
+          no="Continua a modificare"
+          si="Esci senza salvare"
+          chiudi={() => setUscita(false)}
+          conferma={chiudi}
+        >
+          Se esci ora perdi quello che hai cambiato.
+        </Conferma>
+      )}
     </Finestra>
   )
 }

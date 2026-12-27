@@ -16,6 +16,12 @@
   border: 1px solid var(--linea); border-radius: 8px; background: var(--piano); font-weight: 550;
 }
 
+.senzaRete {
+  position: fixed; z-index: 10; inset: auto 0 var(--barra-telefono); height: 28px; display: grid; place-items: center;
+  background: var(--piano); border-top: 1px solid var(--linea); color: var(--comprare); font-size: 13px; font-weight: 600;
+}
+.struttura[data-senza-rete] { --avviso: 28px; }
+
 @media (min-width: 800px) {
   .barra {
     inset: 0 auto 0 0; width: var(--barra-pc); height: auto; padding: 24px 12px; display: flex; flex-direction: column; gap: 4px;
@@ -27,7 +33,7 @@
   .voce[aria-current] { background: var(--mantine-color-verde-light); }
   .stato { display: block; margin-top: auto; padding: 10px 12px; color: var(--tenue); font-size: 14px; text-decoration: none; }
   .stato:hover { color: var(--inchiostro); }
-  .problema { display: none; }
+  .problema, .senzaRete { display: none; }
   .struttura { padding-left: var(--barra-pc); }
   .pagina { padding: 28px 32px 64px; }
 }

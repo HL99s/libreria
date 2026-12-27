@@ -1,6 +1,6 @@
 // Modifiche con un tocco solo: ognuna mostra un messaggio che permette di annullarla.
 import { avvisa } from '../../comuni/messaggio'
-import { annullaVolumi, compra, elimina, possedute, togli } from '../../dominio/serie'
+import { annullaVolumi, compra, daPrendere, elimina, togli } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { dati } from '../../servizi/archivio'
 import { cambia } from '../../servizi/modifiche'
@@ -9,28 +9,22 @@ function cambiaVolumi(id: string, f: (s: Serie) => Serie, testo: string) {
   const prima = dati.get().serie[id]
   cambia(id, f)
   const dopo = dati.get().serie[id]
-  if (dopo !== prima) avvisa(testo, () => cambia(id, (x) => annullaVolumi(x, prima, dopo)))
+  const annulla = () => cambia(id, (x) => annullaVolumi(x, prima, dopo))
+  if (dopo !== prima) avvisa(testo, annulla)
+  return annulla
 }
 
 export const segnaVolume = (id: string, n: number, e = REGULAR) =>
   cambiaVolumi(id, (s) => compra(s, n, e), `Volume ${n}${e === REGULAR ? '' : ' ' + e} segnato`)
 
-/** Segna come regular i volumi da `da` ad `a`; quelli che si hanno già non cambiano. */
-export const segnaIntervallo = (id: string, da: number, a: number) =>
-  cambiaVolumi(
-    id,
-    (s) => {
-      const ho = new Set(possedute(s))
-      let x = s
-      for (let n = da; n <= a; n++) if (!ho.has(n)) x = compra(x, n, REGULAR)
-      return x
-    },
-    da === a ? `Volume ${da} segnato` : `Volumi ${da}-${a} segnati`,
-  )
+/** Mette il volume in "Da comprare". */
+export const compraVolume = (id: string, n: number) =>
+  cambiaVolumi(id, (s) => daPrendere(s, n), `Volume ${n} aggiunto a "Da comprare"`)
 
+/** Restituisce la funzione che annulla. */
 export function segnaComprato(id: string, n: number, e: string) {
   const { titolo } = dati.get().serie[id]
-  cambiaVolumi(id, (s) => compra(s, n, e), `Comprato: ${titolo} ${n}${e === REGULAR ? '' : ' ' + e}`)
+  return cambiaVolumi(id, (s) => compra(s, n, e), `Comprato: ${titolo} ${n}${e === REGULAR ? '' : ' ' + e}`)
 }
 
 /** `aperta` = la serie come la si vede: si tolgono solo quelle edizioni. */

@@ -98,6 +98,18 @@ describe('sincronizzazione', () => {
     appesa = false
     expect((await avvia()).stato).toBe('Sincronizzato')
   }, 1000)
+  it("l'errore resta mentre si ritenta e sparisce quando riesce", async () => {
+    codice = 500
+    await avvia(d({ 1: [1, 1] }))
+    const { problema, sincronizza } = await import('./sincronizza')
+    const visti: string[] = []
+    problema.ascolta(() => visti.push(problema.get()))
+    await sincronizza()
+    expect(visti).toEqual([])
+    codice = 0
+    await sincronizza()
+    expect(visti).toEqual([''])
+  })
   it('distingue il limite temporaneo dai permessi mancanti', async () => {
     codice = 403
     intestazioni = { 'retry-after': '60' }

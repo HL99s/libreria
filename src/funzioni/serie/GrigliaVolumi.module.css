@@ -22,5 +22,4 @@
 .legenda li { display: flex; align-items: center; gap: 7px; }
 .legenda .volume { width: 18px; height: 20px; border-radius: 3px; }
 .azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.intervallo { display: grid; grid-template-columns: 96px 96px; gap: 10px; }
 @media (hover: hover) { button.volume:not([data-ho]):hover { border-color: var(--mantine-color-verde-6); color: var(--verde-testo); } }

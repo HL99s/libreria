@@ -64,6 +64,10 @@ describe('serie', () => {
     const x = togli(s, 2)
     expect([possedute(x), completa(x)]).toEqual([[1], false])
     expect(completa(annullaVolumi(x, s, x))).toBe(true)
+    // lo stesso spegnendo le edizioni una a una, ma solo con l'ultima
+    const y = salvaVolume(s, 2, { ho: 'Box', voglio: '' }, false)
+    expect(completa(y)).toBe(true)
+    expect(completa(salvaVolume(y, 2, { ho: '', voglio: '' }, false))).toBe(false)
   })
   it("aggiungere un volume che c'è già non toglie edizioni", () => {
     const s = serie({ ed: { '2|Box': [1, 1] } })

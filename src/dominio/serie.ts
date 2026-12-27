@@ -93,6 +93,9 @@ const possiedi = (s: Serie, n: number, e: string, si: boolean) =>
 export function compra(s: Serie, n: number, e: string) {
   return metti(possiedi(s, n, e, true), 'cerca', n + '|' + e, false)
 }
+/** Mette un volume tra quelli da comprare. */
+export const daPrendere = (s: Serie, n: number) => metti(s, 'cerca', n + '|' + REGULAR, true)
+
 /**
  * Annulla la modifica che ha portato i volumi da `prima` a `dopo_`. Tocca solo quelli cambiati e con un momento nuovo:
  * rimettere la serie di prima cancellerebbe ciò che è arrivato nel frattempo, e un altro dispositivo la rifarebbe.
@@ -129,14 +132,14 @@ export function salvaVolume(s: Serie, n: number, campi: CampiVolume, nuovo: bool
   for (const [e, si] of differenze(nuovo ? [] : etichette(aperta.cerca, n), voglio))
     x = metti(x, 'cerca', n + '|' + e, si)
   for (const e of ho) x = metti(x, 'cerca', n + '|' + e, false)
+  // senza più quel volume la serie non è completa
+  if (x.conclusa && edizioni(s, n).length && !edizioni(x, n).length) x = { ...x, conclusa: false, t: dopo(x.t) }
   return x
 }
 
-/** Toglie il volume in tutte le edizioni che si vedevano in `aperta`. Una serie completa non lo è più. */
-export function togli(s: Serie, n: number, aperta = s): Serie {
-  const x = salvaVolume(s, n, { ho: '', voglio: etichette(aperta.cerca, n).join(',') }, false, aperta)
-  return x.conclusa ? { ...x, conclusa: false, t: dopo(x.t) } : x
-}
+/** Toglie il volume in tutte le edizioni che si vedevano in `aperta`. */
+export const togli = (s: Serie, n: number, aperta = s) =>
+  salvaVolume(s, n, { ho: '', voglio: etichette(aperta.cerca, n).join(',') }, false, aperta)
 
 export interface CampiSerie {
   titolo: string

@@ -4,3 +4,5 @@
 .titolo { color: inherit; font-size: 17px; font-weight: 650; text-decoration: none; overflow-wrap: anywhere; }
 .titolo:hover { text-decoration: underline; }
 .volumi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* in un angolo: se allargasse il pulsante sposterebbe quelli accanto */
+.spunta { position: absolute; top: 3px; right: 3px; }

@@ -12,8 +12,9 @@ const SCOLLEGATO = 'Solo su questo dispositivo'
 export const stato = deposito('')
 export const chiaveDaRifare = () => !chiave.get() || /^Chiave|^La chiave/.test(stato.get())
 
-/** Le scritte che chiedono attenzione: errori, rete assente, chiave da rifare. */
-export const daSegnalare = (s: string) => !!s && !/^(Sincronizz|Solo su questo|Da inviare)/.test(s)
+/** L'ultimo errore, vuoto se è andato tutto bene. Resta anche mentre si ritenta, così l'avviso non va e viene. */
+export const problema = deposito('')
+export const SENZA_RETE = /^Nessuna connessione/
 
 let timer: ReturnType<typeof setTimeout> | undefined
 let inCorso = false
@@ -84,10 +85,12 @@ export async function sincronizza() {
   stato.set('Sincronizzo…')
   try {
     await scambia()
+    problema.set('')
   } catch (e) {
-    stato.set(
-      (e instanceof Errore ? e.message : 'Errore imprevisto') + (daInviare.get() ? ' · modifiche da inviare' : ''),
-    )
+    const messaggio = e instanceof Errore ? e.message : 'Errore imprevisto'
+    const scritta = messaggio + (daInviare.get() ? ' · modifiche da inviare' : '')
+    stato.set(scritta)
+    problema.set(scritta)
     if (!(e instanceof Errore)) console.error(e)
   }
   inCorso = false

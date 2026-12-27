@@ -3,6 +3,8 @@ export const norm = (t: string) =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    // l'iPhone scrive l'apostrofo curvo
+    .replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g, "'")
 
 /** AAAA-MM-GG nel fuso del dispositivo. */
 export const giorno = (t: number | Date = Date.now()) => new Date(t).toLocaleDateString('sv')
@@ -48,3 +50,8 @@ export function daElenco(t: string): string[] {
   }
   return [...v.values()]
 }
+
+// "l'8" e "l'11", perché si leggono con una vocale all'inizio; gli altri "il 5"
+const conVocale = (n: number) => /^(1|11|8|8\d|8\d\d)$/.test(String(n))
+export const ilNumero = (n: number) => (conVocale(n) ? "l'" : 'il ') + n
+export const alNumero = (n: number) => (conVocale(n) ? "all'" : 'al ') + n

@@ -121,10 +121,10 @@ test('regular, speciale ed entrambe si distinguono senza aprire il volume', asyn
 test('un tocco segna un volume, e si può annullare', async ({ page, github }) => {
   await apriSerie(page, 'drago')
   await page.getByRole('button', { name: 'Volume 3: manca, da comprare' }).click()
-  await expect(page.getByText('Hai 3 volumi.')).toBeVisible()
+  await expect(page.getByText('Hai 3 volumi, fino al 5.')).toBeVisible()
   await sincronizzata(page)
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
-  await expect(page.getByText('Hai 2 volumi.')).toBeVisible()
+  await expect(page.getByText('Hai 2 volumi, fino al 5.')).toBeVisible()
   await expect.poll(() => github.dati!.serie.drago.vol[3]?.[0], { timeout: 10_000 }).toBe(0)
 })
 
@@ -140,33 +140,103 @@ test('un volume si toglie dalla sua finestra, e si può annullare', async ({ pag
   await expect(page.getByText('Hai tutti e 3 i volumi.')).toBeVisible()
 })
 
-test('volumi nuovi, uno o tanti', async ({ page }) => {
+test('volumi nuovi, anche saltandone', async ({ page }) => {
   await apriSerie(page, 'alba')
   await page.getByRole('button', { name: 'Aggiungi il volume 5' }).click()
   await expect(page.getByText('Hai 5 volumi.')).toBeVisible()
-  await page.getByRole('button', { name: 'Segna più volumi' }).click()
-  await page.getByLabel('Al', { exact: true }).fill('12')
-  await page.getByRole('button', { name: 'Segna', exact: true }).click()
-  await expect(page.getByText('Hai 12 volumi.')).toBeVisible()
+  await page.getByRole('button', { name: 'Aggiungi il volume 6' }).click()
   await aggiungiVolume(page, 'alba', '15')
-  await expect(page.getByText('Hai 13 volumi.')).toBeVisible()
+  await expect(page.getByText('Hai 7 volumi, fino al 15.')).toBeVisible()
   await vista(page, 'Riepilogo')
   const ultimi = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Ultimi volumi aggiunti' }) })
-  await expect(ultimi).toContainText("Alba d'acciaio 5-12, 15")
+  await expect(ultimi).toContainText("Alba d'acciaio 5-6, 15")
 })
 
-test('da comprare: segna comprato e annulla', async ({ page }) => {
-  await vista(page, 'Da comprare')
-  const eco = page
-    .getByRole('listitem')
-    .filter({ hasText: 'Eco' })
-    .getByRole('button', { name: 'Segna come comprato: volume 2 Regular' })
-  await expect(page.getByRole('button', { name: /Segna come comprato/ })).toHaveCount(4)
-  await eco.click()
-  await expect(eco).toBeHidden()
-  await expect(messaggio(page)).toContainText('Comprato: Eco 2')
+test('il prossimo volume si mette da comprare con un tocco', async ({ page, github }) => {
+  await apriSerie(page, 'alba')
+  await page.getByRole('button', { name: 'Compra il 5' }).click()
+  await expect(page.getByRole('button', { name: 'Volume 5: manca, da comprare' })).toBeVisible()
+  await expect(page.getByText('Hai 4 volumi.')).toBeVisible()
+  await page.getByRole('button', { name: 'Compra il 6' }).click()
+  await expect(messaggio(page)).toContainText('Volume 6 aggiunto a "Da comprare"')
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
-  await expect(eco).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Compra il 6' })).toBeVisible()
+  await sincronizzata(page)
+  expect(github.dati!.serie.alba.cerca).toMatchObject({ '5|Regular': [1, expect.any(Number)] })
+  await apriSerie(page, 'bosco')
+  await expect(page.getByRole('button', { name: /^Compra il/ })).toHaveCount(0)
+})
+
+test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', async ({ page }) => {
+  await vista(page, 'Da comprare')
+  const drago = page.getByRole('listitem').filter({ hasText: 'Drago' })
+  const daPrendere = page.getByRole('button', { name: /^Segna come comprato/ })
+  const preso = drago.getByRole('button', { name: 'Comprato, tocca per annullare: volume 2 Regular' })
+  await expect(daPrendere).toHaveCount(4)
+  const accanto = drago.getByRole('button', { name: /volume 3/ })
+  const posto = await accanto.boundingBox()
+  await drago.getByRole('button', { name: 'Segna come comprato: volume 2 Regular' }).dblclick()
+  await expect(preso).toBeVisible()
+  expect(await accanto.boundingBox()).toEqual(posto)
+  await expect(daPrendere).toHaveCount(3)
+  await expect(messaggio(page)).toContainText('Comprato: Drago di carta 2')
+  // si annulla ritoccandolo o dal messaggio
+  await page.waitForTimeout(600)
+  await preso.click()
+  await expect(daPrendere).toHaveCount(4)
+  await drago.getByRole('button', { name: /volume 3/ }).click()
+  await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
+  await expect(daPrendere).toHaveCount(4)
+  // lasciando la pagina quelli comprati spariscono
+  await drago.getByRole('button', { name: /volume 4/ }).click()
+  await vista(page, 'Collezione')
+  await vista(page, 'Da comprare')
+  await expect(drago.getByRole('button')).toHaveCount(2)
+})
+
+test('"Indietro" chiude la finestra senza lasciare la pagina', async ({ page }) => {
+  await apriSerie(page, 'alba')
+  await page.getByRole('button', { name: 'Volume 1: Regular' }).click()
+  const volume = page.getByRole('dialog', { name: 'Volume 1' })
+  await expect(volume).toBeVisible()
+  await page.goBack()
+  await expect(volume).toBeHidden()
+  await expect(page.getByRole('heading', { name: "Alba d'acciaio" })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Collezione' })).toBeVisible()
+})
+
+test('uscendo da un modulo cambiato si chiede conferma', async ({ page }) => {
+  const f = await modificaSerie(page, 'alba')
+  const domanda = page.getByRole('dialog', { name: 'Modifiche non salvate' })
+  const editore = page.getByLabel('Editore')
+  await editore.fill('Editore Tre')
+  for (const esci of [() => page.goBack(), () => page.keyboard.press('Escape')]) {
+    await esci()
+    await expect(domanda).toBeVisible()
+    // Esc chiude solo la domanda
+    await page.keyboard.press('Escape')
+    await expect(domanda).toBeHidden()
+    await expect(editore).toHaveValue('Editore Tre')
+  }
+  await f.getByRole('button', { name: 'Chiudi' }).click()
+  await domanda.getByRole('button', { name: 'Esci senza salvare' }).click()
+  await expect(f).toBeHidden()
+  await expect(page.getByText('Manga · Editore Uno')).toBeVisible()
+})
+
+test("spegnere l'ultima edizione toglie anche completa, rimetterla la riporta", async ({ page }) => {
+  await apriSerie(page, 'bosco')
+  await page.getByRole('button', { name: 'Volume 2: Regular' }).click()
+  const f = page.getByRole('dialog', { name: 'Volume 2' })
+  const regular = f.getByRole('group', { name: "Ce l'ho" }).getByText('Regular', { exact: true })
+  const completa = page.getByRole('switch', { name: 'Serie completa', includeHidden: true })
+  await regular.click()
+  await expect(f).toContainText('la serie non è più segnata come completa')
+  await expect(completa).not.toBeChecked()
+  await regular.click()
+  await expect(f).not.toContainText('non è più segnata')
+  await expect(completa).toBeChecked()
 })
 
 test('completare una serie la mette nel filtro e i saltati da comprare', async ({ page, github }) => {
@@ -202,7 +272,7 @@ test('segnare completa chiede conferma se ci sono volumi saltati', async ({ page
   await expect(segui).toBeHidden()
   await sincronizzata(page)
   expect(github.dati!.serie.drago.conclusa).toBe(true)
-  await expect(page.getByText('Hai 2 volumi.')).toBeVisible()
+  await expect(page.getByText('Hai 2 volumi, fino al 5.')).toBeVisible()
   // togliere la spunta, o segnare una serie senza buchi, non chiede nulla
   await completa.click()
   await expect(segui).toBeChecked()

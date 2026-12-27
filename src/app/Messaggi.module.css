@@ -1,4 +1,4 @@
-.posto { position: fixed; z-index: 150; inset: auto 12px calc(var(--barra-telefono) + 12px); display: flex; justify-content: center; pointer-events: none; }
+.posto { position: fixed; z-index: 150; inset: auto 12px calc(var(--barra-telefono) + var(--avviso, 0px) + 12px); display: flex; justify-content: center; pointer-events: none; }
 .messaggio {
   pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 6px 4px 6px 16px; border-radius: 8px;
   background: #14171c; color: #fff; font-weight: 550; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 8px 24px rgb(0 0 0 / 0.3);
