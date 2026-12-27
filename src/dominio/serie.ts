@@ -99,6 +99,13 @@ export function compra(s: Serie, n: number, e: string) {
 /** Mette tra quelli da comprare l'edizione di un volume, se non la si ha già. */
 export const voglia = (s: Serie, n: number, e: string) =>
   edizioni(s, n).includes(e) ? s : metti(s, 'cerca', n + '|' + e, true)
+export const nonVoglia = (s: Serie, n: number, e: string) => metti(s, 'cerca', n + '|' + e, false)
+
+/** Toglie un'edizione. Se era l'unica di quel volume, la serie non è più completa. */
+export function togli(s: Serie, n: number, e: string): Serie {
+  const x = possiedi(s, n, e, false)
+  return x.conclusa && x !== s && !edizioni(x, n).length ? { ...x, conclusa: false, t: dopo(x.t) } : x
+}
 
 /**
  * Annulla la modifica che ha portato i volumi da `prima` a `dopo_`. Tocca solo quelli cambiati e con un momento nuovo:
@@ -113,37 +120,12 @@ export function annullaVolumi(attuale: Serie, prima: Serie, dopo_: Serie): Serie
 
 export const elimina = (s: Serie, si: boolean): Serie => ({ ...s, eliminata: si, t: dopo(s.t) })
 
-// Le due funzioni qui sotto ricevono anche `aperta`, la serie com'era quando si è aperta la finestra:
-// applicano solo ciò che è cambiato da allora, così non annullano le modifiche arrivate nel frattempo da altri dispositivi.
-
 /** Voci aggiunte e tolte passando da `prima` a `dopo`. */
 function differenze<T>(prima: Iterable<T>, dopo: Iterable<T>): [T, boolean][] {
   const a = new Set(prima)
   const b = new Set(dopo)
   return [...new Set([...a, ...b])].filter((x) => a.has(x) !== b.has(x)).map((x) => [x, b.has(x)])
 }
-
-export interface CampiVolume {
-  ho: string
-  voglio: string
-}
-/** `nuovo` = aggiunto con "+": se il volume c'è già non si toglie nulla. */
-export function salvaVolume(s: Serie, n: number, campi: CampiVolume, nuovo: boolean, aperta = s): Serie {
-  const ho = daElenco(campi.ho)
-  const voglio = daElenco(campi.voglio).filter((e) => !ho.includes(e))
-  let x = s
-  for (const [e, si] of differenze(nuovo ? [] : edizioni(aperta, n), ho)) x = possiedi(x, n, e, si)
-  for (const [e, si] of differenze(nuovo ? [] : etichette(aperta.cerca, n), voglio))
-    x = metti(x, 'cerca', n + '|' + e, si)
-  for (const e of ho) x = metti(x, 'cerca', n + '|' + e, false)
-  // senza più quel volume la serie non è completa
-  if (x.conclusa && edizioni(s, n).length && !edizioni(x, n).length) x = { ...x, conclusa: false, t: dopo(x.t) }
-  return x
-}
-
-/** Toglie il volume in tutte le edizioni che si vedevano in `aperta`. */
-export const togli = (s: Serie, n: number, aperta = s) =>
-  salvaVolume(s, n, { ho: '', voglio: etichette(aperta.cerca, n).join(',') }, false, aperta)
 
 export interface CampiSerie {
   titolo: string
@@ -171,6 +153,10 @@ export function campiDi(s: Serie): CampiSerie {
   }
 }
 
+/**
+ * `aperta` = la serie com'era quando si è aperta la finestra: si applica solo ciò che è cambiato da allora,
+ * così non si annullano le modifiche arrivate nel frattempo da altri dispositivi.
+ */
 export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta = attuale): Serie {
   const { posseduti, extra, copertina, ...scheda } = campi
   const prima = aperta && campiDi(aperta)

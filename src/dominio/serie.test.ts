@@ -1,17 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { campi, serie } from './esempi'
-import {
-  annullaVolumi,
-  compra,
-  completa,
-  daComprare,
-  edizioni,
-  mancanti,
-  possedute,
-  salvaSerie,
-  salvaVolume,
-  togli,
-} from './serie'
+import { annullaVolumi, compra, completa, daComprare, mancanti, possedute, salvaSerie, togli } from './serie'
 import type { Serie } from './tipi'
 
 describe('serie', () => {
@@ -61,18 +50,13 @@ describe('serie', () => {
   })
   it('togliere un volume a una serie completa la rende incompleta, e si annulla', () => {
     const s = serie({ conclusa: true, vol: { 1: [1, 1], 2: [1, 1] }, ed: { '2|Box': [1, 1] } })
-    const x = togli(s, 2)
+    const senzaRegular = togli(s, 2, 'Regular')
+    expect(completa(senzaRegular)).toBe(true)
+    const x = togli(senzaRegular, 2, 'Box')
     expect([possedute(x), completa(x)]).toEqual([[1], false])
     expect(completa(annullaVolumi(x, s, x))).toBe(true)
-    // lo stesso spegnendo le edizioni una a una, ma solo con l'ultima
-    const y = salvaVolume(s, 2, { ho: 'Box', voglio: '' }, false)
-    expect(completa(y)).toBe(true)
-    expect(completa(salvaVolume(y, 2, { ho: '', voglio: '' }, false))).toBe(false)
-  })
-  it("aggiungere un volume che c'è già non toglie edizioni", () => {
-    const s = serie({ ed: { '2|Box': [1, 1] } })
-    expect(edizioni(salvaVolume(s, 2, { ho: 'Regular', voglio: '' }, true), 2)).toEqual(['Regular', 'Box'])
-    expect(edizioni(salvaVolume(s, 2, { ho: 'Regular', voglio: '' }, false), 2)).toEqual(['Regular'])
+    // un'edizione che non si ha non cambia nulla
+    expect(togli(s, 5, 'Regular')).toBe(s)
   })
   it('salvare la scheda conserva edizioni e copertina', () => {
     const s = serie({
@@ -123,13 +107,5 @@ describe('modifiche arrivate mentre una scheda è aperta', () => {
   })
   it('cambiando solo i volumi la scheda non risulta modificata', () => {
     expect(salvaSerie(arrivata, { ...comeAperta, posseduti: new Set([1]) }, aperta).t).toBe(arrivata.t)
-  })
-  it('restano salvando un volume', () => {
-    const x = salvaVolume(arrivata, 1, { ho: 'Regular', voglio: 'Box' }, false, aperta)
-    expect(edizioni(x, 1)).toEqual(['Regular', 'Limited'])
-    expect(daComprare(x)).toEqual([
-      [1, 'Box'],
-      [1, 'Deluxe'],
-    ])
   })
 })

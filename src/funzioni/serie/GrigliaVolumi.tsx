@@ -1,6 +1,6 @@
 import { Button, Title, UnstyledButton } from '@mantine/core'
 import { IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
-import { completa, daComprare, edizioni, possedute, ultimoSegnato } from '../../dominio/serie'
+import { completa, daComprare, edizioni, etichette, possedute, ultimoSegnato } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { segnaVolume } from './azioni'
 import stile from './GrigliaVolumi.module.css'
@@ -19,22 +19,18 @@ function tipoDi(edizioni: string[]) {
   return regular && speciale ? 'entrambe' : speciale ? 'speciale' : regular ? 'regular' : undefined
 }
 
-/** Un tocco su un volume che manca lo segna; su uno posseduto ne apre le edizioni, così non si toglie per sbaglio. */
+/** Un tocco su un volume che manca lo segna; su uno posseduto, o scelto da comprare, ne apre le edizioni. */
 export function GrigliaVolumi({ id, serie: s, apri, aggiungi }: Props) {
   const speciali = possedute(s)
     .map((n): [number, string[]] => [n, edizioni(s, n)])
     .filter(([, e]) => e.some((x) => x !== REGULAR))
-  const acquisti = daComprare(s)
-  const voluti = new Set(acquisti.map(([n]) => n))
+  const voluti = new Set(daComprare(s).map(([n]) => n))
   // si vedono anche quelli da comprare oltre l'ultimo posseduto
   const fine = ultimoSegnato(s)
 
   function tocca(n: number) {
-    if (edizioni(s, n).length) return apri(n)
-    // se è da comprare vale quell'edizione; con più di una si sceglie
-    const volute = acquisti.filter(([x]) => x === n).map(([, e]) => e)
-    if (volute.length > 1) apri(n)
-    else segnaVolume(id, n, volute.length ? volute : undefined)
+    if (edizioni(s, n).length || etichette(s.cerca, n).length) apri(n)
+    else segnaVolume(id, n)
   }
 
   return (

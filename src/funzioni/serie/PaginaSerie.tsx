@@ -32,7 +32,8 @@ export function PaginaSerie() {
   const s = useSerie(id)
   const [modifica, setModifica] = useState(false)
   const [volume, setVolume] = useState<number | null>(null)
-  const [nuovo, setNuovo] = useState(false)
+  /** Finestra per aggiungere: `true` = un volume da scegliere, un numero = un'altra edizione di quel volume. */
+  const [nuovo, setNuovo] = useState<number | boolean>(false)
   const vai = useNavigate()
   const { key } = useLocation()
 
@@ -102,8 +103,21 @@ export function PaginaSerie() {
           </dl>
         </section>
       </div>
-      {volume !== null && <SchedaVolume id={id} serie={s} n={volume} chiudi={() => setVolume(null)} />}
-      {nuovo && <AggiungiVolume id={id} serie={s} chiudi={() => setNuovo(false)} />}
+      {volume !== null && (
+        <SchedaVolume
+          id={id}
+          serie={s}
+          n={volume}
+          chiudi={() => setVolume(null)}
+          aggiungi={() => {
+            setVolume(null)
+            setNuovo(volume)
+          }}
+        />
+      )}
+      {nuovo && (
+        <AggiungiVolume id={id} serie={s} volume={nuovo === true ? undefined : nuovo} chiudi={() => setNuovo(false)} />
+      )}
       {modifica && (
         <ModuloSerie
           id={id}

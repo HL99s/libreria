@@ -1,6 +1,6 @@
 // Modifiche con un tocco solo: ognuna mostra un messaggio che permette di annullarla.
 import { avvisa } from '../../comuni/messaggio'
-import { annullaVolumi, compra, elimina, togli, voglia } from '../../dominio/serie'
+import { annullaVolumi, compra, edizioni, elimina, nonVoglia, togli, voglia } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { dati } from '../../servizi/archivio'
 import { cambia } from '../../servizi/modifiche'
@@ -28,9 +28,17 @@ export function segnaComprato(id: string, n: number, e: string) {
   return cambiaVolumi(id, (s) => compra(s, n, e), `Comprato: ${titolo} ${n}${e === REGULAR ? '' : ' ' + e}`)
 }
 
-/** `aperta` = la serie come la si vede: si tolgono solo quelle edizioni. */
-export const togliVolume = (id: string, n: number, aperta: Serie) =>
-  cambiaVolumi(id, (s) => togli(s, n, aperta), `Volume ${n} tolto`)
+/** Toglie un'edizione; se è l'unica il volume non c'è più. */
+export function togliVolume(id: string, n: number, e: string) {
+  const s = dati.get().serie[id]
+  const dopo = togli(s, n, e)
+  const cosa = edizioni(dopo, n).length ? `Volume ${n} ${e} tolto` : `Volume ${n} tolto`
+  const nonCompleta = s.conclusa && !dopo.conclusa ? '. La serie non è più completa' : ''
+  cambiaVolumi(id, (x) => togli(x, n, e), cosa + nonCompleta)
+}
+
+export const nonVogliVolume = (id: string, n: number, e: string) =>
+  cambiaVolumi(id, (s) => nonVoglia(s, n, e), `${nome(n, [e])} tolto da "Da comprare"`)
 
 export function eliminaSerie(id: string) {
   const { titolo } = dati.get().serie[id]

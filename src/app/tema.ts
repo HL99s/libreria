@@ -3,7 +3,6 @@ import {
   Checkbox,
   Chip,
   createTheme,
-  Drawer,
   Modal,
   NativeSelect,
   NumberInput,
@@ -49,6 +48,5 @@ export const tema = createTheme({
     SegmentedControl: SegmentedControl.extend({ styles: { label: { paddingBlock: 'var(--filtro)' } } }),
     // il blocco dello scorrimento inserisce un <style>, vietato dalla CSP: lo fa tema.css
     Modal: Modal.extend({ defaultProps: { lockScroll: false, closeButtonProps: CHIUDI } }),
-    Drawer: Drawer.extend({ defaultProps: { lockScroll: false, closeButtonProps: CHIUDI } }),
   },
 })

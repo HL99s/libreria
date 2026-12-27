@@ -8,11 +8,21 @@ import { segnaVolume, vogliVolume } from './azioni'
 
 const ALTRA = 'Altra'
 
-/** Aggiunge un volume qualsiasi, posseduto o da comprare. A differenza di `SchedaVolume` vale solo con "Aggiungi". */
-export function AggiungiVolume({ id, serie: s, chiudi }: { id: string; serie: Serie; chiudi: () => void }) {
-  const [numero, setNumero] = useState<number | string>(() => ultimoSegnato(s) + 1)
+interface Props {
+  id: string
+  serie: Serie
+  /** Il volume di cui aggiungere un'edizione; se manca si sceglie il numero. */
+  volume?: number
+  chiudi: () => void
+}
+
+/** Aggiunge un volume o una sua edizione, alla collezione o tra quelli da comprare. */
+export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
+  const [numero, setNumero] = useState<number | string>(volume ?? ultimoSegnato(s) + 1)
   const [dove, setDove] = useState('ho')
-  const [edizione, setEdizione] = useState(REGULAR)
+  const [edizione, setEdizione] = useState(
+    () => (volume && EDIZIONI_COMUNI.find((e) => !edizioni(s, volume).includes(e))) || REGULAR,
+  )
   const [altra, setAltra] = useState('')
   const n = Number(numero)
   const scelte = edizione === ALTRA ? daElenco(altra) : [edizione]
@@ -27,18 +37,20 @@ export function AggiungiVolume({ id, serie: s, chiudi }: { id: string; serie: Se
   }
 
   return (
-    <Finestra titolo="Aggiungi un volume" chiudi={chiudi}>
+    <Finestra titolo={volume ? `Volume ${volume}: aggiungi un'edizione` : 'Aggiungi un volume'} chiudi={chiudi}>
       <form onSubmit={aggiungi}>
         <Stack>
-          <NumberInput
-            label="Numero del volume"
-            min={1}
-            max={999}
-            allowDecimal={false}
-            clampBehavior="strict"
-            value={numero}
-            onChange={setNumero}
-          />
+          {!volume && (
+            <NumberInput
+              label="Numero del volume"
+              min={1}
+              max={999}
+              allowDecimal={false}
+              clampBehavior="strict"
+              value={numero}
+              onChange={setNumero}
+            />
+          )}
           <Input.Wrapper label="Dove lo aggiungi?" labelElement="div">
             <SegmentedControl
               fullWidth
@@ -73,7 +85,11 @@ export function AggiungiVolume({ id, serie: s, chiudi }: { id: string; serie: Se
             />
           )}
           <Text role="status" size="sm" hidden={!ho && !inLista}>
-            {ho ? 'Hai già questo volume.' : 'Questo volume è già in "Da comprare".'}
+            {ho
+              ? volume
+                ? 'Hai già questa edizione.'
+                : 'Hai già questo volume.'
+              : 'Questo volume è già in "Da comprare".'}
           </Text>
           <Button type="submit" disabled={!n || !scelte.length || ho || inLista}>
             {dove === 'ho' ? 'Aggiungi alla collezione' : 'Aggiungi a "Da comprare"'}
