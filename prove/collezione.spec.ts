@@ -23,7 +23,7 @@ test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   await vista(page, 'Da comprare')
   await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(1)
-  await page.getByText('Seguite', { exact: true }).click()
+  await page.getByText('In completamento', { exact: true }).click()
   await expect(schede(page)).toHaveText([/2 volumi.*Drago/])
   await page.getByText('Tutte', { exact: true }).click()
 
@@ -169,24 +169,24 @@ test('da comprare: segna comprato e annulla', async ({ page }) => {
   await expect(eco).toBeVisible()
 })
 
-test('seguire una serie la mette tra le seguite e i saltati da comprare', async ({ page, github }) => {
+test('completare una serie la mette nel filtro e i saltati da comprare', async ({ page, github }) => {
   await apriSerie(page, 'drago')
-  await page.getByRole('switch', { name: 'Segui questa serie' }).click()
+  await page.getByRole('switch', { name: 'Sto completando questa serie' }).click()
   await expect(page.getByRole('button', { name: 'Volume 3: manca', exact: true })).toBeVisible()
   await vista(page, 'Da comprare')
   await expect(page.getByRole('button', { name: /Segna come comprato/ })).toHaveCount(1)
   await sincronizzata(page)
   expect(github.dati!.serie.drago.segui).toBe(false)
   await vista(page, 'Collezione')
-  await page.getByText('Seguite', { exact: true }).click()
-  await expect(page.getByText('Non segui ancora nessuna serie.')).toBeVisible()
+  await page.getByText('In completamento', { exact: true }).click()
+  await expect(page.getByText('Non stai completando nessuna serie.')).toBeVisible()
   await page.getByRole('button', { name: 'Togli ricerca e filtri' }).click()
   await expect(schede(page)).toHaveCount(5)
 })
 
 test('segnare completa chiede conferma se ci sono volumi saltati', async ({ page, github }) => {
   const completa = page.getByRole('switch', { name: 'Serie completa' })
-  const segui = page.getByRole('switch', { name: 'Segui questa serie' })
+  const segui = page.getByRole('switch', { name: 'Sto completando questa serie' })
   const f = page.getByRole('dialog', { name: 'Ci sono volumi saltati' })
   await apriSerie(page, 'drago')
   await completa.click()

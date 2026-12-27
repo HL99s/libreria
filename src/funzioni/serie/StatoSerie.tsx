@@ -28,8 +28,8 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
       />
       {!tutta && (
         <Switch
-          label="Segui questa serie"
-          description='Compare nel filtro "Seguite" e i volumi saltati vanno in "Da comprare".'
+          label="Sto completando questa serie"
+          description='Compare nel filtro "In completamento" e i volumi saltati vanno in "Da comprare".'
           checked={!!s.segui}
           onChange={(e) => salva({ segui: e.currentTarget.checked })}
         />

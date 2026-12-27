@@ -69,7 +69,7 @@ export function PaginaCollezione() {
         <div className={stile.vuoto}>
           <p>
             {filtri.stato === 'seguite' && !tutte.some(([, s]) => STATI.seguite.vale(s))
-              ? 'Non segui ancora nessuna serie. Aprine una e attiva "Segui questa serie".'
+              ? 'Non stai completando nessuna serie. Aprine una e attiva "Sto completando questa serie".'
               : 'Nessuna serie trovata.'}
           </p>
           <Button variant="default" onClick={azzera}>
