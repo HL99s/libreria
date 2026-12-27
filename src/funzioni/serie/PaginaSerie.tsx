@@ -1,19 +1,19 @@
 import { useState } from 'react'
-import { Button, Switch, Text, Title } from '@mantine/core'
+import { Button, Text, Title } from '@mantine/core'
 import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { campiDi, completa, etichette, possedute, salvaSerie } from '../../dominio/serie'
+import { completa, etichette, possedute } from '../../dominio/serie'
 import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
-import { cambia } from '../../servizi/modifiche'
 import { eliminaSerie } from './azioni'
 import { GrigliaVolumi } from './GrigliaVolumi'
 import { ModuloSerie } from './ModuloSerie'
 import stile from './PaginaSerie.module.css'
 import { SchedaVolume } from './SchedaVolume'
+import { StatoSerie } from './StatoSerie'
 
 function situazione(s: Serie) {
   const n = possedute(s).length
@@ -80,18 +80,7 @@ export function PaginaSerie() {
         </header>
         <section className={stile.volumi} aria-label="Volumi">
           <GrigliaVolumi id={id} serie={s} apri={setVolume} />
-          {!completa(s) && (
-            <Switch
-              mt="lg"
-              label="Voglio completare questa serie"
-              description='La trovi nel filtro "Da completare" e i volumi saltati vanno in "Da comprare".'
-              checked={!!s.segui}
-              onChange={(e) => {
-                const segui = e.currentTarget.checked
-                cambia(id, (x) => salvaSerie(x, { ...campiDi(x), segui }))
-              }}
-            />
-          )}
+          <StatoSerie id={id} serie={s} />
           <dl className={stile.dati}>
             {extra.length > 0 && (
               <>

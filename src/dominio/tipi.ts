@@ -18,7 +18,7 @@ export interface Serie {
   prossima: string
   /** Completa: lo segna l'utente. */
   conclusa: boolean
-  /** L'utente vuole completarla: i volumi saltati vanno da soli in "Da comprare". */
+  /** L'utente la segue: i volumi saltati vanno da soli in "Da comprare". */
   segui?: boolean
   eliminata: boolean
   t: number

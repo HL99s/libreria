@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Accordion, Button, Checkbox, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { Accordion, Button, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
@@ -134,12 +134,6 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
               <option key={e} value={e} />
             ))}
           </datalist>
-          <Checkbox
-            label="Ho la serie completa"
-            description="È conclusa e ho tutti i volumi."
-            checked={campi.conclusa}
-            onChange={(e) => metti({ conclusa: e.currentTarget.checked })}
-          />
           <Accordion variant="contained">
             <Accordion.Item value="altri">
               <Accordion.Control>Altri dettagli</Accordion.Control>

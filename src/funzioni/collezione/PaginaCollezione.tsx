@@ -68,8 +68,8 @@ export function PaginaCollezione() {
       ) : tutte.length ? (
         <div className={stile.vuoto}>
           <p>
-            {filtri.stato === 'incomplete' && !tutte.some(([, s]) => STATI.incomplete.vale(s))
-              ? 'Qui trovi le serie che vuoi completare. Per aggiungerne una, aprila e attiva "Voglio completare questa serie".'
+            {filtri.stato === 'seguite' && !tutte.some(([, s]) => STATI.seguite.vale(s))
+              ? 'Non segui ancora nessuna serie. Aprine una e attiva "Segui questa serie".'
               : 'Nessuna serie trovata.'}
           </p>
           <Button variant="default" onClick={azzera}>

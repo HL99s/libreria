@@ -45,12 +45,12 @@ export function mancanti(s: Serie) {
   return Array.from({ length: ultimo(s) }, (_, i) => i + 1).filter((n) => !p.has(n))
 }
 
-/** [numero, etichetta] da comprare: quelli scelti a mano e, se la serie è da completare, i saltati. */
+/** [numero, etichetta] da comprare: quelli scelti a mano e, se la serie è seguita, i saltati. */
 export function daComprare(s: Serie): [number, string][] {
   const l = attive(s.cerca)
     .map(dividi)
     .map(([n, e]): [number, string] => [+n, e])
-  if (daCompletare(s)) for (const n of mancanti(s)) if (!l.some((x) => x[0] === n)) l.push([n, REGULAR])
+  if (seguita(s)) for (const n of mancanti(s)) if (!l.some((x) => x[0] === n)) l.push([n, REGULAR])
   return l.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], 'it'))
 }
 
@@ -63,8 +63,8 @@ export const elenco = (d: Dati): Voce[] =>
 export const novel = (s: Serie) => /\(novel\)\s*$/i.test(s.titolo)
 /** Lo decide solo l'utente, anche se la numerazione ha dei buchi. Senza volumi non ha senso dirlo. */
 export const completa = (s: Serie) => s.conclusa && ultimo(s) > 0
-/** Quelle che l'utente vuole completare, non tutte le incomplete. */
-export const daCompletare = (s: Serie) => !!s.segui && !completa(s)
+/** Quelle che l'utente sta raccogliendo, non tutte le incomplete. */
+export const seguita = (s: Serie) => !!s.segui && !completa(s)
 export const haSpeciali = (s: Serie) => attive(s.ed).some((k) => k[0] !== '|')
 
 /** Momento in cui è entrato il volume, in qualsiasi edizione. */
