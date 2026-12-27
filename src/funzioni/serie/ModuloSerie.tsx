@@ -1,16 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import {
-  Accordion,
-  Button,
-  Checkbox,
-  Group,
-  Input,
-  NumberInput,
-  SegmentedControl,
-  Stack,
-  Text,
-  TextInput,
-} from '@mantine/core'
+import { Accordion, Button, Checkbox, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
@@ -27,10 +16,8 @@ const vuoti = (titolo: string): CampiSerie => ({
   altri: '',
   editore: '',
   aggiunta: oggi(),
-  usciti: 0,
   posseduti: new Set(),
   extra: '',
-  prossima: '',
   conclusa: false,
   segui: false,
 })
@@ -68,7 +55,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
   }, [])
   const editori = [...new Set(voci.flatMap(([, s]) => s.editore || []))].sort()
   const metti = (c: Partial<CampiSerie>) => setCampi((x) => ({ ...x, ...c }))
-  const testo = (nome: 'editore' | 'altri' | 'extra' | 'aggiunta' | 'prossima') => ({
+  const testo = (nome: 'editore' | 'altri' | 'extra' | 'aggiunta') => ({
     value: campi[nome],
     onChange: (e: { currentTarget: { value: string } }) => metti({ [nome]: e.currentTarget.value }),
     autoComplete: 'off',
@@ -147,19 +134,9 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
               <option key={e} value={e} />
             ))}
           </datalist>
-          <NumberInput
-            label="Volumi usciti in Italia"
-            description="Se non lo sai lascia vuoto."
-            min={0}
-            max={999}
-            // senza, il limite vale solo uscendo dal campo: con Invio si salverebbe qualsiasi numero
-            clampBehavior="strict"
-            allowDecimal={false}
-            value={campi.usciti || ''}
-            onChange={(v) => metti({ usciti: Number(v) || 0 })}
-          />
           <Checkbox
-            label="La serie è conclusa"
+            label="Ho la serie completa"
+            description="È conclusa e ho tutti i volumi."
             checked={campi.conclusa}
             onChange={(e) => metti({ conclusa: e.currentTarget.checked })}
           />
@@ -176,7 +153,6 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
                     {...testo('altri')}
                   />
                   <TextInput label="Extra" placeholder="es. Fanbook, Artbook" {...testo('extra')} />
-                  <TextInput label="Uscita del prossimo volume" type="date" {...testo('prossima')} />
                   <TextInput label="In libreria dal" type="date" {...testo('aggiunta')} />
                 </Stack>
               </Accordion.Panel>

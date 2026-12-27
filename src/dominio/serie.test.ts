@@ -8,16 +8,14 @@ import {
   edizioni,
   mancanti,
   possedute,
-  prossimoVolume,
   salvaSerie,
   salvaVolume,
-  usciti,
+  togli,
 } from './serie'
-import type { Mappa } from './tipi'
 
 describe('serie', () => {
   it('i mancanti vanno da comprare solo se la serie è seguita', () => {
-    const s = serie({ usciti: 3, vol: { 1: [1, 1] }, cerca: { '1|Variant': [1, 1] } })
+    const s = serie({ vol: { 1: [1, 1], 4: [1, 1] }, cerca: { '1|Variant': [1, 1] } })
     expect(mancanti(s)).toEqual([2, 3])
     expect(daComprare(s)).toEqual([[1, 'Variant']])
     expect(daComprare({ ...s, segui: true })).toEqual([
@@ -27,7 +25,7 @@ describe('serie', () => {
     ])
   })
   it('una variant basta a completare', () => {
-    expect(completa(serie({ usciti: 1, conclusa: true, ed: { '1|Variant': [1, 1] } }))).toBe(true)
+    expect(completa(serie({ conclusa: true, ed: { '1|Variant': [1, 1] } }))).toBe(true)
   })
   it('compra e annulla tornano al punto di partenza', () => {
     const s = serie({ cerca: { '4|Regular': [1, 1] } })
@@ -46,20 +44,22 @@ describe('serie', () => {
     expect(d.vol[2][0]).toBe(0)
     expect(d.vol[2][1]).toBeGreaterThan(c.vol[2][1])
   })
-  it('il prossimo volume viene dopo quelli usciti e quelli che si avevano già', () => {
-    const giorno = (g: string) => new Date(g + 'T12:00').getTime()
-    const ho = (n: number, t: string) =>
-      Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, [1, giorno(t)]]))
-    const quattro = serie({ vol: ho(4, '2024-01-01') as Mappa, prossima: '2090-01-01' })
-    expect(prossimoVolume(quattro)).toBe(5)
-    expect(usciti(quattro)).toBe(4)
-    // passata la data il 5 manca; comprato, non fa comparire il 6
-    const uscito = { ...quattro, prossima: '2024-06-01' }
-    expect(mancanti(uscito)).toEqual([5])
-    expect(mancanti(compra(uscito, 5, 'Regular'))).toEqual([])
-    // preso qualche giorno prima della data
-    const anticipo = serie({ usciti: 4, vol: ho(5, '2024-05-30') as Mappa, prossima: '2024-06-01' })
-    expect(mancanti(anticipo)).toEqual([])
+  it('i volumi usciti e la data salvati da versioni precedenti non contano, ma restano', () => {
+    const s = serie({ usciti: 9, prossima: '2020-01-01', vol: { 1: [1, 1], 3: [1, 1] } })
+    expect(mancanti(s)).toEqual([2])
+    expect(salvaSerie(s, { ...campi, editore: 'Uno' }, s)).toMatchObject({ usciti: 9, prossima: '2020-01-01' })
+    // le serie nuove li hanno vuoti: senza, le versioni precedenti si bloccherebbero
+    expect(salvaSerie(undefined, campi)).toMatchObject({ usciti: 0, prossima: '' })
+  })
+  it('una serie segnata completa non lo è se manca un volume in mezzo', () => {
+    expect(completa(serie({ conclusa: true, vol: { 1: [1, 1], 2: [1, 1] } }))).toBe(true)
+    expect(completa(serie({ conclusa: true, vol: { 1: [1, 1], 3: [1, 1] } }))).toBe(false)
+  })
+  it('togliere un volume a una serie completa la rende incompleta, e si annulla', () => {
+    const s = serie({ conclusa: true, vol: { 1: [1, 1], 2: [1, 1] }, ed: { '2|Box': [1, 1] } })
+    const x = togli(s, 2)
+    expect([possedute(x), completa(x)]).toEqual([[1], false])
+    expect(completa(annullaVolumi(x, s, x))).toBe(true)
   })
   it("aggiungere un volume che c'è già non toglie edizioni", () => {
     const s = serie({ ed: { '2|Box': [1, 1] } })
@@ -102,7 +102,7 @@ describe('modifiche arrivate mentre una scheda è aperta', () => {
     ed: { ...aperta.ed, '|Artbook': [1, 5], '1|Limited': [1, 5] },
     cerca: { '1|Deluxe': [1, 5] },
   })
-  const comeAperta = { ...campi, editore: 'Uno', usciti: 5, posseduti: new Set([1, 2]), extra: 'Box' }
+  const comeAperta = { ...campi, editore: 'Uno', posseduti: new Set([1, 2]), extra: 'Box' }
 
   it('restano salvando la serie', () => {
     const x = salvaSerie(arrivata, { ...comeAperta, altri: 'Nome', posseduti: new Set([1, 3]) }, aperta)
@@ -123,12 +123,5 @@ describe('modifiche arrivate mentre una scheda è aperta', () => {
       [1, 'Box'],
       [1, 'Deluxe'],
     ])
-  })
-  it('una data passata conta come volume uscito anche scrivendo la successiva', () => {
-    const s = serie({ usciti: 5, prossima: '2020-01-01' })
-    expect(salvaSerie(s, { ...campi, usciti: 6, prossima: '2090-01-01' }, s)).toMatchObject({
-      usciti: 6,
-      prossima: '2090-01-01',
-    })
   })
 })

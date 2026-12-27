@@ -29,13 +29,12 @@ export const collezione = (): Dati => ({
     bosco: serie({
       titolo: 'Bosco',
       editore: 'Editore Due',
-      usciti: 3,
       conclusa: true,
       vol: segna(1, 2),
       ed: segna('3|Variant Natale'),
     }),
     cometa: serie({ titolo: 'Cometa (novel)', editore: 'Editore Due', aggiunta: '2020-01-01', vol: segna(1) }),
-    drago: serie({ titolo: 'Drago di carta', altri: 'Paper Dragon', usciti: 5, segui: true, vol: segna(1, 2) }),
+    drago: serie({ titolo: 'Drago di carta', altri: 'Paper Dragon', segui: true, vol: segna(1, 5) }),
     eco: serie({
       titolo: 'Eco',
       cop: 'eco-a.jpg',

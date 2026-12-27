@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, NumberInput, Popover, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import { IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
-import { daComprare, edizioni, possedute, usciti } from '../../dominio/serie'
+import { daComprare, edizioni, possedute, ultimo } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { segnaIntervallo, segnaVolume } from './azioni'
 import stile from './GrigliaVolumi.module.css'
@@ -21,12 +21,13 @@ function tipoDi(edizioni: string[]) {
 
 /** Un tocco su un volume che manca lo segna; su uno posseduto ne apre le edizioni, così non si toglie per sbaglio. */
 export function GrigliaVolumi({ id, serie: s, apri }: Props) {
-  const u = usciti(s)
   const speciali = possedute(s)
     .map((n): [number, string[]] => [n, edizioni(s, n)])
     .filter(([, e]) => e.some((x) => x !== REGULAR))
   const acquisti = daComprare(s)
   const voluti = new Set(acquisti.map(([n]) => n))
+  // si vedono anche quelli da comprare oltre l'ultimo posseduto
+  const fine = Math.max(ultimo(s), ...voluti)
 
   function tocca(n: number) {
     if (edizioni(s, n).length) return apri(n)
@@ -39,7 +40,7 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
   return (
     <>
       <ul className={stile.griglia} aria-label="Volumi">
-        {Array.from({ length: u }, (_, i) => i + 1).map((n) => {
+        {Array.from({ length: fine }, (_, i) => i + 1).map((n) => {
           const e = edizioni(s, n)
           const ho = tipoDi(e)
           const stato = [e.join(', ') || 'manca', voluti.has(n) && 'da comprare'].filter(Boolean).join(', ')
@@ -63,11 +64,11 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
           <li>
             <UnstyledButton
               className={`${stile.volume} ${stile.nuovo}`}
-              aria-label={`Aggiungi il volume ${u + 1}`}
-              onClick={() => segnaVolume(id, u + 1)}
+              aria-label={`Aggiungi il volume ${fine + 1}`}
+              onClick={() => segnaVolume(id, fine + 1)}
             >
               <IconPlus size={16} aria-hidden="true" />
-              {u + 1}
+              {fine + 1}
             </UnstyledButton>
           </li>
         )}
@@ -116,7 +117,7 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
         </section>
       )}
       <div className={stile.azioni}>
-        <PiuVolumi id={id} proposto={u + 1} />
+        <PiuVolumi id={id} proposto={fine + 1} />
         <Button variant="default" onClick={() => apri('altro')}>
           Scegli volume ed edizione
         </Button>

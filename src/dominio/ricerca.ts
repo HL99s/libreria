@@ -5,7 +5,7 @@ import { MAPPE, type Serie, type Voce } from './tipi'
 /** Situazione delle serie da mostrare: una scelta sola. */
 export const STATI = {
   tutte: { nome: 'Tutte', vale: () => true },
-  incomplete: { nome: 'Da completare', vale: (s: Serie) => (s.usciti > 0 || !!s.segui) && mancanti(s).length > 0 },
+  incomplete: { nome: 'Da completare', vale: (s: Serie) => mancanti(s).length > 0 },
   complete: { nome: 'Complete', vale: completa },
 }
 export const TIPI = {

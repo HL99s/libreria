@@ -13,11 +13,12 @@ export interface Serie {
   cop?: string
   /** La copertina è quella dell'edizione originale, da sostituire. */
   copOr?: boolean
+  /** Volumi usciti e data del prossimo: non si usano più, ma le versioni precedenti dell'app li vogliono. */
   usciti: number
-  /** Uscita del prossimo volume, AAAA-MM-GG o vuota. */
   prossima: string
+  /** Conclusa e posseduta per intero. */
   conclusa: boolean
-  /** La sto completando: i volumi mancanti vanno da soli in "Da comprare". */
+  /** La sto completando: i volumi saltati vanno da soli in "Da comprare". */
   segui?: boolean
   eliminata: boolean
   t: number

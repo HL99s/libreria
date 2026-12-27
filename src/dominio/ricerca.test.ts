@@ -12,9 +12,9 @@ describe('ricerca', () => {
   })
   it('i filtri si sommano', () => {
     const voci: Voce[] = [
-      ['a', serie({ titolo: 'A', usciti: 2, vol: { 1: [1, 1] } })],
-      ['b', serie({ titolo: 'B (novel)', usciti: 2, vol: { 1: [1, 1] } })],
-      ['c', serie({ titolo: 'C', usciti: 1, conclusa: true, vol: { 1: [1, 1] } })],
+      ['a', serie({ titolo: 'A', vol: { 2: [1, 1], 3: [1, 1] } })],
+      ['b', serie({ titolo: 'B (novel)', vol: { 2: [1, 1] } })],
+      ['c', serie({ titolo: 'C', conclusa: true, vol: { 1: [1, 1] } })],
       ['d', serie({ titolo: 'D', ed: { '1|Box': [1, 1] } })],
     ]
     const trova = (f: Partial<Filtri>) =>

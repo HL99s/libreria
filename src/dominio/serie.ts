@@ -1,4 +1,4 @@
-import { daElenco, giorno, oggi } from './testi'
+import { daElenco } from './testi'
 import { MAPPE, REGULAR, type Dati, type Mappa, type NomeMappa, type Serie, type Voce } from './tipi'
 
 /** Un momento di sicuro successivo a quello indicato, anche se l'orologio è indietro. */
@@ -36,23 +36,13 @@ export const possedute = (s: Serie) =>
     ]),
   ].sort((a, b) => a - b)
 
-/** Il numero del volume a cui si riferisce la data `prossima`. */
-export function prossimoVolume(s: Serie) {
-  // contano i volumi che si avevano già prima della data: quelli presi dopo possono essere proprio quello appena uscito
-  const prima = possedute(s).filter((n) => !s.prossima || giorno(aggiuntoIl(s, n)!) < s.prossima)
-  const ultimo = Math.max(0, ...prima)
-  // uno solo oltre quelli usciti: è il prossimo, preso in anticipo
-  if (s.usciti && ultimo === s.usciti + 1) return ultimo
-  return Math.max(s.usciti, ultimo) + 1
-}
+/** Il numero più alto tra i volumi posseduti: quanti ne siano usciti davvero l'app non lo sa. */
+export const ultimo = (s: Serie) => Math.max(0, ...possedute(s))
 
-/** Il prossimo volume conta come uscito quando arriva la sua data. */
-export const usciti = (s: Serie) =>
-  Math.max(s.prossima && s.prossima <= oggi() ? prossimoVolume(s) : s.usciti, 0, ...possedute(s))
-
+/** I volumi saltati, cioè che mancano prima dell'ultimo posseduto. */
 export function mancanti(s: Serie) {
   const p = new Set(possedute(s))
-  return Array.from({ length: usciti(s) }, (_, i) => i + 1).filter((n) => !p.has(n))
+  return Array.from({ length: ultimo(s) }, (_, i) => i + 1).filter((n) => !p.has(n))
 }
 
 /** [numero, etichetta] da comprare: quelli scelti a mano e, se la serie è seguita, i mancanti. */
@@ -71,7 +61,8 @@ export const elenco = (d: Dati): Voce[] =>
 
 /** Lo dice il finale del titolo, non la parola in sé: vedi `tipo.ts`. */
 export const novel = (s: Serie) => /\(novel\)\s*$/i.test(s.titolo)
-export const completa = (s: Serie) => s.conclusa && usciti(s) > 0 && !mancanti(s).length
+/** `conclusa` = l'utente ha detto di averla tutta. */
+export const completa = (s: Serie) => s.conclusa && ultimo(s) > 0 && !mancanti(s).length
 export const haSpeciali = (s: Serie) => attive(s.ed).some((k) => k[0] !== '|')
 
 /** Momento in cui è entrato il volume, in qualsiasi edizione. */
@@ -107,6 +98,7 @@ export function compra(s: Serie, n: number, e: string) {
 export function annullaVolumi(attuale: Serie, prima: Serie, dopo_: Serie): Serie {
   let x = attuale
   for (const m of MAPPE) for (const [k, si] of differenze(attive(dopo_[m]), attive(prima[m]))) x = metti(x, m, k, si)
+  if (prima.conclusa !== dopo_.conclusa) x = { ...x, conclusa: prima.conclusa, t: dopo(x.t) }
   return x
 }
 
@@ -138,32 +130,33 @@ export function salvaVolume(s: Serie, n: number, campi: CampiVolume, nuovo: bool
   return x
 }
 
+/** Toglie il volume in tutte le edizioni che si vedevano in `aperta`. Una serie completa non lo è più. */
+export function togli(s: Serie, n: number, aperta = s): Serie {
+  const x = salvaVolume(s, n, { ho: '', voglio: etichette(aperta.cerca, n).join(',') }, false, aperta)
+  return x.conclusa ? { ...x, conclusa: false, t: dopo(x.t) } : x
+}
+
 export interface CampiSerie {
   titolo: string
   altri: string
   editore: string
   aggiunta: string
-  usciti: number
   posseduti: Set<number>
   extra: string
-  prossima: string
   conclusa: boolean
   segui: boolean
   /** undefined = invariata, null = tolta, altrimenti il nome del file nuovo. */
   copertina?: string | null
 }
-/** I campi della scheda come si presentano all'apertura. Una data passata vale come volume uscito. */
+/** I campi della scheda come si presentano all'apertura. */
 export function campiDi(s: Serie): CampiSerie {
-  const passata = !!s.prossima && s.prossima <= oggi()
   return {
     titolo: s.titolo,
     altri: s.altri || '',
     editore: s.editore || '',
     aggiunta: s.aggiunta || '',
-    usciti: s.usciti || passata ? usciti(s) : 0,
     posseduti: new Set(regolari(s)),
     extra: etichette(s.ed, '').join(', '),
-    prossima: passata ? '' : s.prossima,
     conclusa: s.conclusa,
     segui: !!s.segui,
   }
@@ -175,12 +168,7 @@ export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta
   const nuovi: Partial<Serie> = prima
     ? Object.fromEntries(Object.entries(scheda).filter(([k, v]) => v !== prima[k as keyof typeof scheda]))
     : scheda
-  // la data del prossimo volume dipende da quanti ne sono usciti: vanno insieme
-  if ('usciti' in nuovi || 'prossima' in nuovi) {
-    nuovi.usciti = campi.usciti ? Math.max(campi.usciti, ...posseduti) : 0
-    nuovi.prossima = campi.prossima
-  }
-  let x = { ...(attuale || { vol: {} }), ...nuovi } as Serie
+  let x = { ...(attuale || { vol: {}, usciti: 0, prossima: '' }), ...nuovi } as Serie
   if (copertina !== undefined) {
     delete x.copOr
     if (copertina) x.cop = copertina

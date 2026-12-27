@@ -2,19 +2,14 @@ import { Button, Text, Title } from '@mantine/core'
 import { Link } from 'react-router'
 import { useVoci } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { daComprare, prossimoVolume } from '../../dominio/serie'
-import { dataEstesa, oggi } from '../../dominio/testi'
+import { daComprare } from '../../dominio/serie'
 import { REGULAR } from '../../dominio/tipi'
 import { segnaComprato } from '../serie/azioni'
 import stile from './PaginaAcquisti.module.css'
 
-/** Volumi da comprare e, sotto, le uscite con una data inserita a mano. */
 export function PaginaAcquisti() {
   const voci = useVoci()
   const acquisti = voci.map(([id, s]) => ({ id, s, volumi: daComprare(s) })).filter((x) => x.volumi.length)
-  const uscite = voci
-    .filter(([, s]) => s.prossima > oggi())
-    .toSorted((a, b) => a[1].prossima.localeCompare(b[1].prossima))
 
   return (
     <>
@@ -53,23 +48,6 @@ export function PaginaAcquisti() {
             </li>
           ))}
         </ul>
-      )}
-      {uscite.length > 0 && (
-        <section aria-labelledby="uscite">
-          <Title order={2} id="uscite" mt="xl" mb="sm" size="h3">
-            Prossime uscite
-          </Title>
-          <ul className={stile.uscite}>
-            {uscite.map(([id, s]) => (
-              <li key={id}>
-                <Link to={'/serie/' + id} className={stile.titolo}>
-                  {s.titolo} {prossimoVolume(s)}
-                </Link>
-                <span>{dataEstesa(s.prossima)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
     </>
   )

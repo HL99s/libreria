@@ -18,10 +18,8 @@ export const campi = {
   altri: '',
   editore: '',
   aggiunta: '',
-  usciti: 0,
   posseduti: new Set<number>(),
   extra: '',
-  prossima: '',
   conclusa: false,
   segui: false,
 }

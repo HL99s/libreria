@@ -1,6 +1,6 @@
 // Modifiche con un tocco solo: ognuna mostra un messaggio che permette di annullarla.
 import { avvisa } from '../../comuni/messaggio'
-import { annullaVolumi, compra, elimina, possedute, salvaVolume } from '../../dominio/serie'
+import { annullaVolumi, compra, elimina, possedute, togli } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { dati } from '../../servizi/archivio'
 import { cambia } from '../../servizi/modifiche'
@@ -34,8 +34,8 @@ export function segnaComprato(id: string, n: number, e: string) {
 }
 
 /** `aperta` = la serie come la si vede: si tolgono solo quelle edizioni. */
-export const togliVolume = (id: string, n: number, voglio: string[], aperta: Serie) =>
-  cambiaVolumi(id, (s) => salvaVolume(s, n, { ho: '', voglio: voglio.join(',') }, false, aperta), `Volume ${n} tolto`)
+export const togliVolume = (id: string, n: number, aperta: Serie) =>
+  cambiaVolumi(id, (s) => togli(s, n, aperta), `Volume ${n} tolto`)
 
 export function eliminaSerie(id: string) {
   const { titolo } = dati.get().serie[id]

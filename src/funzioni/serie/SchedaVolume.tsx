@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Chip, Drawer, Group, NumberInput, Stack, Text, TextInput } from '@mantine/core'
 import { usePc } from '../../comuni/schermo'
-import { aggiuntoIl, edizioni, etichette, mancanti, salvaVolume, usciti } from '../../dominio/serie'
+import { aggiuntoIl, edizioni, etichette, mancanti, salvaVolume, ultimo } from '../../dominio/serie'
 import { daElenco, dataEstesa, giorno } from '../../dominio/testi'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { cambia } from '../../servizi/modifiche'
@@ -20,7 +20,7 @@ interface Props {
 /** Edizioni di un volume. Ogni tocco vale subito, non c'è niente da salvare. */
 export function SchedaVolume({ id, serie: s, iniziale, chiudi }: Props) {
   const pc = usePc()
-  const [numero, setNumero] = useState<number | string>(() => iniziale ?? mancanti(s)[0] ?? usciti(s) + 1)
+  const [numero, setNumero] = useState<number | string>(() => iniziale ?? mancanti(s)[0] ?? ultimo(s) + 1)
   const n = Number(numero)
   const ho = n ? edizioni(s, n) : []
   const voglio = n ? etichette(s.cerca, n) : []
@@ -79,7 +79,7 @@ export function SchedaVolume({ id, serie: s, iniziale, chiudi }: Props) {
                 color="red"
                 c="var(--rosso-testo)"
                 onClick={() => {
-                  togliVolume(id, n, voglio, s)
+                  togliVolume(id, n, s)
                   chiudi()
                 }}
               >

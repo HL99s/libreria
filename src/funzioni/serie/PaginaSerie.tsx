@@ -4,8 +4,8 @@ import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { campiDi, completa, etichette, mancanti, possedute, salvaSerie, usciti } from '../../dominio/serie'
-import { dataEstesa, oggi } from '../../dominio/testi'
+import { campiDi, completa, etichette, possedute, salvaSerie } from '../../dominio/serie'
+import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
 import { cambia } from '../../servizi/modifiche'
@@ -19,9 +19,7 @@ function situazione(s: Serie) {
   const n = possedute(s).length
   if (!n) return 'Non hai ancora nessun volume.'
   if (completa(s)) return n === 1 ? 'Hai il volume unico.' : `Hai tutti i ${n} volumi.`
-  if (!mancanti(s).length)
-    return s.usciti ? `Sei in pari: hai tutti i ${n} usciti.` : n === 1 ? 'Hai 1 volume.' : `Hai ${n} volumi.`
-  return `Hai ${n} ${n === 1 ? 'volume' : 'volumi'} su ${usciti(s)}.`
+  return n === 1 ? 'Hai 1 volume.' : `Hai ${n} volumi.`
 }
 
 export function PaginaSerie() {
@@ -69,9 +67,7 @@ export function PaginaSerie() {
             {senzaTipo(s.titolo)}
           </Title>
           <Text c="var(--tenue)">
-            {[tipoDi(s) === 'novel' ? 'Novel' : 'Manga', s.editore, s.conclusa ? 'conclusa' : 'in corso']
-              .filter(Boolean)
-              .join(' · ')}
+            {[tipoDi(s) === 'novel' ? 'Novel' : 'Manga', s.editore].filter(Boolean).join(' · ')}
           </Text>
           <Text fw={600}>{situazione(s)}</Text>
           <Button
@@ -87,7 +83,7 @@ export function PaginaSerie() {
           <Switch
             mt="lg"
             label="Sto completando questa serie"
-            description='I volumi che mancano vanno da soli in "Da comprare".'
+            description='I volumi saltati vanno da soli in "Da comprare".'
             checked={!!s.segui}
             onChange={(e) => {
               const segui = e.currentTarget.checked
@@ -105,12 +101,6 @@ export function PaginaSerie() {
               <>
                 <dt>In libreria dal</dt>
                 <dd>{dataEstesa(s.aggiunta)}</dd>
-              </>
-            )}
-            {s.prossima > oggi() && (
-              <>
-                <dt>Prossimo volume</dt>
-                <dd>{dataEstesa(s.prossima)}</dd>
               </>
             )}
           </dl>
