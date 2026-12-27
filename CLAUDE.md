@@ -39,7 +39,7 @@ Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `ser
 - **Aggiornamenti.** La versione nuova aspetta che si tocchi "Aggiorna". Non far attivare il service worker da solo e non cambiargli nome o posizione: i dispositivi resterebbero bloccati sulla versione vecchia.
 - La pagina pubblicata ha una Content-Security-Policy stretta (in `vite.config.ts`): niente script o stili in linea, font o immagini esterne. In sviluppo non è attiva, quindi un problema si vede solo con `npm run prove`.
 - Una correzione arriva con una prova che senza di essa fallisce. Per le finestre controllare che siano visibili, non solo il loro contenuto.
-- In sviluppo, con la chiave vera si modificano i dati veri. Per provare: "Usa solo su questo dispositivo"; se la chiave è già collegata, prima "Scollega questo dispositivo" nelle Impostazioni.
+- In sviluppo, con la chiave vera si modificano i dati veri. Per provare: "Continua senza GitHub"; se la chiave è già collegata, prima "Scollega questo dispositivo" nelle Impostazioni.
 
 ## Pubblicazione
 A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica in circa 2 minuti.

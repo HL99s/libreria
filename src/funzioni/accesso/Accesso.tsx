@@ -67,7 +67,7 @@ export function Accesso({ entra }: { entra: () => void }) {
           entra()
         }}
       >
-        Usa solo su questo dispositivo
+        Continua senza GitHub
       </Button>
     </main>
   )

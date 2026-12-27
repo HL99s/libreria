@@ -14,7 +14,7 @@ App personale per la collezione di manga. React, TypeScript, Vite e Mantine; i d
 - `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutta la collezione o solo alcune serie. Da una copia: `npm run ripristina -- "percorso\collezione.json"`
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
-Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo". Se la chiave è già collegata: Impostazioni, "Scollega questo dispositivo".
+Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Continua senza GitHub". Se la chiave è già collegata: Impostazioni, "Scollega questo dispositivo".
 
 ## Dove mettere le mani
 - `src/app/tema.css`: colori e misure, chiari e scuri. `src/app/tema.ts`: verde, carattere e componenti di Mantine

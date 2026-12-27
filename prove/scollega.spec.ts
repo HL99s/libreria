@@ -38,7 +38,7 @@ test('scollega e toglie tutto dal dispositivo, non da GitHub', async ({ page, gi
   expect(github.dati).toEqual(collezione())
 
   // da qui si prova senza dati veri, e il pulsante non c'è: la collezione sarebbe solo qui
-  await page.getByRole('button', { name: 'Usa solo su questo dispositivo' }).click()
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await expect(page.getByRole('button', { name: 'Collega GitHub' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Scollega questo dispositivo' })).toHaveCount(0)
   await vista(page, 'Collezione')

@@ -19,7 +19,7 @@ test('rifiuta le chiavi sbagliate e ricorda quella buona', async ({ page }) => {
 
 test('senza chiave funziona solo sul dispositivo', async ({ page, github }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Usa solo su questo dispositivo' }).click()
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await expect(page.locator('#stato')).toHaveText('Solo su questo dispositivo')
   await page.getByRole('button', { name: 'Aggiungi serie' }).click()
   await page.getByRole('dialog').getByLabel('Titolo', { exact: true }).fill('Prova')
@@ -33,7 +33,7 @@ test('senza chiave funziona solo sul dispositivo', async ({ page, github }) => {
 
 test('dalle impostazioni si collega GitHub', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Usa solo su questo dispositivo' }).click()
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await vista(page, 'Impostazioni')
   await page.getByRole('button', { name: 'Collega GitHub' }).click()
   await page.getByLabel('Chiave di accesso', { exact: true }).fill(CHIAVE)
