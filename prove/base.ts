@@ -1,7 +1,7 @@
 // Ambiente delle prove: una collezione inventata e un GitHub finto. Niente dati veri, il repository è pubblico.
 import { readFileSync } from 'node:fs'
 import { test as base, expect, type Page } from '@playwright/test'
-import type { Dati, Mappa, Serie } from '../src/dati/tipi'
+import type { Dati, Mappa, Serie } from '../src/dominio/tipi'
 
 export { expect }
 export const CHIAVE = 'chiave_buona'

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { Lista } from '../componenti/Lista'
 import comune from '../componenti/Schede.module.css'
-import { riepilogo, type Riga } from '../dati/riepilogo'
-import { dataEstesa, inTesto } from '../dati/testi'
-import type { Serie } from '../dati/tipi'
+import { riepilogo, type Riga } from '../dominio/riepilogo'
+import { dataEstesa, inTesto } from '../dominio/testi'
+import type { Serie } from '../dominio/tipi'
 import stile from './Riepilogo.module.css'
 
 const numero = (n: number) => n.toLocaleString('it-IT')

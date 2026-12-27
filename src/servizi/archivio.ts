@@ -2,8 +2,8 @@
 import { deposito } from './deposito'
 import { chiave, daInviare, soloQui } from './dispositivo'
 import { programma } from './sincronizza'
-import type { Dati, Serie } from './tipi'
-import { testo, unisci } from './unione'
+import type { Dati, Serie } from '../dominio/tipi'
+import { testo, unisci } from '../dominio/unione'
 
 function leggi(): Dati {
   try {

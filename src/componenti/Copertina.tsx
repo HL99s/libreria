@@ -1,5 +1,5 @@
-import { useCopertina } from '../dati/copertine'
-import type { Serie } from '../dati/tipi'
+import { useCopertina } from '../servizi/copertine'
+import type { Serie } from '../dominio/tipi'
 import stile from './Copertina.module.css'
 
 /** Copertina di una serie, o l'iniziale finché manca. */

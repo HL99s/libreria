@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Dati, Serie } from './tipi'
+import type { Dati, Serie } from '../dominio/tipi'
 
 // GitHub finto: un file solo, con lo sha che cambia a ogni scrittura
 let file: string | null

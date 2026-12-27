@@ -1,4 +1,4 @@
-import { FILTRI, ORDINI, type Filtro, type Ordine } from '../dati/ricerca'
+import { FILTRI, ORDINI, type Filtro, type Ordine } from '../../dominio/ricerca'
 import stile from './Strumenti.module.css'
 
 interface Props {

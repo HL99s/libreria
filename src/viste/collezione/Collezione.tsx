@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { CartaSerie } from '../componenti/CartaSerie'
-import { Lista } from '../componenti/Lista'
-import { Strumenti } from '../componenti/Strumenti'
-import { ordineSalvato } from '../dati/dispositivo'
-import { alterna, FILTRI, ordina, ORDINI, trovataPer, type Filtro, type Ordine } from '../dati/ricerca'
-import { deposito, usa } from '../dati/deposito'
-import type { Voce } from '../dati/tipi'
+import { CartaSerie } from './CartaSerie'
+import { Lista } from '../../componenti/Lista'
+import { Strumenti } from './Strumenti'
+import { ordineSalvato } from '../../servizi/dispositivo'
+import { alterna, FILTRI, ordina, ORDINI, trovataPer, type Filtro, type Ordine } from '../../dominio/ricerca'
+import { deposito, usa } from '../../servizi/deposito'
+import type { Voce } from '../../dominio/tipi'
 
 // fuori dal componente: i filtri restano accesi cambiando vista
 const accesi = deposito<Filtro[]>([])

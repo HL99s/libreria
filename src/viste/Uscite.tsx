@@ -1,7 +1,7 @@
 import { Lista } from '../componenti/Lista'
 import comune from '../componenti/Schede.module.css'
-import { dataEstesa, oggi } from '../dati/testi'
-import type { Voce } from '../dati/tipi'
+import { dataEstesa, oggi } from '../dominio/testi'
+import type { Voce } from '../dominio/tipi'
 
 /** Date inserite a mano. La vista compare solo se ce n'è almeno una futura. */
 export function Uscite({ voci, suModifica }: { voci: Voce[]; suModifica: (id: string) => void }) {

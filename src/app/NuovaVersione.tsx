@@ -1,5 +1,5 @@
-import { aggiorna, nuovaVersione } from '../dati/aggiornamento'
-import { usa } from '../dati/deposito'
+import { aggiorna, nuovaVersione } from '../servizi/aggiornamento'
+import { usa } from '../servizi/deposito'
 import stile from './NuovaVersione.module.css'
 
 export function NuovaVersione() {

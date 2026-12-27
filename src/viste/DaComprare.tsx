@@ -1,8 +1,8 @@
 import { Copertina } from '../componenti/Copertina'
 import { Lista } from '../componenti/Lista'
 import comune from '../componenti/Schede.module.css'
-import { daComprare } from '../dati/serie'
-import { REGULAR, type Voce } from '../dati/tipi'
+import { daComprare } from '../dominio/serie'
+import { REGULAR, type Voce } from '../dominio/tipi'
 import stile from './DaComprare.module.css'
 
 export function DaComprare({ voci, suComprato }: { voci: Voce[]; suComprato: (id: string, n: number, e: string) => void }) {

@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { dati, scollega } from '../dati/archivio'
-import { usa } from '../dati/deposito'
-import { daInviare } from '../dati/dispositivo'
-import { sincronizza, stato } from '../dati/sincronizza'
-import { Finestra, Pulsanti } from './Finestra'
+import { dati, scollega } from '../servizi/archivio'
+import { usa } from '../servizi/deposito'
+import { daInviare } from '../servizi/dispositivo'
+import { sincronizza, stato } from '../servizi/sincronizza'
+import { Finestra, Pulsanti } from '../componenti/Finestra'
 
 /** Conferma prima di togliere chiave e collezione da questo dispositivo. */
 export function Scollega({ chiudi }: { chiudi: () => void }) {

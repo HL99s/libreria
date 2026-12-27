@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { cambia, collegato, dati, nuovoId } from '../dati/archivio'
-import { inviaCopertina, riduci, useCopertina } from '../dati/copertine'
-import { Errore } from '../dati/github'
-import { campiDi, elenco, salvaSerie } from '../dati/serie'
-import { daTesto, inTesto, norm, oggi } from '../dati/testi'
-import { Anteprima } from './Copertina'
-import { Finestra, Pulsanti } from './Finestra'
-import stile from './SchedaSerie.module.css'
+import { cambia, collegato, dati, nuovoId } from '../servizi/archivio'
+import { inviaCopertina, riduci, useCopertina } from '../servizi/copertine'
+import { Errore } from '../servizi/github'
+import { campiDi, elenco, salvaSerie } from '../dominio/serie'
+import { daTesto, inTesto, norm, oggi } from '../dominio/testi'
+import { Anteprima } from '../componenti/Copertina'
+import { Finestra, Pulsanti } from '../componenti/Finestra'
+import stile from './ModificaSerie.module.css'
 
 /** undefined = invariata, null = tolta, altrimenti l'immagine scelta. */
 type Scelta = { blob: Blob; src: string } | null | undefined
@@ -20,7 +20,7 @@ interface Props {
   suElimina: (id: string) => void
 }
 
-export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }: Props) {
+export function ModificaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }: Props) {
   // la serie com'era all'apertura: i campi partono da qui e al salvataggio si applicano solo le differenze
   const [s] = useState(() => (id ? dati.get().serie[id] : undefined))
   const [campi] = useState(() => s && campiDi(s))

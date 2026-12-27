@@ -1,10 +1,10 @@
 import { Fragment } from 'react'
-import { edizioni, etichette, mancanti, possedute, usciti } from '../dati/serie'
-import { dataEstesa, inTesto } from '../dati/testi'
-import { REGULAR, type Serie } from '../dati/tipi'
+import { edizioni, etichette, mancanti, possedute, usciti } from '../../dominio/serie'
+import { dataEstesa, inTesto } from '../../dominio/testi'
+import { REGULAR, type Serie } from '../../dominio/tipi'
 import stile from './CartaSerie.module.css'
-import { Copertina } from './Copertina'
-import comune from './Schede.module.css'
+import { Copertina } from '../../componenti/Copertina'
+import comune from '../../componenti/Schede.module.css'
 
 const quanti = (n: number, uno: string, molti: string) => (n ? (n === 1 ? '1 ' + uno : n + ' ' + molti) : '')
 

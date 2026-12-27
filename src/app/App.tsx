@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react'
 import stile from './App.module.css'
-import { Accesso } from './componenti/Accesso'
-import { Avviso, type Messaggio } from './componenti/Avviso'
-import { NuovaVersione } from './componenti/NuovaVersione'
-import { Scollega } from './componenti/Scollega'
-import { SchedaSerie } from './componenti/SchedaSerie'
-import { SchedaVolume } from './componenti/SchedaVolume'
-import { Testata, type Vista } from './componenti/Testata'
-import { cambia, collegato, dati } from './dati/archivio'
-import { caricaCopertine } from './dati/copertine'
-import { usa } from './dati/deposito'
-import { daInviare, soloQui } from './dati/dispositivo'
-import { parole, trovata } from './dati/ricerca'
-import { annullaCompra, attive, compra, elenco, elimina } from './dati/serie'
-import { chiaveDaRifare, sincronizza, stato } from './dati/sincronizza'
-import { oggi } from './dati/testi'
-import { REGULAR } from './dati/tipi'
-import { Collezione } from './viste/Collezione'
-import { DaComprare } from './viste/DaComprare'
-import { Riepilogo } from './viste/Riepilogo'
-import { Uscite } from './viste/Uscite'
+import { Accesso } from '../viste/Accesso'
+import { Avviso, type Messaggio } from '../componenti/Avviso'
+import { NuovaVersione } from './NuovaVersione'
+import { Scollega } from '../finestre/Scollega'
+import { ModificaSerie } from '../finestre/ModificaSerie'
+import { ModificaVolume } from '../finestre/ModificaVolume'
+import { Testata, type Vista } from './Testata'
+import { cambia, collegato, dati } from '../servizi/archivio'
+import { caricaCopertine } from '../servizi/copertine'
+import { usa } from '../servizi/deposito'
+import { daInviare, soloQui } from '../servizi/dispositivo'
+import { parole, trovata } from '../dominio/ricerca'
+import { annullaCompra, attive, compra, elenco, elimina } from '../dominio/serie'
+import { chiaveDaRifare, sincronizza, stato } from '../servizi/sincronizza'
+import { oggi } from '../dominio/testi'
+import { REGULAR } from '../dominio/tipi'
+import { Collezione } from '../viste/collezione/Collezione'
+import { DaComprare } from '../viste/DaComprare'
+import { Riepilogo } from '../viste/Riepilogo'
+import { Uscite } from '../viste/Uscite'
 
 /** Finestra aperta sopra la vista. */
 type Finestra = { tipo: 'serie'; id: string | null } | { tipo: 'volume'; id: string; n: number | null } | { tipo: 'scollega' }
@@ -125,7 +125,7 @@ function Libreria({ esci }: { esci: () => void }) {
       </div>
 
       {finestra?.tipo === 'serie' && (
-        <SchedaSerie
+        <ModificaSerie
           id={finestra.id}
           titoloProposto={cerca.trim()}
           chiudi={chiudi}
@@ -136,7 +136,7 @@ function Libreria({ esci }: { esci: () => void }) {
           suElimina={eliminata}
         />
       )}
-      {finestra?.tipo === 'volume' && <SchedaVolume id={finestra.id} n={finestra.n} chiudi={chiudi} />}
+      {finestra?.tipo === 'volume' && <ModificaVolume id={finestra.id} n={finestra.n} chiudi={chiudi} />}
       {finestra?.tipo === 'scollega' && <Scollega chiudi={chiudi} />}
       <Avviso messaggio={messaggio} chiudi={() => setMessaggio(null)} />
     </>

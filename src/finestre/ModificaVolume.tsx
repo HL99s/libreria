@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { cambia, dati } from '../dati/archivio'
-import { aggiuntoIl, edizioni, etichette, salvaVolume } from '../dati/serie'
-import { daElenco, dataEstesa, giorno } from '../dati/testi'
-import { REGULAR } from '../dati/tipi'
-import { Finestra, Pulsanti } from './Finestra'
-import stile from './SchedaVolume.module.css'
+import { cambia, dati } from '../servizi/archivio'
+import { aggiuntoIl, edizioni, etichette, salvaVolume } from '../dominio/serie'
+import { daElenco, dataEstesa, giorno } from '../dominio/testi'
+import { REGULAR } from '../dominio/tipi'
+import { Finestra, Pulsanti } from '../componenti/Finestra'
+import stile from './ModificaVolume.module.css'
 
 const RAPIDE = [REGULAR, 'Variant', 'Limited', 'Deluxe', 'Box']
 
 /** Edizioni possedute e da comprare di un volume; `n` null = volume da aggiungere. */
-export function SchedaVolume({ id, n, chiudi }: { id: string; n: number | null; chiudi: () => void }) {
+export function ModificaVolume({ id, n, chiudi }: { id: string; n: number | null; chiudi: () => void }) {
   const [s] = useState(() => dati.get().serie[id])
   const [ho, setHo] = useState(() => (n ? edizioni(s, n).join(', ') : REGULAR))
   const [voglio, setVoglio] = useState(() => (n ? etichette(s.cerca, n).join(', ') : ''))

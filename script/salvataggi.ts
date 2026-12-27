@@ -6,7 +6,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { runnerImport } from 'vite'
-import type { Dati } from '../src/dati/tipi'
+import type { Dati } from '../src/dominio/tipi'
 
 const DATI = process.env.LIBRERIA_DATI || 'https://github.com/HL99s/libreria-dati.git'
 const CARTELLA = process.env.LIBRERIA_BACKUP || join(homedir(), 'Documents', 'Backup', 'Libreria')
@@ -65,10 +65,10 @@ const modulo = async <T>(percorso: string) =>
   (await runnerImport<T>(percorso, { configFile: false, logLevel: 'error' })).module
 
 async function ripristina(file?: string) {
-  const r = await modulo<typeof import('../src/dati/ripristino')>('./src/dati/ripristino.ts')
-  const serie = await modulo<typeof import('../src/dati/serie')>('./src/dati/serie.ts')
-  const testi = await modulo<typeof import('../src/dati/testi')>('./src/dati/testi.ts')
-  const unione = await modulo<typeof import('../src/dati/unione')>('./src/dati/unione.ts')
+  const r = await modulo<typeof import('../src/dominio/ripristino')>('./src/dominio/ripristino.ts')
+  const serie = await modulo<typeof import('../src/dominio/serie')>('./src/dominio/serie.ts')
+  const testi = await modulo<typeof import('../src/dominio/testi')>('./src/dominio/testi.ts')
+  const unione = await modulo<typeof import('../src/dominio/unione')>('./src/dominio/unione.ts')
   const rl = createInterface({ input: process.stdin })
   const righe = rl[Symbol.asyncIterator]()
   const chiedi = async (t: string) => {

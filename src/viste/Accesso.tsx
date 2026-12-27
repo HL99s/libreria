@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { chiave, soloQui } from '../dati/dispositivo'
-import { collega } from '../dati/github'
+import { chiave, soloQui } from '../servizi/dispositivo'
+import { collega } from '../servizi/github'
 import stile from './Accesso.module.css'
 
 export function Accesso({ entra }: { entra: () => void }) {
