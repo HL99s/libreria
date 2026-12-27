@@ -42,3 +42,23 @@ test('editore e data di aggiunta', async ({ page }) => {
   await expect(page.getByText('Manga · Editore Tre · in corso')).toBeVisible()
   await expect(page.getByText('1 maggio 2020')).toBeVisible()
 })
+
+test('non si salva mentre la foto è ancora in lettura', async ({ page, github }) => {
+  const f = await modificaSerie(page, 'alba')
+  await page.evaluate(() => {
+    const vera = createImageBitmap
+    window.createImageBitmap = async (x: ImageBitmapSource) => {
+      await new Promise<void>((pronta) => addEventListener('leggi', () => pronta(), { once: true }))
+      return vera(x)
+    }
+  })
+  await f.locator('input[type=file]').setInputFiles('public/icona-512.png')
+  await f.getByLabel('Titolo', { exact: true }).press('Enter')
+  await page.waitForTimeout(300)
+  await expect(f).toBeVisible()
+  await expect(f.getByRole('button', { name: 'Salva' })).toBeDisabled()
+  await page.evaluate(() => dispatchEvent(new Event('leggi')))
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(f).toBeHidden()
+  expect(github.copertine).toHaveLength(1)
+})

@@ -5,19 +5,20 @@ import { usePc } from './schermo'
 interface Props {
   titolo: string
   chiudi: () => void
-  /** Sul telefono occupa tutto lo schermo. */
-  intera?: boolean
+  /** Contiene campi da compilare: sul telefono occupa tutto lo schermo e un clic fuori non la chiude. */
+  modulo?: boolean
   children: ReactNode
 }
 
 /** Finestra sopra la pagina: è aperta finché esiste. */
-export function Finestra({ titolo, chiudi, intera = false, children }: Props) {
-  const piena = !usePc() && intera
+export function Finestra({ titolo, chiudi, modulo = false, children }: Props) {
+  const piena = !usePc() && modulo
   return (
     <Modal
       opened
       onClose={chiudi}
       centered
+      closeOnClickOutside={!modulo}
       fullScreen={piena}
       title={titolo}
       styles={{

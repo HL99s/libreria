@@ -2,9 +2,8 @@ import { Button, Text, Title } from '@mantine/core'
 import { Link } from 'react-router'
 import { useVoci } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { daComprare } from '../../dominio/serie'
+import { daComprare, prossimoVolume } from '../../dominio/serie'
 import { dataEstesa, oggi } from '../../dominio/testi'
-import { senzaTipo } from '../../dominio/tipo'
 import { REGULAR } from '../../dominio/tipi'
 import { segnaComprato } from '../serie/azioni'
 import stile from './PaginaAcquisti.module.css'
@@ -34,7 +33,7 @@ export function PaginaAcquisti() {
               </div>
               <div>
                 <Link to={'/serie/' + id} className={stile.titolo}>
-                  {senzaTipo(s.titolo)}
+                  {s.titolo}
                 </Link>
                 <div className={stile.volumi}>
                   {volumi.map(([n, e]) => (
@@ -64,7 +63,7 @@ export function PaginaAcquisti() {
             {uscite.map(([id, s]) => (
               <li key={id}>
                 <Link to={'/serie/' + id} className={stile.titolo}>
-                  {senzaTipo(s.titolo)} {s.usciti + 1}
+                  {s.titolo} {prossimoVolume(s)}
                 </Link>
                 <span>{dataEstesa(s.prossima)}</span>
               </li>

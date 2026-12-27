@@ -3,7 +3,6 @@ import { Title } from '@mantine/core'
 import { useVoci } from '../../comuni/collezione'
 import { riepilogo, type Riga } from '../../dominio/riepilogo'
 import { dataEstesa, inTesto } from '../../dominio/testi'
-import { senzaTipo } from '../../dominio/tipo'
 import stile from './PaginaRiepilogo.module.css'
 
 const numero = (n: number) => n.toLocaleString('it-IT')
@@ -26,13 +25,13 @@ export function PaginaRiepilogo() {
       <div className={stile.sezioni}>
         <Barre titolo="Copie per edizione" righe={r.edizioni} />
         <Barre titolo="Serie per editore" righe={r.editori} />
-        <Barre titolo="Serie con più volumi" righe={r.top.map(([t, n]) => [senzaTipo(t), n])} />
+        <Barre titolo="Serie con più volumi" righe={r.top} />
         {r.recenti.length > 0 && (
           <Sezione titolo="Ultimi aggiunti">
             {r.recenti.map((g) => (
               <li key={g.giorno + g.titolo} className={stile.recente}>
                 <b>
-                  {senzaTipo(g.titolo)} {inTesto(g.volumi)}
+                  {g.titolo} {inTesto(g.volumi)}
                 </b>
                 <span>{dataEstesa(g.giorno)}</span>
               </li>

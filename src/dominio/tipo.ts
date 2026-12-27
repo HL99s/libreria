@@ -1,4 +1,4 @@
-// Una serie è una novel se lo dice il titolo. L'interfaccia lo mostra come una scelta, senza cambiare il formato dei dati.
+// Una serie è una novel se il titolo finisce con "(novel)". L'interfaccia lo mostra come una scelta, senza cambiare il formato dei dati.
 import { novel } from './serie'
 import type { Serie } from './tipi'
 
@@ -12,5 +12,5 @@ export const senzaTipo = (titolo: string) => titolo.replace(FINALE, '')
 export function conTipo(titolo: string, tipo: Tipo, prima?: Serie) {
   if (prima && tipoDi(prima) === tipo && senzaTipo(prima.titolo) === titolo) return prima.titolo
   const nome = senzaTipo(titolo)
-  return tipo === 'novel' && !/\bnovel\b/i.test(nome) ? nome + ' (novel)' : nome
+  return tipo === 'novel' ? nome + ' (novel)' : nome
 }

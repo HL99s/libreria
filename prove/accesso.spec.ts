@@ -54,6 +54,10 @@ test('il tema scelto resta alla riapertura', async ({ page }) => {
     await expect(page.locator('body')).toHaveCSS('background-color', fondo)
     await page.reload()
     await expect(page.locator('body')).toHaveCSS('background-color', fondo)
+    // anche la barra del browser segue il tema scelto, non quello del sistema
+    const barra = nome === 'Scuro' ? '#121418' : '#eceff3'
+    for (const m of await page.locator('meta[name=theme-color]').all())
+      await expect(m).toHaveAttribute('content', barra)
   }
 })
 

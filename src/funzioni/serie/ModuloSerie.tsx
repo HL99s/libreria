@@ -59,6 +59,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
   const [scelta, setScelta] = useState<Scelta>()
   const [guasto, setGuasto] = useState('')
   const [invio, setInvio] = useState(false)
+  const [lettura, setLettura] = useState(false)
   // se durante l'invio della copertina la finestra viene chiusa, non si salva più nulla
   const montata = useRef(true)
   useEffect(() => {
@@ -75,7 +76,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
 
   async function salva(e: FormEvent) {
     e.preventDefault()
-    if (invio) return
+    if (invio || lettura) return
     if (!campi.titolo.trim()) return setErrore('Scrivi il titolo.')
     const titolo = conTipo(campi.titolo.trim(), tipo, aperta)
     if (voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo))) return setErrore("Questa serie c'è già.")
@@ -102,7 +103,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
   }
 
   return (
-    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={chiudi} intera>
+    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={chiudi} modulo>
       <form onSubmit={salva}>
         <Stack>
           <TextInput
@@ -133,6 +134,8 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
             titolo={campi.titolo}
             serie={aperta}
             scelta={scelta}
+            lettura={lettura}
+            setLettura={setLettura}
             setScelta={(s) => {
               setScelta(s)
               setGuasto('')
@@ -149,6 +152,8 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
             description="Se non lo sai lascia vuoto."
             min={0}
             max={999}
+            // senza, il limite vale solo uscendo dal campo: con Invio si salverebbe qualsiasi numero
+            clampBehavior="strict"
             allowDecimal={false}
             value={campi.usciti || ''}
             onChange={(v) => metti({ usciti: Number(v) || 0 })}
@@ -188,7 +193,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
             ) : (
               <span />
             )}
-            <Button type="submit" loading={invio}>
+            <Button type="submit" loading={invio || lettura}>
               {id ? 'Salva' : 'Aggiungi'}
             </Button>
           </Group>

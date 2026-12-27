@@ -26,11 +26,32 @@
       }
     },
     {
-      "files": ["src/comuni/**", "src/funzioni/**"],
+      "files": ["src/comuni/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": [{ "regex": "^(\\.\\./)+app/", "message": "app/ usa le funzioni, non il contrario." }] }
+          {
+            "patterns": [
+              { "regex": "^(\\.\\./)+(app|funzioni)/", "message": "comuni/ non conosce le pagine che lo usano." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/funzioni/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^(\\.\\./)+app/", "message": "app/ usa le funzioni, non il contrario." },
+              {
+                "regex": "^(\\.\\./)+(accesso|acquisti|collezione|impostazioni|riepilogo)/",
+                "message": "Una funzione può usare solo serie/: ciò che serve a più funzioni va in comuni/."
+              }
+            ]
+          }
         ]
       }
     },

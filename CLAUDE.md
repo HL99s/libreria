@@ -12,10 +12,10 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `npm run copia`: copia i dati veri in `Documents\Backup\Libreria`. `npm run ripristina`: li riporta a una versione precedente, scrivendo su `libreria-dati`: lo conferma l'utente. Entrambi in `script/salvataggi.ts`; per provarli usare un repository finto con le variabili `LIBRERIA_DATI` e `LIBRERIA_BACKUP`
 
 ## Struttura
-- `src/app/`: avvio e struttura della pagina. `App.tsx` sceglie tra accesso e app e contiene gli indirizzi (React Router, dopo `#` perché GitHub Pages serve solo file), `Struttura.tsx` la navigazione intorno alle pagine. `tema.ts`: verde, carattere e impostazioni dei componenti Mantine. `tema.css`: gli altri colori, chiari e scuri, e le regole comuni
+- `src/app/`: avvio e struttura della pagina. `App.tsx` sceglie tra accesso e app e contiene gli indirizzi (React Router, dopo `#` perché GitHub Pages serve solo file), `Struttura.tsx` la navigazione intorno alle pagine. `tema.ts`: verde, carattere e impostazioni dei componenti Mantine. `tema.css`: gli altri colori, chiari e scuri, e le regole comuni. Se cambia `--fondo`, aggiornare anche `ColoreBarra.tsx` e `index.html`
 - `src/funzioni/`: una cartella per funzionalità, con pagine, finestre e stili `.module.css`: `accesso`, `collezione`, `serie`, `acquisti`, `riepilogo`, `impostazioni`. `serie/azioni.ts`: modifiche con un tocco, con "Annulla"
 - `src/comuni/`: solo pezzi usati da più funzioni (copertina, fascetta, finestra, messaggio)
-- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `ricerca.ts` filtri e ordine, `tipo.ts` manga o novel (sta nel titolo), `esempi.ts` dati inventati per le prove
+- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `ricerca.ts` filtri e ordine, `tipo.ts` manga o novel (il titolo finisce con "(novel)"), `esempi.ts` dati inventati per le prove
 - `src/servizi/`: browser e rete
   - `archivio.ts` copia locale; `modifiche.ts`: ogni modifica passa da `cambia()`, che salva e programma l'invio
   - `sincronizza.ts`, `github.ts`, `copertine.ts` rete; `dispositivo.ts` impostazioni in `localStorage`; `deposito.ts` valori condivisi con React (`useDeposito`); `aggiornamento.ts` nuove versioni
@@ -23,7 +23,7 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `script/`: comandi per il PC, in TypeScript eseguito direttamente da Node (solo sintassi cancellabile: niente `enum`)
 - `prove/`: prove nel browser. `base.ts` contiene la collezione inventata e il GitHub finto
 
-Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `servizi` → `dominio`. Oxlint blocca le importazioni circolari e quelle che escono dal loro strato. Unica eccezione alla separazione tra funzioni: `serie` è usata da `collezione` e `acquisti`.
+Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `servizi` → `dominio`. Oxlint blocca le importazioni circolari e quelle che escono dal loro strato. Tra funzioni si può importare solo `serie`.
 
 ## Interfaccia
 - Componenti di Mantine, icone Tabler, carattere Archivo. Ciò che Mantine non ha si scrive con CSS Modules e le variabili di `tema.css`.

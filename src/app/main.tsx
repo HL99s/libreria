@@ -7,6 +7,7 @@ import './tema.css'
 import { seguiVersioni } from '../servizi/aggiornamento'
 import { seguiAltreSchede } from '../servizi/archivio'
 import { App } from './App'
+import { ColoreBarra } from './ColoreBarra'
 import { tema } from './tema'
 
 seguiAltreSchede()
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* variabili e classi verrebbero inserite con un <style>, che la CSP blocca: le variabili le scrive vite.tema.ts */}
     <MantineProvider theme={tema} defaultColorScheme="auto" withCssVariables={false} withGlobalClasses={false}>
+      <ColoreBarra />
       <App />
     </MantineProvider>
   </StrictMode>,

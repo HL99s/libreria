@@ -238,3 +238,55 @@ test('riepilogo', async ({ page }) => {
   // le importazioni non contano come aggiunte
   await expect(sezione('Ultimi aggiunti')).toHaveCount(0)
 })
+
+test('un volume da comprare in edizione speciale si segna in quella edizione', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    const t = Date.now()
+    d.serie.drago.cerca = { '3|Variant': [1, t], '4|Variant': [1, t], '4|Box': [1, t] }
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await apriSerie(page, 'drago variant')
+  await page.getByRole('button', { name: 'Volume 3: manca, da comprare' }).click()
+  await expect(page.getByRole('button', { name: 'Volume 3: Variant', exact: true })).toBeVisible()
+  // con più edizioni da comprare si sceglie
+  await page.getByRole('button', { name: 'Volume 4: manca, da comprare' }).click()
+  await expect(page.getByRole('dialog', { name: 'Volume 4' })).toBeVisible()
+  await sincronizzata(page)
+  expect(github.dati!.serie.drago.vol).not.toHaveProperty('3')
+})
+
+test('i volumi usciti non superano 999, nemmeno con Invio', async ({ page, github }) => {
+  const f = await modificaSerie(page, 'alba')
+  const campo = f.getByLabel('Volumi usciti in Italia')
+  await campo.pressSequentially('99999999')
+  await campo.press('Enter')
+  await expect(f).toBeHidden()
+  await sincronizzata(page)
+  await expect.poll(() => github.dati!.serie.alba.usciti).toBe(999)
+})
+
+test('un clic fuori non chiude la finestra e non perde ciò che si è scritto', async ({ page }) => {
+  await page.getByRole('button', { name: 'Aggiungi serie' }).click()
+  const f = page.getByRole('dialog', { name: 'Aggiungi serie' })
+  await f.getByLabel('Titolo', { exact: true }).fill('Zefiro')
+  await page.mouse.click(4, 300)
+  await page.waitForTimeout(400) // il tempo della chiusura
+  await expect(f).toBeVisible()
+  await expect(f.getByLabel('Titolo', { exact: true })).toHaveValue('Zefiro')
+})
+
+test('manga e novel con lo stesso nome si distinguono', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    d.serie.cometa2 = { ...d.serie.cometa, titolo: 'Cometa', cerca: { '2|Regular': [1, 1] } }
+    d.serie.cometa.cerca = { '2|Regular': [1, 1] }
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await expect(schede(page)).toHaveCount(6)
+  await vista(page, 'Da comprare')
+  const acquisti = page.getByRole('list', { name: 'Da comprare' })
+  await expect(acquisti.getByRole('link', { name: 'Cometa', exact: true })).toBeVisible()
+  await expect(acquisti.getByRole('link', { name: 'Cometa (novel)' })).toBeVisible()
+  await vista(page, 'Riepilogo')
+  const top = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Serie con più volumi' }) })
+  await expect(top).toContainText('Cometa (novel)')
+})

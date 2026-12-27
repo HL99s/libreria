@@ -8,9 +8,12 @@ import {
   edizioni,
   mancanti,
   possedute,
+  prossimoVolume,
   salvaSerie,
   salvaVolume,
+  usciti,
 } from './serie'
+import type { Mappa } from './tipi'
 
 describe('serie', () => {
   it('i mancanti vanno da comprare solo se la serie è seguita', () => {
@@ -42,6 +45,21 @@ describe('serie', () => {
     expect(possedute(d)).toEqual([1, 9])
     expect(d.vol[2][0]).toBe(0)
     expect(d.vol[2][1]).toBeGreaterThan(c.vol[2][1])
+  })
+  it('il prossimo volume viene dopo quelli usciti e quelli che si avevano già', () => {
+    const giorno = (g: string) => new Date(g + 'T12:00').getTime()
+    const ho = (n: number, t: string) =>
+      Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, [1, giorno(t)]]))
+    const quattro = serie({ vol: ho(4, '2024-01-01') as Mappa, prossima: '2090-01-01' })
+    expect(prossimoVolume(quattro)).toBe(5)
+    expect(usciti(quattro)).toBe(4)
+    // passata la data il 5 manca; comprato, non fa comparire il 6
+    const uscito = { ...quattro, prossima: '2024-06-01' }
+    expect(mancanti(uscito)).toEqual([5])
+    expect(mancanti(compra(uscito, 5, 'Regular'))).toEqual([])
+    // preso qualche giorno prima della data
+    const anticipo = serie({ usciti: 4, vol: ho(5, '2024-05-30') as Mappa, prossima: '2024-06-01' })
+    expect(mancanti(anticipo)).toEqual([])
   })
   it("aggiungere un volume che c'è già non toglie edizioni", () => {
     const s = serie({ ed: { '2|Box': [1, 1] } })

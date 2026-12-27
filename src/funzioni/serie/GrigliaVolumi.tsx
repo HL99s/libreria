@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, NumberInput, Popover, Stack, Title, UnstyledButton } from '@mantine/core'
+import { Button, NumberInput, Popover, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import { IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
 import { daComprare, edizioni, possedute, usciti } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
@@ -25,7 +25,16 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
   const speciali = possedute(s)
     .map((n): [number, string[]] => [n, edizioni(s, n)])
     .filter(([, e]) => e.some((x) => x !== REGULAR))
-  const voluti = new Set(daComprare(s).map(([n]) => n))
+  const acquisti = daComprare(s)
+  const voluti = new Set(acquisti.map(([n]) => n))
+
+  function tocca(n: number) {
+    if (edizioni(s, n).length) return apri(n)
+    // se è da comprare vale quell'edizione; con più di una si sceglie
+    const volute = acquisti.filter(([x]) => x === n).map(([, e]) => e)
+    if (volute.length > 1) apri(n)
+    else segnaVolume(id, n, volute[0])
+  }
 
   return (
     <>
@@ -41,7 +50,7 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
                 data-ho={ho}
                 data-voglio={(!e.length && voluti.has(n)) || undefined}
                 aria-label={`Volume ${n}: ${stato}`}
-                onClick={() => (e.length ? apri(n) : segnaVolume(id, n))}
+                onClick={() => tocca(n)}
               >
                 {n}
                 {ho && ho !== 'regular' && <IconStarFilled className={stile.segno} aria-hidden="true" />}
@@ -143,6 +152,7 @@ function PiuVolumi({ id, proposto }: { id: string; proposto: number }) {
       </Popover.Target>
       <Popover.Dropdown>
         <Stack gap="sm">
+          <Text size="sm">Si segnano come regular quelli che non hai.</Text>
           <div className={stile.intervallo}>
             <NumberInput label="Dal" min={1} max={999} allowDecimal={false} value={da} onChange={setDa} />
             <NumberInput label="Al" min={1} max={999} allowDecimal={false} value={a} onChange={setA} />

@@ -15,9 +15,12 @@ interface Props {
   serie?: Serie
   scelta: Scelta
   setScelta: (s: Scelta) => void
+  /** La foto scelta è ancora in lettura: finché dura non si può salvare. */
+  lettura: boolean
+  setLettura: (v: boolean) => void
 }
 
-export function CampoCopertina({ titolo, serie, scelta, setScelta }: Props) {
+export function CampoCopertina({ titolo, serie, scelta, setScelta, lettura, setLettura }: Props) {
   const [errore, setErrore] = useState('')
   // così si può scegliere di nuovo lo stesso file
   const azzera = useRef<() => void>(null)
@@ -27,6 +30,7 @@ export function CampoCopertina({ titolo, serie, scelta, setScelta }: Props) {
   async function scegli(file: File | null) {
     azzera.current?.()
     if (!file) return
+    setLettura(true)
     try {
       const blob = await riduci(file)
       setErrore('')
@@ -34,6 +38,7 @@ export function CampoCopertina({ titolo, serie, scelta, setScelta }: Props) {
     } catch {
       setErrore('Non riesco a leggere questa immagine.')
     }
+    setLettura(false)
   }
 
   return (
@@ -44,7 +49,7 @@ export function CampoCopertina({ titolo, serie, scelta, setScelta }: Props) {
           <Group gap="xs">
             <FileButton resetRef={azzera} accept="image/jpeg,image/png,image/webp" onChange={scegli}>
               {(props) => (
-                <Button variant="default" {...props}>
+                <Button variant="default" disabled={lettura} {...props}>
                   Scegli copertina
                 </Button>
               )}

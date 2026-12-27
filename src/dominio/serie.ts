@@ -1,4 +1,4 @@
-import { daElenco, oggi } from './testi'
+import { daElenco, giorno, oggi } from './testi'
 import { MAPPE, REGULAR, type Dati, type Mappa, type NomeMappa, type Serie, type Voce } from './tipi'
 
 /** Un momento di sicuro successivo a quello indicato, anche se l'orologio è indietro. */
@@ -36,9 +36,19 @@ export const possedute = (s: Serie) =>
     ]),
   ].sort((a, b) => a - b)
 
+/** Il numero del volume a cui si riferisce la data `prossima`. */
+export function prossimoVolume(s: Serie) {
+  // contano i volumi che si avevano già prima della data: quelli presi dopo possono essere proprio quello appena uscito
+  const prima = possedute(s).filter((n) => !s.prossima || giorno(aggiuntoIl(s, n)!) < s.prossima)
+  const ultimo = Math.max(0, ...prima)
+  // uno solo oltre quelli usciti: è il prossimo, preso in anticipo
+  if (s.usciti && ultimo === s.usciti + 1) return ultimo
+  return Math.max(s.usciti, ultimo) + 1
+}
+
 /** Il prossimo volume conta come uscito quando arriva la sua data. */
 export const usciti = (s: Serie) =>
-  Math.max(s.usciti + (s.prossima && s.prossima <= oggi() ? 1 : 0), 0, ...possedute(s))
+  Math.max(s.prossima && s.prossima <= oggi() ? prossimoVolume(s) : s.usciti, 0, ...possedute(s))
 
 export function mancanti(s: Serie) {
   const p = new Set(possedute(s))
@@ -59,7 +69,8 @@ export const elenco = (d: Dati): Voce[] =>
     .filter(([, s]) => !s.eliminata)
     .sort((a, b) => a[1].titolo.localeCompare(b[1].titolo, 'it', { numeric: true }))
 
-export const novel = (s: Serie) => /\bnovel\b/i.test(s.titolo)
+/** Lo dice il finale del titolo, non la parola in sé: vedi `tipo.ts`. */
+export const novel = (s: Serie) => /\(novel\)\s*$/i.test(s.titolo)
 export const completa = (s: Serie) => s.conclusa && usciti(s) > 0 && !mancanti(s).length
 export const haSpeciali = (s: Serie) => attive(s.ed).some((k) => k[0] !== '|')
 
