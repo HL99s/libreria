@@ -13,6 +13,12 @@ self.addEventListener('install', (e) =>
         FILE.map(async (f) => {
           const r = await fetch(f + '?v=' + VERSIONE, { cache: 'reload' })
           if (!r.ok) throw new Error(f)
+          // Per qualche minuto dopo la pubblicazione GitHub può servire ancora la pagina precedente, che cerca file
+          // non più esistenti. In quel caso l'installazione fallisce e il browser riprova al controllo successivo.
+          if (f === './') {
+            const pagina = await r.clone().text()
+            for (const [, a] of pagina.matchAll(/"\.\/(assets\/[^"]+)"/g)) if (!FILE.includes(a)) throw new Error('pagina vecchia')
+          }
           await c.put(f, r)
         }),
       )

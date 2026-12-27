@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { cambia, collegato, dati, nuovoId } from '../dati/archivio'
 import { inviaCopertina, riduci, useCopertina } from '../dati/copertine'
 import { Errore } from '../dati/github'
-import { elenco, etichette, regolari, salvaSerie, usciti } from '../dati/serie'
+import { campiDi, elenco, salvaSerie } from '../dati/serie'
 import { daTesto, inTesto, norm, oggi } from '../dati/testi'
 import { Anteprima } from './Copertina'
 import { Finestra, Pulsanti } from './Finestra'
@@ -21,8 +21,9 @@ interface Props {
 }
 
 export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }: Props) {
-  // i campi partono da com'era la serie all'apertura, anche se intanto arriva una sincronizzazione
+  // la serie com'era all'apertura: i campi partono da qui e al salvataggio si applicano solo le differenze
   const [s] = useState(() => (id ? dati.get().serie[id] : undefined))
+  const [campi] = useState(() => s && campiDi(s))
   const [editori] = useState(() => [...new Set(elenco(dati.get()).flatMap(([, x]) => x.editore || []))].sort())
   const [scelta, setScelta] = useState<Scelta>()
   const [lavoro, setLavoro] = useState<'' | 'leggo' | 'invio'>('')
@@ -35,7 +36,6 @@ export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }:
     return () => void (montata.current = false)
   }, [])
 
-  const passata = !!s?.prossima && s.prossima <= oggi()
   const src = scelta ? scelta.src : scelta === undefined ? attuale : undefined
 
   async function scegli(e: ChangeEvent<HTMLInputElement>) {
@@ -79,19 +79,23 @@ export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }:
       if (!copertina) return
     }
     cambia(codice, (prima) =>
-      salvaSerie(prima, {
-        titolo,
-        posseduti,
-        altri: campo('altri'),
-        editore: campo('editore'),
-        aggiunta: campo('aggiunta'),
-        usciti: +campo('usciti'),
-        extra: campo('extra'),
-        prossima: campo('prossima'),
-        conclusa: f.has('conclusa'),
-        segui: f.has('segui'),
-        copertina,
-      }),
+      salvaSerie(
+        prima,
+        {
+          titolo,
+          posseduti,
+          altri: campo('altri'),
+          editore: campo('editore'),
+          aggiunta: campo('aggiunta'),
+          usciti: +campo('usciti'),
+          extra: campo('extra'),
+          prossima: campo('prossima'),
+          conclusa: f.has('conclusa'),
+          segui: f.has('segui'),
+          copertina,
+        },
+        s,
+      ),
     )
     if (!id) suCreata(codice)
     chiudi()
@@ -103,7 +107,7 @@ export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }:
         <h2>{s ? 'Modifica serie' : 'Nuova serie'}</h2>
         <label>
           Titolo
-          <input name="titolo" required maxLength={120} autoComplete="off" defaultValue={s ? s.titolo : titoloProposto} />
+          <input name="titolo" required maxLength={120} autoComplete="off" defaultValue={campi ? campi.titolo : titoloProposto} />
         </label>
         <div className={stile.copertina}>
           <Anteprima src={src} />
@@ -137,7 +141,7 @@ export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }:
         </div>
         <label>
           Editore
-          <input name="editore" list="editori" maxLength={60} autoComplete="off" defaultValue={s?.editore} />
+          <input name="editore" list="editori" maxLength={60} autoComplete="off" defaultValue={campi?.editore} />
         </label>
         <datalist id="editori">
           {editori.map((e) => (
@@ -146,11 +150,11 @@ export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }:
         </datalist>
         <label>
           In libreria dal
-          <input name="aggiunta" type="date" defaultValue={s ? s.aggiunta : oggi()} />
+          <input name="aggiunta" type="date" defaultValue={campi ? campi.aggiunta : oggi()} />
         </label>
         <label>
           Altri titoli, per trovarla
-          <input name="altri" maxLength={200} autoComplete="off" placeholder="es. Attack on Titan" defaultValue={s?.altri} />
+          <input name="altri" maxLength={200} autoComplete="off" placeholder="es. Attack on Titan" defaultValue={campi?.altri} />
         </label>
         <label>
           Volumi usciti in Italia (facoltativo)
@@ -160,27 +164,27 @@ export function SchedaSerie({ id, titoloProposto, chiudi, suCreata, suElimina }:
             inputMode="numeric"
             min={0}
             max={999}
-            defaultValue={s && (s.usciti || passata) ? usciti(s) : ''}
+            defaultValue={campi?.usciti || ''}
           />
         </label>
         <label>
           Volumi regular che ho
-          <input name="posseduti" autoComplete="off" placeholder="es. 1-12, 14" defaultValue={s && inTesto(regolari(s))} />
+          <input name="posseduti" autoComplete="off" placeholder="es. 1-12, 14" defaultValue={campi && inTesto([...campi.posseduti])} />
         </label>
         <label>
           Extra
-          <input name="extra" autoComplete="off" placeholder="es. Fanbook, Artbook" defaultValue={etichette(s?.ed, '').join(', ')} />
+          <input name="extra" autoComplete="off" placeholder="es. Fanbook, Artbook" defaultValue={campi?.extra} />
         </label>
         <label>
           Uscita del prossimo volume
-          <input name="prossima" type="date" defaultValue={passata ? '' : s?.prossima} />
+          <input name="prossima" type="date" defaultValue={campi?.prossima} />
         </label>
         <label className={stile.spunta}>
-          <input name="conclusa" type="checkbox" defaultChecked={s?.conclusa} />
+          <input name="conclusa" type="checkbox" defaultChecked={campi?.conclusa} />
           Serie conclusa
         </label>
         <label className={stile.spunta}>
-          <input name="segui" type="checkbox" defaultChecked={s?.segui} />
+          <input name="segui" type="checkbox" defaultChecked={campi?.segui} />
           La sto completando
         </label>
         <p id="erroreSerie" className="errore" role="alert">

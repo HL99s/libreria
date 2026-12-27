@@ -27,7 +27,9 @@ async function leggiRemoto(): Promise<{ sha?: string; remoto: Pick<Dati, 'serie'
   const r = await chiama(FILE)
   if (r.status === 404) return { remoto: { serie: {} } }
   if (!r.ok) throw new Errore('GitHub non risponde (' + r.status + ')')
-  const f = await r.json()
+  const f = await r.json().catch(() => {
+    throw new Errore('Senza rete') // interrotta a metà
+  })
   try {
     const remoto = JSON.parse(decodifica(f.content))
     if (remoto.serie) return { sha: f.sha, remoto }

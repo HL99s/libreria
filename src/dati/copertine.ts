@@ -31,6 +31,7 @@ async function prendi(nome: string) {
   if (!r) {
     if (!chiave.get()) return
     const w = await fetch(url(nome), {
+      signal: AbortSignal.timeout(60_000),
       headers: { Authorization: 'Bearer ' + chiave.get(), Accept: 'application/vnd.github.raw+json' },
     })
     if (!w.ok) return
@@ -74,6 +75,7 @@ export async function inviaCopertina(id: string, blob: Blob) {
   const content = inBase64(new Uint8Array(await blob.arrayBuffer()))
   const r = await chiama(url(nome), {
     method: 'PUT',
+    signal: AbortSignal.timeout(60_000),
     body: JSON.stringify({ message: 'Aggiunge una copertina', content }),
   })
   if (!r.ok) throw new Errore('Copertina non inviata (' + r.status + ')')

@@ -1,7 +1,8 @@
 // Passaggio da una versione pubblicata alla successiva e apertura senza rete, con il service worker vero.
 import { createServer, type Server } from 'node:http'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
+import type { Page } from '@playwright/test'
 import { collezione, expect, schede, test } from './base'
 
 const TIPI: Record<string, string> = {
@@ -10,18 +11,23 @@ const TIPI: Record<string, string> = {
 let server: Server
 let indirizzo: string
 let versione: number
+let paginaVecchia: boolean
 
 test.use({ serviceWorkers: 'allow' })
 test.beforeEach(async () => {
   versione = 1
+  paginaVecchia = false
   server = createServer((r, w) => {
     const nome = new URL(r.url!, 'http://x').pathname.slice(1) || 'index.html'
-    const file = join('dist', nome)
+    // come in una pubblicazione vera, la versione successiva ha un JavaScript con un altro nome
+    const js = readdirSync('dist/assets').find((f) => f.endsWith('.js'))!
+    const file = join('dist', versione > 1 ? nome.replace('seconda.js', js) : nome)
     if (!existsSync(file)) return w.writeHead(404).end()
     let corpo: string | Buffer = readFileSync(file)
     // la versione successiva ha un'impronta diversa e si riconosce dal titolo
-    if (versione > 1 && nome === 'sw.js') corpo = corpo.toString().replace(/VERSIONE = "\w+"/, 'VERSIONE = "seconda"')
-    if (versione > 1 && nome === 'index.html') corpo = corpo.toString().replace('<title>Libreria', '<title>Seconda')
+    if (versione > 1 && nome === 'sw.js') corpo = corpo.toString().replace(/VERSIONE = "\w+"/, 'VERSIONE = "seconda"').replace(js, 'seconda.js')
+    if (versione > 1 && nome === 'index.html' && !paginaVecchia)
+      corpo = corpo.toString().replace('<title>Libreria', '<title>Seconda').replace(js, 'seconda.js')
     w.writeHead(200, { 'content-type': TIPI[extname(nome)] }).end(corpo)
   })
   await new Promise<void>((f) => server.listen(0, '127.0.0.1', f))
@@ -32,13 +38,40 @@ test.afterEach(() => {
   server.close()
 })
 
-test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
+async function apriVersioneUno(page: Page) {
   await page.addInitScript((d) => {
     localStorage.setItem('soloQui', '1')
     if (!localStorage.getItem('manga')) localStorage.setItem('manga', d)
   }, JSON.stringify(collezione()))
   await page.goto(indirizzo)
   await page.waitForFunction(() => navigator.serviceWorker.controller)
+}
+
+test('non installa una pagina rimasta alla versione precedente', async ({ page }) => {
+  await apriVersioneUno(page)
+  versione = 2
+  paginaVecchia = true // GitHub Pages può servirla per qualche minuto dopo la pubblicazione
+  const esito = await page.evaluate(async () => {
+    const reg = (await navigator.serviceWorker.getRegistration())!
+    const nuovo = new Promise<ServiceWorker>((f) => reg.addEventListener('updatefound', () => f(reg.installing!), { once: true }))
+    reg.update().catch(() => {})
+    const sw = await nuovo
+    return new Promise((f) => {
+      const guarda = () => (sw.state === 'installed' || sw.state === 'redundant') && f(sw.state)
+      sw.addEventListener('statechange', guarda)
+      guarda()
+    })
+  })
+  expect(esito).toBe('redundant')
+  await expect(page.getByRole('button', { name: 'Aggiorna' })).toBeHidden()
+
+  paginaVecchia = false
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update())
+  await expect(page.getByRole('button', { name: 'Aggiorna' })).toBeVisible()
+})
+
+test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
+  await apriVersioneUno(page)
   await page.evaluate(() => caches.open('copertine'))
 
   versione = 2

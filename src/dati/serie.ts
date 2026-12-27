@@ -85,18 +85,28 @@ export function annullaCompra(s: Serie, n: number, e: string, scelto: boolean) {
 
 export const elimina = (s: Serie, si: boolean): Serie => ({ ...s, eliminata: si, t: dopo(s.t) })
 
+// Le due funzioni qui sotto ricevono anche `aperta`, la serie com'era quando si è aperta la finestra:
+// applicano solo ciò che è cambiato da allora, così non annullano le modifiche arrivate nel frattempo da altri dispositivi.
+
+/** Voci aggiunte e tolte passando da `prima` a `dopo`. */
+function differenze<T>(prima: Iterable<T>, dopo: Iterable<T>): [T, boolean][] {
+  const a = new Set(prima)
+  const b = new Set(dopo)
+  return [...new Set([...a, ...b])].filter((x) => a.has(x) !== b.has(x)).map((x) => [x, b.has(x)])
+}
+
 export interface CampiVolume {
   ho: string
   voglio: string
 }
 /** `nuovo` = aggiunto con "+": se il volume c'è già non si toglie nulla. */
-export function salvaVolume(s: Serie, n: number, campi: CampiVolume, nuovo: boolean): Serie {
+export function salvaVolume(s: Serie, n: number, campi: CampiVolume, nuovo: boolean, aperta = s): Serie {
   const ho = daElenco(campi.ho)
   const voglio = daElenco(campi.voglio).filter((e) => !ho.includes(e))
   let x = s
-  for (const e of new Set([...ho, ...edizioni(s, n)])) if (!nuovo || ho.includes(e)) x = possiedi(x, n, e, ho.includes(e))
-  for (const e of new Set([...voglio, ...etichette(s.cerca, n)]))
-    if (!nuovo || voglio.includes(e) || ho.includes(e)) x = metti(x, 'cerca', n + '|' + e, voglio.includes(e))
+  for (const [e, si] of differenze(nuovo ? [] : edizioni(aperta, n), ho)) x = possiedi(x, n, e, si)
+  for (const [e, si] of differenze(nuovo ? [] : etichette(aperta.cerca, n), voglio)) x = metti(x, 'cerca', n + '|' + e, si)
+  for (const e of ho) x = metti(x, 'cerca', n + '|' + e, false)
   return x
 }
 
@@ -114,22 +124,43 @@ export interface CampiSerie {
   /** undefined = invariata, null = tolta, altrimenti il nome del file nuovo. */
   copertina?: string | null
 }
-export function salvaSerie(prima: Serie | undefined, campi: CampiSerie): Serie {
-  const { posseduti, extra, copertina, ...resto } = campi
-  let x: Serie = {
-    ...(prima || { vol: {} }),
-    ...resto,
-    usciti: campi.usciti ? Math.max(campi.usciti, ...posseduti) : 0,
-    eliminata: false,
-    t: dopo(prima?.t),
+/** I campi della scheda come si presentano all'apertura. Una data passata vale come volume uscito. */
+export function campiDi(s: Serie): CampiSerie {
+  const passata = !!s.prossima && s.prossima <= oggi()
+  return {
+    titolo: s.titolo,
+    altri: s.altri || '',
+    editore: s.editore || '',
+    aggiunta: s.aggiunta || '',
+    usciti: s.usciti || passata ? usciti(s) : 0,
+    posseduti: new Set(regolari(s)),
+    extra: etichette(s.ed, '').join(', '),
+    prossima: passata ? '' : s.prossima,
+    conclusa: s.conclusa,
+    segui: !!s.segui,
   }
+}
+
+export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta = attuale): Serie {
+  const { posseduti, extra, copertina, ...scheda } = campi
+  const prima = aperta && campiDi(aperta)
+  const nuovi: Partial<Serie> = prima
+    ? Object.fromEntries(Object.entries(scheda).filter(([k, v]) => v !== prima[k as keyof typeof scheda]))
+    : scheda
+  // la data del prossimo volume dipende da quanti ne sono usciti: vanno insieme
+  if ('usciti' in nuovi || 'prossima' in nuovi) {
+    nuovi.usciti = campi.usciti ? Math.max(campi.usciti, ...posseduti) : 0
+    nuovi.prossima = campi.prossima
+  }
+  let x = { ...(attuale || { vol: {} }), ...nuovi } as Serie
   if (copertina !== undefined) {
     delete x.copOr
     if (copertina) x.cop = copertina
     else delete x.cop
   }
-  for (const n of new Set([...posseduti, ...(prima ? regolari(prima) : [])])) x = metti(x, 'vol', n, posseduti.has(n))
-  const nuovi = daElenco(extra)
-  for (const e of new Set([...nuovi, ...etichette(prima?.ed, '')])) x = metti(x, 'ed', '|' + e, nuovi.includes(e))
+  if (!attuale || attuale.eliminata || copertina !== undefined || Object.keys(nuovi).length)
+    x = { ...x, eliminata: false, t: dopo(attuale?.t) }
+  for (const [n, si] of differenze(prima?.posseduti || [], posseduti)) x = metti(x, 'vol', n, si)
+  for (const [e, si] of differenze(daElenco(prima?.extra || ''), daElenco(extra))) x = metti(x, 'ed', '|' + e, si)
   return x
 }

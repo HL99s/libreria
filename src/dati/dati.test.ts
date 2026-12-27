@@ -81,6 +81,38 @@ describe('serie', () => {
   })
 })
 
+// la scheda si apre su `aperta`; prima di Salva arriva `arrivata` da un altro dispositivo
+describe('modifiche arrivate mentre una scheda è aperta', () => {
+  const aperta = serie({ editore: 'Uno', usciti: 5, vol: { 1: [1, 1], 2: [1, 1] }, ed: { '|Box': [1, 1], '1|Variant': [1, 1] } })
+  const arrivata = serie({
+    ...aperta, editore: 'Due', t: 5, vol: { ...aperta.vol, 8: [1, 5] },
+    ed: { ...aperta.ed, '|Artbook': [1, 5], '1|Limited': [1, 5] }, cerca: { '1|Deluxe': [1, 5] },
+  })
+  const comeAperta = { ...campi, editore: 'Uno', usciti: 5, posseduti: new Set([1, 2]), extra: 'Box' }
+
+  it('restano salvando la serie', () => {
+    const x = salvaSerie(arrivata, { ...comeAperta, altri: 'Nome', posseduti: new Set([1, 3]) }, aperta)
+    expect(x).toMatchObject({ editore: 'Due', altri: 'Nome' })
+    expect(possedute(x)).toEqual([1, 3, 8])
+    expect(x.ed).toMatchObject({ '|Artbook': [1, 5], '|Box': [1, 1] })
+  })
+  it('salvare senza cambiare nulla non tocca la serie', () => {
+    expect(salvaSerie(arrivata, comeAperta, aperta)).toEqual(arrivata)
+  })
+  it('cambiando solo i volumi la scheda non risulta modificata', () => {
+    expect(salvaSerie(arrivata, { ...comeAperta, posseduti: new Set([1]) }, aperta).t).toBe(arrivata.t)
+  })
+  it('restano salvando un volume', () => {
+    const x = salvaVolume(arrivata, 1, { ho: 'Regular', voglio: 'Box' }, false, aperta)
+    expect(edizioni(x, 1)).toEqual(['Regular', 'Limited'])
+    expect(daComprare(x)).toEqual([[1, 'Box'], [1, 'Deluxe']])
+  })
+  it('una data passata conta come volume uscito anche scrivendo la successiva', () => {
+    const s = serie({ usciti: 5, prossima: '2020-01-01' })
+    expect(salvaSerie(s, { ...campi, usciti: 6, prossima: '2090-01-01' }, s)).toMatchObject({ usciti: 6, prossima: '2090-01-01' })
+  })
+})
+
 describe('ricerca e riepilogo', () => {
   const s = serie({ titolo: 'Città', editore: 'J-POP', vol: { 1: [1, 7] }, ed: { '1|Variant Funside': [1, 8] } })
   it('cerca senza accenti nei titoli e nelle edizioni', () => {

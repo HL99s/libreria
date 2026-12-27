@@ -18,7 +18,7 @@ export function SchedaVolume({ id, n, chiudi }: { id: string; n: number | null; 
   function salva(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const numero = n || Number(new FormData(e.currentTarget).get('numero'))
-    cambia(id, (x) => salvaVolume(x, numero, { ho, voglio }, !n))
+    cambia(id, (x) => salvaVolume(x, numero, { ho, voglio }, !n, s))
     chiudi()
   }
 

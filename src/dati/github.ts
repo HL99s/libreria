@@ -6,10 +6,14 @@ export const API = 'https://api.github.com/repos/HL99s/libreria-dati'
 /** Errore con un messaggio da mostrare così com'è. */
 export class Errore extends Error {}
 
+const ATTESA = 20_000
+
 export async function chiama(url: string, opzioni: RequestInit = {}, k = chiave.get()) {
   let r: Response
   try {
     r = await fetch(url, {
+      // senza un limite, una richiesta sospesa da iOS bloccherebbe la sincronizzazione fino al riavvio
+      signal: AbortSignal.timeout(ATTESA),
       ...opzioni,
       cache: 'no-store',
       headers: { Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json' },
@@ -18,12 +22,19 @@ export async function chiama(url: string, opzioni: RequestInit = {}, k = chiave.
     throw new Errore('Senza rete')
   }
   if (r.status === 401) throw new Errore('Chiave non valida o scaduta')
-  if (r.status === 403 || r.status === 429)
+  if (r.status === 403 || r.status === 429) {
+    // GitHub segnala i suoi limiti in modi diversi
+    const troppe =
+      r.status === 429 ||
+      r.headers.get('x-ratelimit-remaining') === '0' ||
+      r.headers.has('retry-after') ||
+      /rate limit/i.test(await r.text().catch(() => ''))
     throw new Errore(
-      r.headers.get('x-ratelimit-remaining') === '0'
+      troppe
         ? 'Troppe richieste, riprova più tardi'
         : 'La chiave non ha il permesso di scrittura',
     )
+  }
   return r
 }
 

@@ -7,6 +7,8 @@ let sha: number
 let scritture: number
 let primaDelPut: (() => void) | null
 let codice: number
+let intestazioni: Record<string, string>
+let appesa: boolean
 const memoria = new Map<string, string>()
 
 const serie = (vol: Serie['vol']): Serie => ({
@@ -25,13 +27,17 @@ beforeEach(() => {
   scritture = 0
   primaDelPut = null
   codice = 0
+  intestazioni = {}
+  appesa = false
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => memoria.get(k) ?? null,
     setItem: (k: string, v: string) => void memoria.set(k, v),
     removeItem: (k: string) => void memoria.delete(k),
   })
   vi.stubGlobal('fetch', async (_: string, o: RequestInit = {}) => {
-    if (codice) return risposta(codice)
+    if (appesa)
+      return new Promise((_, no) => o.signal?.addEventListener('abort', () => no(o.signal!.reason)))
+    if (codice) return new Response('{}', { status: codice, headers: intestazioni })
     if (o.method !== 'PUT') return file ? risposta(200, { sha: String(sha), content: file }) : risposta(404)
     primaDelPut?.()
     primaDelPut = null
@@ -78,6 +84,21 @@ describe('sincronizzazione', () => {
     file = inFile('{rotto')
     expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('File dei dati illeggibile')
     expect(scritture).toBe(0)
+  })
+  it('una richiesta senza risposta non blocca le successive', async () => {
+    const vero = AbortSignal.timeout.bind(AbortSignal)
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => vero(20))
+    appesa = true
+    expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('Senza rete')
+    appesa = false
+    expect((await avvia()).stato).toBe('Sincronizzato')
+  }, 1000)
+  it('distingue il limite temporaneo dai permessi mancanti', async () => {
+    codice = 403
+    intestazioni = { 'retry-after': '60' }
+    expect((await avvia(d({}))).stato).toBe('Troppe richieste, riprova più tardi')
+    intestazioni = {}
+    expect((await avvia(d({}))).stato).toBe('La chiave non ha il permesso di scrittura')
   })
   it('segnala chiave scaduta e modifiche in sospeso', async () => {
     codice = 401

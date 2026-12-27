@@ -3,6 +3,7 @@ import { deposito } from './deposito'
 import { chiave, daInviare } from './dispositivo'
 import { programma } from './sincronizza'
 import type { Dati, Serie } from './tipi'
+import { testo, unisci } from './unione'
 
 function leggi(): Dati {
   try {
@@ -24,9 +25,22 @@ export function salva(d: Dati) {
 /** Modifica una serie (o la crea) e programma l'invio. */
 export function cambia(id: string, f: (s: Serie) => Serie) {
   const d = dati.get()
+  const nuova = f(d.serie[id])
+  if (nuova === d.serie[id]) return
   daInviare.set(true)
-  salva({ ...d, serie: { ...d.serie, [id]: f(d.serie[id]) } })
+  salva({ ...d, serie: { ...d.serie, [id]: nuova } })
   programma()
+}
+
+/** Riceve le modifiche fatte in un'altra scheda del browser, che altrimenti verrebbero sovrascritte. */
+export function seguiAltreSchede() {
+  addEventListener('storage', (e) => {
+    if (e.key !== 'manga' || !e.newValue) return
+    const altra = leggi()
+    const uniti = unisci(dati.get(), altra)
+    if (testo(uniti) === testo(altra)) dati.set(altra)
+    else salva(uniti)
+  })
 }
 
 export const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
