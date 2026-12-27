@@ -36,7 +36,19 @@ nav [aria-current]{background:rgba(226,196,134,.18);color:var(--bianco);border-c
 .barra i{display:block;height:100%;background:var(--oro)}
 .volumi{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px;padding:4px 14px 14px}
 .volumi button{border-radius:10px;border:1.5px dashed rgba(200,205,225,.55);color:var(--chiaro);padding:0}
-.volumi [aria-pressed=true]{background:var(--oro);border:1.5px solid var(--oro);color:#1c223a;font-weight:600}
+.volumi .ho{background:var(--oro);border:1.5px solid var(--oro);color:#1c223a;font-weight:600}
+.volumi .speciale{background:linear-gradient(135deg,var(--oro) 50%,#b9a7f5 50%)}
+.volumi .solo{background:#b9a7f5;border-color:#b9a7f5}
+.volumi .altro{border-style:solid;border-color:var(--linea);color:var(--oro);font-size:20px}
+.volumi.compra{display:flex;flex-wrap:wrap}
+.volumi.compra button{min-width:46px;padding:0 12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:0 14px 10px;font-size:14px}
+dt{color:var(--oro);font-weight:600}
+dd{overflow-wrap:anywhere}
+.campo{display:grid;gap:8px}
+.scelte{display:flex;flex-wrap:wrap;gap:6px}
+.scelte button{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--linea);font-size:14px}
+.scelte [aria-pressed=true]{background:rgba(226,196,134,.2);border-color:var(--oro);color:var(--bianco)}
 .serie .modifica{margin:0 4px 6px}
 
 dialog{margin:auto;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--oro);border-radius:16px;background:var(--carta);color:var(--chiaro);padding:20px}

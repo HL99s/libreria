@@ -44,15 +44,29 @@
  <form id="fSerie">
   <h2 id="titoloScheda"></h2>
   <label>Titolo<input id="titolo" required maxlength="120" autocomplete="off"></label>
-  <label>Volumi usciti in Italia<input id="usciti" type="number" inputmode="numeric" min="0" max="999" required></label>
-  <label>Volumi che possiedo<input id="posseduti" autocomplete="off" placeholder="es. 1-12, 14"></label>
+  <label>Volumi usciti in Italia (facoltativo)<input id="usciti" type="number" inputmode="numeric" min="0" max="999"></label>
+  <label>Volumi regular che ho<input id="posseduti" autocomplete="off" placeholder="es. 1-12, 14"></label>
+  <label>Extra<input id="extra" autocomplete="off" placeholder="es. Fanbook, Artbook"></label>
   <label>Uscita del prossimo volume<input id="prossima" type="date"></label>
   <label class="spunta"><input id="conclusa" type="checkbox">Serie conclusa</label>
-  <label class="spunta"><input id="ferma" type="checkbox">Non la compro più</label>
+  <label class="spunta"><input id="segui" type="checkbox">La sto completando</label>
   <p id="erroreSerie" class="errore" role="alert"></p>
   <div class="riga">
    <button type="button" id="elimina" class="testo rosso">Elimina</button>
    <button type="button" id="annulla" class="testo">Annulla</button>
+   <button class="pieno">Salva</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="schedaVolume">
+ <form id="fVolume">
+  <h2 id="titoloVolume"></h2>
+  <label id="rigaNumero">Volume numero<input id="numero" type="number" inputmode="numeric" min="1" max="999"></label>
+  <div class="campo"><label>Edizioni che ho<input id="ho" autocomplete="off" placeholder="Nessuna"></label><div class="scelte" data-per="ho"></div></div>
+  <div class="campo"><label>Edizioni da comprare<input id="voglio" autocomplete="off" placeholder="Nessuna"></label><div class="scelte" data-per="voglio"></div></div>
+  <div class="riga">
+   <button type="button" id="annullaVolume" class="testo">Annulla</button>
    <button class="pieno">Salva</button>
   </div>
  </form>
