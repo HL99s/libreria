@@ -3,8 +3,6 @@ import type { Serie } from './tipi'
 
 export const serie = (x: Partial<Serie> = {}): Serie => ({
   titolo: 'Prova',
-  usciti: 0,
-  prossima: '',
   conclusa: false,
   segui: false,
   eliminata: false,

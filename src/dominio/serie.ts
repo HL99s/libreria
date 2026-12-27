@@ -163,7 +163,7 @@ export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta
   const nuovi: Partial<Serie> = prima
     ? Object.fromEntries(Object.entries(scheda).filter(([k, v]) => v !== prima[k as keyof typeof scheda]))
     : scheda
-  let x = { ...(attuale || { vol: {}, usciti: 0, prossima: '' }), ...nuovi } as Serie
+  let x = { ...(attuale || { vol: {} }), ...nuovi } as Serie
   if (copertina !== undefined) {
     delete x.copOr
     if (copertina) x.cop = copertina

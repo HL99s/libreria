@@ -10,8 +10,6 @@ const T = 1_700_000_000_000 // stesso istante per tutte: vale come un'importazio
 const segna = (...k: (string | number)[]): Mappa => Object.fromEntries(k.map((x) => [x, [1, T]]))
 const serie = (x: Partial<Serie>): Serie => ({
   titolo: '',
-  usciti: 0,
-  prossima: '',
   conclusa: false,
   segui: false,
   eliminata: false,

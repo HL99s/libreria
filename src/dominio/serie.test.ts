@@ -34,13 +34,6 @@ describe('serie', () => {
     expect(d.vol[2][0]).toBe(0)
     expect(d.vol[2][1]).toBeGreaterThan(c.vol[2][1])
   })
-  it('i volumi usciti e la data salvati da versioni precedenti non contano, ma restano', () => {
-    const s = serie({ usciti: 9, prossima: '2020-01-01', vol: { 1: [1, 1], 3: [1, 1] } })
-    expect(mancanti(s)).toEqual([2])
-    expect(salvaSerie(s, { ...campi, editore: 'Uno' }, s)).toMatchObject({ usciti: 9, prossima: '2020-01-01' })
-    // le serie nuove li hanno vuoti: senza, le versioni precedenti si bloccherebbero
-    expect(salvaSerie(undefined, campi)).toMatchObject({ usciti: 0, prossima: '' })
-  })
   it('completa lo decide solo chi la segna, e allora non manca più nulla', () => {
     const vol: Serie['vol'] = { 1: [1, 1], 3: [1, 1] }
     expect(completa(serie({ vol: { 1: [1, 1], 2: [1, 1] } }))).toBe(false)
@@ -82,7 +75,6 @@ describe('serie', () => {
 describe('modifiche arrivate mentre una scheda è aperta', () => {
   const aperta = serie({
     editore: 'Uno',
-    usciti: 5,
     vol: { 1: [1, 1], 2: [1, 1] },
     ed: { '|Box': [1, 1], '1|Variant': [1, 1] },
   })

@@ -47,6 +47,15 @@ describe('ripristino', () => {
     const ora = serie({ ...allora, t: 50, vol: { ...allora.vol, 7: [0, 9] } })
     expect(ripristinaSerie(ora, allora)).toBe(ora)
   })
+  it('non riporta i campi tolti dai dati', () => {
+    const vecchia = { ...allora, usciti: 9, prossima: '2020-01-01' } as Serie
+    expect(ripristinaSerie(allora, vecchia)).toBe(allora)
+    const x = ripristinaSerie(serie({ ...allora, editore: 'Due' }), vecchia)!
+    expect(x.editore).toBe('Uno')
+    expect(x).not.toHaveProperty('usciti')
+    expect(x).not.toHaveProperty('prossima')
+    expect(differenzeInParole(allora, vecchia)).toEqual([])
+  })
   it('spiega le differenze', () => {
     const ora = serie({ editore: 'Due', vol: { 1: [1, 2], 5: [1, 2], 6: [1, 2] } })
     expect(differenzeInParole(ora, allora)).toEqual([

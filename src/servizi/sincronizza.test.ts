@@ -13,8 +13,6 @@ const memoria = new Map<string, string>()
 
 const serie = (vol: Serie['vol']): Serie => ({
   titolo: 'Prova',
-  usciti: 0,
-  prossima: '',
   conclusa: false,
   eliminata: false,
   t: 1,

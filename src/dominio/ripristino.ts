@@ -4,8 +4,16 @@ import { inTesto } from './testi'
 import { MAPPE, type Mappa, type Serie } from './tipi'
 import { testo } from './unione'
 
+/** Le versioni fino al 27/12/2026 hanno anche i volumi usciti e la data del prossimo, che non si usano più: non si riportano. */
+function senzaCampiTolti(s: Serie): Serie {
+  const x: Serie & { usciti?: number; prossima?: string } = { ...s }
+  delete x.usciti
+  delete x.prossima
+  return x
+}
+
 function scheda(s: Serie) {
-  const x: Partial<Serie> = { ...s }
+  const x: Partial<Serie> = senzaCampiTolti(s)
   for (const m of MAPPE) delete x[m]
   delete x.t
   return x as Record<string, unknown>
@@ -27,7 +35,7 @@ function ripristinaMappa(ora: Mappa = {}, allora: Mappa = {}): Mappa {
 export function ripristinaSerie(ora: Serie | undefined, allora: Serie | undefined): Serie | undefined {
   if (!allora || allora.eliminata) return ora && !ora.eliminata ? elimina(ora, true) : ora
   const cambiata = !ora || testo(scheda(ora)) !== testo(scheda(allora))
-  const x: Serie = cambiata ? { ...allora, t: dopo(Math.max(ora?.t || 0, allora.t)) } : { ...ora }
+  const x: Serie = cambiata ? { ...senzaCampiTolti(allora), t: dopo(Math.max(ora?.t || 0, allora.t)) } : { ...ora }
   for (const m of MAPPE) {
     const u = ripristinaMappa(ora?.[m], allora[m])
     if (m === 'vol' || Object.keys(u).length) x[m] = u
@@ -42,8 +50,6 @@ const NOMI: Record<string, string> = {
   copOr: 'copertina originale',
   conclusa: 'completa',
   segui: 'da finire',
-  usciti: 'volumi usciti',
-  prossima: 'prossima uscita',
 }
 const mostra = (v: unknown) => (v === true ? 'sì' : v === undefined || v === '' || v === false ? 'niente' : String(v))
 const voce = (k: string) => {
