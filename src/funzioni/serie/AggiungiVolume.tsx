@@ -39,16 +39,19 @@ export function AggiungiVolume({ id, serie: s, chiudi }: { id: string; serie: Se
             value={numero}
             onChange={setNumero}
           />
-          <SegmentedControl
-            fullWidth
-            aria-label="Ce l'hai già?"
-            value={dove}
-            onChange={setDove}
-            data={[
-              { value: 'ho', label: "Ce l'ho" },
-              { value: 'voglio', label: 'Voglio comprarlo' },
-            ]}
-          />
+          <Input.Wrapper label="Dove lo aggiungi?" labelElement="div">
+            <SegmentedControl
+              fullWidth
+              aria-label="Dove lo aggiungi?"
+              mt={4}
+              value={dove}
+              onChange={setDove}
+              data={[
+                { value: 'ho', label: 'Nella collezione' },
+                { value: 'voglio', label: 'Da comprare' },
+              ]}
+            />
+          </Input.Wrapper>
           <Input.Wrapper label="Edizione" labelElement="div">
             <Chip.Group value={edizione} onChange={(v) => setEdizione(v as string)}>
               <Group gap="xs" mt={4} role="radiogroup" aria-label="Edizione">
@@ -73,7 +76,7 @@ export function AggiungiVolume({ id, serie: s, chiudi }: { id: string; serie: Se
             {ho ? 'Hai già questo volume.' : 'Questo volume è già in "Da comprare".'}
           </Text>
           <Button type="submit" disabled={!n || !scelte.length || ho || inLista}>
-            {dove === 'ho' ? 'Aggiungi ai miei volumi' : 'Aggiungi a "Da comprare"'}
+            {dove === 'ho' ? 'Aggiungi alla collezione' : 'Aggiungi a "Da comprare"'}
           </Button>
         </Stack>
       </form>

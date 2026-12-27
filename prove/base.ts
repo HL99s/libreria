@@ -162,6 +162,6 @@ export async function aggiungiVolume(page: Page, titolo: string, n: string) {
   const f = page.getByRole('dialog', { name: 'Aggiungi un volume' })
   await expect(f).toBeVisible()
   await f.getByLabel('Numero del volume').fill(n)
-  await f.getByRole('button', { name: 'Aggiungi ai miei volumi' }).click()
+  await f.getByRole('button', { name: 'Aggiungi alla collezione' }).click()
   await expect(f).toBeHidden()
 }

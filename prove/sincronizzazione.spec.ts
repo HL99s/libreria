@@ -33,7 +33,7 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
 
   await page.getByRole('button', { name: /^Volume 1:/ }).click()
   await arriva(10)
-  const ho = page.getByRole('dialog').getByRole('group', { name: "Ce l'ho" })
+  const ho = page.getByRole('dialog').getByRole('group', { name: 'Nella collezione' })
   await ho.getByText('Variant', { exact: true }).click()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Volume 1: Regular, Limited 10, Limited 8, Variant' })).toBeVisible()

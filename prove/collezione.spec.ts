@@ -80,7 +80,7 @@ test('edizioni di un volume', async ({ page, github }) => {
   const f = page.getByRole('dialog', { name: 'Volume 1' })
   await expect(f).toBeVisible()
   await expect(f).toContainText('In libreria dal 14 novembre 2023')
-  await f.getByRole('group', { name: "Ce l'ho" }).getByText('Variant', { exact: true }).click()
+  await f.getByRole('group', { name: 'Nella collezione' }).getByText('Variant', { exact: true }).click()
   const voglio = f.getByRole('group', { name: 'Da comprare' })
   // ciò che si ha già non si può comprare
   await expect(voglio.getByText('Variant', { exact: true })).toHaveCount(0)
@@ -161,7 +161,7 @@ test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, g
   }
   await apriFinestra()
   await expect(f.getByLabel('Numero del volume')).toHaveValue('6')
-  await f.getByText('Voglio comprarlo').click()
+  await f.getByRole('radiogroup', { name: 'Dove lo aggiungi?' }).getByText('Da comprare').click()
   await f.getByText('Altra', { exact: true }).click()
   const metti = f.getByRole('button', { name: 'Aggiungi a "Da comprare"' })
   await expect(metti).toBeDisabled()
@@ -174,9 +174,9 @@ test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, g
   await apriFinestra()
   await f.getByLabel('Numero del volume').fill('5')
   await expect(f).toContainText('Hai già questo volume.')
-  await expect(f.getByRole('button', { name: 'Aggiungi ai miei volumi' })).toBeDisabled()
+  await expect(f.getByRole('button', { name: 'Aggiungi alla collezione' })).toBeDisabled()
   await f.getByText('Limited', { exact: true }).click()
-  await f.getByRole('button', { name: 'Aggiungi ai miei volumi' }).click()
+  await f.getByRole('button', { name: 'Aggiungi alla collezione' }).click()
   await expect(page.getByRole('button', { name: 'Volume 5: Regular, Limited' })).toBeVisible()
   await sincronizzata(page)
   expect(github.dati!.serie.drago).toMatchObject({
@@ -247,7 +247,7 @@ test("spegnere l'ultima edizione toglie anche completa, rimetterla la riporta", 
   await apriSerie(page, 'bosco')
   await page.getByRole('button', { name: 'Volume 2: Regular' }).click()
   const f = page.getByRole('dialog', { name: 'Volume 2' })
-  const regular = f.getByRole('group', { name: "Ce l'ho" }).getByText('Regular', { exact: true })
+  const regular = f.getByRole('group', { name: 'Nella collezione' }).getByText('Regular', { exact: true })
   const completa = page.getByRole('switch', { name: 'Serie completa', includeHidden: true })
   await regular.click()
   await expect(f).toContainText('la serie non è più segnata come completa')

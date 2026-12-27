@@ -58,7 +58,7 @@ export function SchedaVolume({ id, serie: s, n, chiudi }: Props) {
     >
       <Stack gap="lg" pb="md">
         {quando && <Text c="var(--tenue)">In libreria dal {dataEstesa(giorno(quando))}</Text>}
-        <Edizioni titolo="Ce l'ho" scelte={ho} cambia={(v) => salva({ ho: v })} />
+        <Edizioni titolo="Nella collezione" scelte={ho} cambia={(v) => salva({ ho: v })} />
         {tolto && <Text role="status">Senza questo volume la serie non è più segnata come completa.</Text>}
         {/* ciò che si ha già non si compra */}
         <Edizioni titolo="Da comprare" scelte={voglio} escluse={ho} cambia={(v) => salva({ voglio: v })} />
