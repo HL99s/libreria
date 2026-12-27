@@ -1,90 +1,21 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d1124">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Libreria">
-<title>Libreria</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icona-192.png"><link rel="apple-touch-icon" href="icona-180.png">
-<link rel="stylesheet" href="stile.css">
-</head><body>
-
-<main id="accesso" hidden>
- <h1>Libreria</h1>
- <p>Incolla la chiave di accesso a GitHub. Resta in questo browser e, se vuoi, nel tuo password manager.</p>
- <form id="fChiave">
-  <input class="nascosto" name="username" type="text" autocomplete="username" value="libreria" readonly tabindex="-1" aria-hidden="true">
-  <label>Chiave di accesso<input id="chiave" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required></label>
-  <button class="pieno">Collega</button>
- </form>
- <p id="erroreChiave" class="errore" role="alert"></p>
- <button id="soloQui" class="testo">Usa solo su questo dispositivo</button>
-</main>
-
-<div id="app" hidden>
- <header>
-  <h1>Libreria</h1>
-  <button id="sync" class="testo"><span id="stato" role="status"></span></button>
-  <button id="nuova" class="pieno" aria-label="Aggiungi una serie">+ Serie</button>
-  <input id="cerca" type="search" autocomplete="off" placeholder="Cerca una serie o un'edizione" aria-label="Cerca una serie o un'edizione">
-  <nav>
-   <button data-vista="collezione">Collezione</button>
-   <button data-vista="comprare">Da comprare</button>
-   <button data-vista="uscite">Uscite</button>
-   <button data-vista="riepilogo">Riepilogo</button>
-  </nav>
- </header>
- <div id="nuovaVersione" role="status" hidden><span>È disponibile una nuova versione.</span><button id="aggiorna" class="pieno">Aggiorna</button></div>
- <div id="strumenti" hidden>
-  <div class="riga-strumenti"><span id="quante" role="status"></span>
-   <label>Ordina<select id="ordine"><option value="titolo">per titolo</option><option value="volumi">per numero di volumi</option><option value="recenti">per ultima modifica</option><option value="aggiunta">per data di aggiunta</option></select></label></div>
-  <div id="filtri" class="scelte" role="group" aria-label="Filtri"></div>
- </div>
- <main id="lista"></main>
-</div>
-
-<dialog id="scheda">
- <form id="fSerie">
-  <h2 id="titoloScheda"></h2>
-  <label>Titolo<input id="titolo" required maxlength="120" autocomplete="off"></label>
-  <div class="riga-cop"><span id="anteprima" class="cop grande"></span>
-   <div><label id="scegliCopertina" class="bottone">Scegli copertina<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-   <button type="button" id="togliCopertina" class="testo">Togli</button><p id="notaCopertina"></p></div></div>
-  <label>Editore<input id="editore" list="editori" maxlength="60" autocomplete="off"></label><datalist id="editori"></datalist>
-  <label>In libreria dal<input id="aggiunta" type="date"></label>
-  <label>Altri titoli, per trovarla<input id="altri" maxlength="200" autocomplete="off" placeholder="es. Attack on Titan"></label>
-  <label>Volumi usciti in Italia (facoltativo)<input id="usciti" type="number" inputmode="numeric" min="0" max="999"></label>
-  <label>Volumi regular che ho<input id="posseduti" autocomplete="off" placeholder="es. 1-12, 14"></label>
-  <label>Extra<input id="extra" autocomplete="off" placeholder="es. Fanbook, Artbook"></label>
-  <label>Uscita del prossimo volume<input id="prossima" type="date"></label>
-  <label class="spunta"><input id="conclusa" type="checkbox">Serie conclusa</label>
-  <label class="spunta"><input id="segui" type="checkbox">La sto completando</label>
-  <p id="erroreSerie" class="errore" role="alert"></p>
-  <div class="riga">
-   <button type="button" id="elimina" class="testo rosso">Elimina</button>
-   <button type="button" id="annulla" class="testo">Annulla</button>
-   <button id="salva" class="pieno">Salva</button>
-  </div>
- </form>
-</dialog>
-
-<dialog id="schedaVolume">
- <form id="fVolume">
-  <div><h2 id="titoloVolume"></h2><p id="quando"></p></div>
-  <label id="rigaNumero">Volume numero<input id="numero" type="number" inputmode="numeric" min="1" max="999"></label>
-  <div class="campo"><label>Edizioni che ho<input id="ho" autocomplete="off" placeholder="Nessuna"></label><div class="scelte" data-per="ho"></div></div>
-  <div class="campo"><label>Edizioni da comprare<input id="voglio" autocomplete="off" placeholder="Nessuna"></label><div class="scelte" data-per="voglio"></div></div>
-  <div class="riga">
-   <button type="button" id="annullaVolume" class="testo">Annulla</button>
-   <button class="pieno">Salva</button>
-  </div>
- </form>
-</dialog>
-
-<div id="avviso" role="status" hidden><span></span><button class="testo">Annulla</button></div>
-<script src="app.js"></script>
-</body></html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d1124">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Libreria">
+  <title>Libreria</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icona-192.png">
+  <link rel="apple-touch-icon" href="./icona-180.png">
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

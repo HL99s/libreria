@@ -1,0 +1,19 @@
+/* Griglia e scheda usate da tutte le viste. */
+.lista {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--scheda-minima)), 1fr));
+  gap: var(--spazio); align-items: start; padding-top: 12px;
+}
+.vuoto { grid-column: 1/-1; text-align: center; padding: 12vh 10px; }
+.scheda { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--angolo-scheda); overflow: hidden; }
+
+.testa { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; padding: 12px 14px; text-align: left; }
+.testa b { font-weight: 600; color: var(--bianco); overflow-wrap: anywhere; }
+.testa small { grid-column: 1/-1; font-size: var(--testo-piccolo); }
+
+/* con la copertina a sinistra */
+.conCopertina { grid-template-columns: var(--copertina) 1fr auto; grid-template-rows: auto 1fr auto; padding: 10px 14px 10px 10px; }
+.conCopertina > :first-child { grid-row: 1/4; }
+.conCopertina small { grid-column: 2/-1; }
+
+.volumi { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 7px; padding: 4px 14px 14px; }
+.volumi button { border-radius: var(--angolo-volume); border: 1.5px dashed var(--tratteggio); color: var(--chiaro); padding: 0; }

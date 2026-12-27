@@ -1,0 +1,14 @@
+// Impostazioni di questo dispositivo. I nomi in localStorage sono quelli delle versioni precedenti: non cambiarli.
+const voce = (nome: string) => ({
+  get: () => localStorage.getItem(nome),
+  set: (v: string) => localStorage.setItem(nome, v),
+})
+const segno = (nome: string) => ({
+  get: () => !!localStorage.getItem(nome),
+  set: (v: boolean) => (v ? localStorage.setItem(nome, '1') : localStorage.removeItem(nome)),
+})
+
+export const chiave = voce('chiave')
+export const ordineSalvato = voce('ordine')
+export const soloQui = segno('soloQui')
+export const daInviare = segno('daInviare')

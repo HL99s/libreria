@@ -1,0 +1,13 @@
+.barra { grid-column: 2/-1; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--binario); overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--oro); }
+.dettagli { padding: 0 14px 8px; font-size: var(--testo-piccolo); }
+
+.volumi .regular { background: var(--oro); border: 1.5px solid var(--oro); color: var(--su-oro); font-weight: 600; }
+.volumi .speciale { background: var(--viola); border: 1.5px solid var(--viola); color: var(--su-oro); font-weight: 600; }
+.volumi .entrambe { background: linear-gradient(135deg, var(--oro) 50%, var(--viola) 50%); border: 1.5px solid var(--oro); color: var(--su-oro); font-weight: 600; }
+.volumi .altro { border-style: solid; border-color: var(--linea); color: var(--oro); font-size: 20px; }
+
+.edizioni { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 0 14px 10px; font-size: var(--testo-piccolo); }
+.edizioni dt { color: var(--oro); font-weight: 600; }
+.edizioni dd { overflow-wrap: anywhere; }
+.modifica { margin: 0 4px 6px; }

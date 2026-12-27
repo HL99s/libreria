@@ -1,0 +1,41 @@
+/** [1 = sì, 0 = no; momento della modifica]. Il momento serve a unire le modifiche fatte su dispositivi diversi. */
+export type Segno = [0 | 1, number]
+export type Mappa = Record<string, Segno>
+
+export interface Serie {
+  titolo: string
+  /** Altri titoli, solo per la ricerca. */
+  altri?: string
+  editore?: string
+  /** AAAA-MM-GG */
+  aggiunta?: string
+  /** Nome del file in copertine/ nel repository dei dati. */
+  cop?: string
+  /** La copertina è quella dell'edizione originale, da sostituire. */
+  copOr?: boolean
+  usciti: number
+  /** Uscita del prossimo volume, AAAA-MM-GG o vuota. */
+  prossima: string
+  conclusa: boolean
+  /** La sto completando: i volumi mancanti vanno da soli in "Da comprare". */
+  segui?: boolean
+  eliminata: boolean
+  t: number
+  /** Volumi in edizione regular: {numero: segno}. */
+  vol: Mappa
+  /** Altre edizioni: {"numero|etichetta": segno}. Senza numero sono gli extra (fanbook, artbook...). */
+  ed?: Mappa
+  /** Edizioni da comprare, scritte come in `ed`. */
+  cerca?: Mappa
+}
+
+export interface Dati {
+  versione: 1
+  serie: Record<string, Serie>
+}
+
+/** Codice della serie e serie. */
+export type Voce = [string, Serie]
+export type NomeMappa = 'vol' | 'ed' | 'cerca'
+export const MAPPE: NomeMappa[] = ['vol', 'ed', 'cerca']
+export const REGULAR = 'Regular'

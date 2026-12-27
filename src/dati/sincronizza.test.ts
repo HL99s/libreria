@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Dati, Serie } from './tipi'
+
+// GitHub finto: un file solo, con lo sha che cambia a ogni scrittura
+let file: string | null
+let sha: number
+let scritture: number
+let primaDelPut: (() => void) | null
+let codice: number
+const memoria = new Map<string, string>()
+
+const serie = (vol: Serie['vol']): Serie => ({
+  titolo: 'Prova', usciti: 0, prossima: '', conclusa: false, eliminata: false, t: 1, vol,
+})
+const inFile = (d: unknown) => Buffer.from(typeof d === 'string' ? d : JSON.stringify(d)).toString('base64')
+const remoto = (): Dati => JSON.parse(Buffer.from(file!, 'base64').toString())
+const risposta = (status: number, corpo: unknown = {}) => new Response(JSON.stringify(corpo), { status })
+
+beforeEach(() => {
+  vi.resetModules()
+  memoria.clear()
+  memoria.set('chiave', 'buona')
+  file = null
+  sha = 1
+  scritture = 0
+  primaDelPut = null
+  codice = 0
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => memoria.get(k) ?? null,
+    setItem: (k: string, v: string) => void memoria.set(k, v),
+    removeItem: (k: string) => void memoria.delete(k),
+  })
+  vi.stubGlobal('fetch', async (_: string, o: RequestInit = {}) => {
+    if (codice) return risposta(codice)
+    if (o.method !== 'PUT') return file ? risposta(200, { sha: String(sha), content: file }) : risposta(404)
+    primaDelPut?.()
+    primaDelPut = null
+    const d = JSON.parse(String(o.body))
+    if (file && d.sha !== String(sha)) return risposta(409)
+    file = d.content
+    sha++
+    scritture++
+    return risposta(200)
+  })
+})
+
+async function avvia(locale?: Dati) {
+  if (locale) memoria.set('manga', JSON.stringify(locale))
+  const { dati } = await import('./archivio')
+  const s = await import('./sincronizza')
+  await s.sincronizza()
+  return { dati, stato: s.stato.get() }
+}
+const d = (vol: Serie['vol']): Dati => ({ versione: 1, serie: { a: serie(vol) } })
+
+describe('sincronizzazione', () => {
+  it('crea il file la prima volta', async () => {
+    expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('Sincronizzato')
+    expect(remoto().serie.a.vol).toEqual({ 1: [1, 1] })
+  })
+  it('non scrive se non è cambiato nulla', async () => {
+    file = inFile(d({ 1: [1, 1] }))
+    const { dati, stato } = await avvia()
+    expect([stato, scritture, dati.get().serie.a.vol]).toEqual(['Sincronizzato', 0, { 1: [1, 1] }])
+  })
+  it('se un altro dispositivo scrive nel frattempo tiene entrambe le modifiche', async () => {
+    file = inFile(d({}))
+    primaDelPut = () => {
+      file = inFile(d({ 2: [1, 9] }))
+      sha++
+    }
+    const { dati, stato } = await avvia(d({ 1: [1, 8] }))
+    expect(stato).toBe('Sincronizzato')
+    expect(remoto().serie.a.vol).toEqual({ 1: [1, 8], 2: [1, 9] })
+    expect(dati.get()).toEqual(remoto())
+  })
+  it('non sovrascrive un file illeggibile', async () => {
+    file = inFile('{rotto')
+    expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('File dei dati illeggibile')
+    expect(scritture).toBe(0)
+  })
+  it('segnala chiave scaduta e modifiche in sospeso', async () => {
+    codice = 401
+    memoria.set('daInviare', '1')
+    expect((await avvia(d({}))).stato).toBe('Chiave non valida o scaduta · da inviare')
+    expect(memoria.get('daInviare')).toBe('1')
+  })
+})

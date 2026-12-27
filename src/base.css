@@ -1,0 +1,28 @@
+/* Regole comuni a tutta l'app. Lo stile di ogni componente sta nel suo file .module.css. */
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { color-scheme: dark; background: var(--fondo); }
+body { min-height: 100vh; color: var(--chiaro); font: var(--testo) / 1.4 var(--carattere); background: var(--sfondo); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; border: 0; background: none; min-height: 44px; }
+:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+h1 { font-size: 24px; font-weight: 600; color: var(--bianco); }
+h2 { font-size: 18px; font-weight: 600; color: var(--oro); }
+label { display: grid; gap: 5px; }
+ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+input:not([type='checkbox'], [type='file'], .nascosto) {
+  width: 100%; min-height: 46px; padding: 10px 14px; color: var(--bianco); background: var(--fondo);
+  border: 1px solid var(--linea-campo); border-radius: var(--angolo-campo);
+}
+input::placeholder { color: var(--tenue); }
+.nascosto { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+
+/* pulsanti */
+.pieno { background: var(--oro); color: var(--su-oro); font-weight: 600; border-radius: 22px; padding: 0 18px; }
+.testo { color: var(--oro); padding: 0 10px; }
+.testo.rosso, .errore { color: var(--rosso); }
+
+/* pulsanti piccoli che si accendono: filtri ed edizioni */
+.scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.scelte button { min-height: 38px; padding: 0 12px; border-radius: 19px; border: 1px solid var(--linea); font-size: var(--testo-piccolo); }
+.scelte [aria-pressed='true'] { background: var(--scelto); border-color: var(--oro); color: var(--bianco); }

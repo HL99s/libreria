@@ -1,0 +1,38 @@
+/* Aspetto dell'app: colori, caratteri, angoli e misure. Per personalizzarla si parte da qui. */
+:root {
+  /* colori */
+  --oro: #e2c486; /* pulsanti, titoletti, volumi regular */
+  --viola: #b9a7f5; /* edizioni speciali */
+  --rosso: #ff9d9d; /* errori, elimina */
+  --bianco: #fff; /* titoli */
+  --chiaro: #c8cde1; /* testo */
+  --tenue: #a3a9c4; /* suggerimenti nei campi */
+  --fondo: #0d1124; /* testata e campi; se cambia, aggiornare anche theme-color in index.html e il manifest */
+  --carta: #1c223a; /* schede */
+  --su-oro: #1c223a; /* testo sopra l'oro */
+  --avviso: #2d3560;
+  --sfondo: linear-gradient(#0d1124, #1a2142 70%, #252a4c) fixed;
+  --velo: rgba(5, 7, 16, 0.7); /* dietro le finestre */
+  --linea: rgba(226, 196, 134, 0.32); /* bordi */
+  --linea-campo: rgba(226, 196, 134, 0.6);
+  --tratteggio: rgba(200, 205, 225, 0.55); /* volumi mancanti */
+  --scelto: rgba(226, 196, 134, 0.2); /* filtri ed edizioni accesi */
+  --vista-scelta: rgba(226, 196, 134, 0.18);
+  --binario: rgba(255, 255, 255, 0.13); /* fondo delle barre */
+
+  /* caratteri */
+  --carattere: system-ui, 'Segoe UI', sans-serif;
+  --testo: 16px;
+  --testo-piccolo: 14px;
+
+  /* angoli */
+  --angolo-scheda: 14px;
+  --angolo-campo: 12px;
+  --angolo-volume: 10px;
+  --angolo-copertina: 7px;
+
+  /* misure */
+  --copertina: 58px; /* larghezza; l'altezza segue */
+  --scheda-minima: 340px; /* più è piccola, più colonne ci sono su PC */
+  --spazio: 12px; /* tra le schede */
+}
