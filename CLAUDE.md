@@ -8,12 +8,13 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `npm run prove`: compila ed esegue le prove nel browser (Playwright, circa 20 secondi). Una sola: `npx playwright test prove/collezione.spec.ts -g "filtri"`, dopo `npm run build`
 - `npm run controlla`: tutte le prove
 - `npm run pubblica`: tutte le prove e, se passano, push su `main`. Vuole tutto già in un commit
+- `npm run copia`: copia i dati veri in `Documents\Backup\Libreria`. `npm run ripristina`: li riporta a una versione precedente, scrivendo su `libreria-dati`: lo conferma l'utente. Entrambi in `salvataggi.mjs`; per provarli usare un repository finto con le variabili `LIBRERIA_DATI` e `LIBRERIA_BACKUP`
 
 ## Struttura
 - `src/tema.css`: colori, caratteri, angoli e misure. `src/base.css`: regole comuni (`.pieno`, `.testo`, `.scelte`)
 - `src/componenti/`, `src/viste/`: ognuno con il suo `.module.css`
 - `src/dati/`: logica senza interfaccia
-  - `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi
+  - `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `salvataggi.mjs`)
   - `archivio.ts` copia locale: ogni modifica passa da `cambia()`, che salva e programma l'invio
   - `sincronizza.ts`, `github.ts`, `copertine.ts` rete
 - `src/sw.js`: apertura senza rete e aggiornamenti; versione ed elenco dei file li scrive `vite.config.ts`

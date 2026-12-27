@@ -9,6 +9,8 @@ App personale per la collezione di manga. React, TypeScript e Vite; i dati stann
 - `npm run prove`: compila ed esegue le prove nel browser, con Chrome e dati inventati
 - `npm run controlla`: tutte le prove
 - `npm run pubblica`: tutte le prove e, se passano, push su `main`, che mette online l'app
+- `npm run copia`: copia collezione, copertine e cronologia in `Documents\Backup\Libreria`
+- `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutta la collezione o solo alcune serie. Da una copia: `npm run ripristina -- "percorso\collezione.json"`
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
 Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo".
