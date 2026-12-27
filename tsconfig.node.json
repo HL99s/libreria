@@ -1,0 +1,21 @@
+// Codice che gira sul PC: script, prove e configurazione.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+    "tsBuildInfoFile": "node_modules/.tmp/node.tsbuildinfo"
+  },
+  "include": ["script", "prove", "src/**/*.test.ts", "*.config.ts"]
+}

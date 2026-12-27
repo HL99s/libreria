@@ -3,16 +3,19 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "test": "vitest run --dir src",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc -b && vite build",
     "preview": "vite preview",
     "prove": "npm run build && playwright test",
     "controlla": "npm test && npm run prove",
-    "pubblica": "node pubblica.mjs",
-    "copia": "node salvataggi.mjs copia",
-    "ripristina": "node salvataggi.mjs ripristina"
+    "pubblica": "node script/pubblica.ts",
+    "copia": "node script/salvataggi.ts copia",
+    "ripristina": "node script/salvataggi.ts ripristina"
   },
   "dependencies": {
     "react": "^19.3.1",

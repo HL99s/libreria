@@ -6,6 +6,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { runnerImport } from 'vite'
+import type { Dati } from '../src/dati/tipi'
 
 const DATI = process.env.LIBRERIA_DATI || 'https://github.com/HL99s/libreria-dati.git'
 const CARTELLA = process.env.LIBRERIA_BACKUP || join(homedir(), 'Documents', 'Backup', 'Libreria')
@@ -14,7 +15,7 @@ const FILE = 'collezione.json'
 class Ferma extends Error {}
 const temporanea = mkdtempSync(join(tmpdir(), 'libreria-'))
 const repo = join(temporanea, 'dati')
-const git = (...a) =>
+const git = (...a: string[]) =>
   execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 1e9, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
 function scarica() {
@@ -22,11 +23,11 @@ function scarica() {
     // senza autocrlf: Git su Windows cambierebbe gli a capo del file
     execFileSync('git', ['clone', '-q', '-c', 'core.autocrlf=false', DATI, repo], { stdio: ['ignore', 'ignore', 'pipe'] })
   } catch (e) {
-    throw new Ferma('Non riesco a scaricare i dati da GitHub:\n' + e.stderr)
+    throw new Ferma('Non riesco a scaricare i dati da GitHub:\n' + (e as { stderr: string }).stderr)
   }
 }
 
-function leggi(testo, nome) {
+function leggi(testo: string, nome: string): Dati {
   try {
     const d = JSON.parse(testo)
     if (d.serie) return d
@@ -59,22 +60,26 @@ function copia() {
   }
 }
 
-async function ripristina(file) {
-  const { module: r } = await runnerImport('./src/dati/ripristino.ts', { configFile: false, logLevel: 'error' })
-  const { module: serie } = await runnerImport('./src/dati/serie.ts', { configFile: false, logLevel: 'error' })
-  const { module: testi } = await runnerImport('./src/dati/testi.ts', { configFile: false, logLevel: 'error' })
-  const { module: unione } = await runnerImport('./src/dati/unione.ts', { configFile: false, logLevel: 'error' })
+/** Moduli dell'app: li carica Vite, perché Node da solo non risolve gli import senza estensione. */
+const modulo = async <T>(percorso: string) =>
+  (await runnerImport<T>(percorso, { configFile: false, logLevel: 'error' })).module
+
+async function ripristina(file?: string) {
+  const r = await modulo<typeof import('../src/dati/ripristino')>('./src/dati/ripristino.ts')
+  const serie = await modulo<typeof import('../src/dati/serie')>('./src/dati/serie.ts')
+  const testi = await modulo<typeof import('../src/dati/testi')>('./src/dati/testi.ts')
+  const unione = await modulo<typeof import('../src/dati/unione')>('./src/dati/unione.ts')
   const rl = createInterface({ input: process.stdin })
   const righe = rl[Symbol.asyncIterator]()
-  const chiedi = async (t) => {
+  const chiedi = async (t: string) => {
     process.stdout.write('\n' + t + ' ')
     return ((await righe.next()).value ?? '').trim()
   }
   try {
     scarica()
     const attuale = leggi(readFileSync(join(repo, FILE), 'utf8'), 'Il file attuale su GitHub')
-    let vecchia
-    let nome
+    let vecchia: Dati
+    let nome: string
     if (file) {
       nome = 'copia ' + file
       vecchia = leggi(readFileSync(file, 'utf8'), file)
@@ -90,7 +95,7 @@ async function ripristina(file) {
       )
       const n = await chiedi('Quale? (numero, Invio per uscire)')
       if (!n) return console.log('Non ho cambiato nulla.')
-      const v = /^\d+$/.test(n) && versioni[n - 1]
+      const v = /^\d+$/.test(n) && versioni[+n - 1]
       if (!v) throw new Ferma('Numero non valido: non ho cambiato nulla.')
       nome = `versione del ${new Date(v[1]).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}`
       vecchia = leggi(git('show', `${v[0]}:${FILE}`), 'Quella versione')
@@ -113,13 +118,13 @@ async function ripristina(file) {
     console.log(`\nSerie da ripristinare: ${scelte.map((c) => c.titolo).join(', ')}`)
     if (!/^s[iì]$/i.test(await chiedi('Scrivi "si" per confermare:'))) return console.log('Non ho cambiato nulla.')
 
-    const nuova = { ...attuale, serie: { ...attuale.serie, ...Object.fromEntries(scelte.map((c) => [c.id, c.poi])) } }
+    const nuova = { ...attuale, serie: { ...attuale.serie, ...Object.fromEntries(scelte.flatMap((c) => (c.poi ? [[c.id, c.poi]] : []))) } }
     writeFileSync(join(repo, FILE), unione.testo(nuova) + '\n')
     git('commit', '-qam', `Ripristina ${scelte.length} serie`)
     try {
       git('push', '-q', 'origin', 'HEAD')
     } catch (e) {
-      throw new Ferma('Non ho cambiato nulla: GitHub ha rifiutato l\'invio. Se un dispositivo ha appena sincronizzato, riprova.\n' + e.stderr)
+      throw new Ferma('Non ho cambiato nulla: GitHub ha rifiutato l\'invio. Se un dispositivo ha appena sincronizzato, riprova.\n' + (e as { stderr: string }).stderr)
     }
     console.log(`\nFatto: ora hai ${serie.elenco(nuova).length} serie. I dispositivi si aggiornano alla prossima sincronizzazione.`)
     console.log('Anche questo ripristino è nella cronologia, quindi si può annullare allo stesso modo.')
@@ -134,7 +139,7 @@ try {
   else if (comando === 'ripristina') await ripristina(file)
   else throw new Ferma('Usa npm run copia oppure npm run ripristina.')
 } catch (e) {
-  console.error('\n' + (e instanceof Ferma ? e.message : e.stack))
+  console.error('\n' + (e instanceof Ferma ? e.message : (e as Error).stack))
   process.exitCode = 1
 } finally {
   rmSync(temporanea, { recursive: true, force: true })

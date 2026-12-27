@@ -1,9 +1,9 @@
 // npm run pubblica: esegue tutte le prove e, solo se passano, invia i commit a GitHub, che pubblica l'app.
 import { execSync } from 'node:child_process'
 
-const git = (c) => execSync('git ' + c, { encoding: 'utf8' }).trim()
-const esegui = (c) => execSync(c, { stdio: 'inherit' })
-const ferma = (t) => {
+const git = (c: string) => execSync('git ' + c, { encoding: 'utf8' }).trim()
+const esegui = (c: string) => execSync(c, { stdio: 'inherit' })
+const ferma = (t: string): never => {
   console.error('\n' + t)
   process.exit(1)
 }
