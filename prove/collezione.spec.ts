@@ -23,7 +23,7 @@ test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   await vista(page, 'Da comprare')
   await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(1)
-  await page.getByText('In completamento', { exact: true }).click()
+  await page.getByText('Da finire', { exact: true }).click()
   await expect(schede(page)).toHaveText([/2 volumi.*Drago/])
   await page.getByText('Tutte', { exact: true }).click()
 
@@ -178,7 +178,7 @@ test('completare una serie la mette nel filtro e i saltati da comprare', async (
   await sincronizzata(page)
   expect(github.dati!.serie.drago.segui).toBe(false)
   await vista(page, 'Collezione')
-  await page.getByText('In completamento', { exact: true }).click()
+  await page.getByText('Da finire', { exact: true }).click()
   await expect(page.getByText('Non stai completando nessuna serie.')).toBeVisible()
   await page.getByRole('button', { name: 'Togli ricerca e filtri' }).click()
   await expect(schede(page)).toHaveCount(5)
