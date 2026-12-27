@@ -123,7 +123,7 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
             leftSection={<IconShoppingBag size={18} aria-hidden="true" />}
             onClick={() => compraVolume(id, fine + 1)}
           >
-            Compra {ilNumero(fine + 1)}
+            {`Metti ${ilNumero(fine + 1)} in "Da comprare"`}
           </Button>
         )}
         <Button variant="default" onClick={() => apri('altro')}>

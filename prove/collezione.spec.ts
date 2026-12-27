@@ -154,17 +154,17 @@ test('volumi nuovi, anche saltandone', async ({ page }) => {
 
 test('il prossimo volume si mette da comprare con un tocco', async ({ page, github }) => {
   await apriSerie(page, 'alba')
-  await page.getByRole('button', { name: 'Compra il 5' }).click()
+  await page.getByRole('button', { name: 'Metti il 5 in "Da comprare"' }).click()
   await expect(page.getByRole('button', { name: 'Volume 5: manca, da comprare' })).toBeVisible()
   await expect(page.getByText('Hai 4 volumi.')).toBeVisible()
-  await page.getByRole('button', { name: 'Compra il 6' }).click()
+  await page.getByRole('button', { name: 'Metti il 6 in "Da comprare"' }).click()
   await expect(messaggio(page)).toContainText('Volume 6 aggiunto a "Da comprare"')
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
-  await expect(page.getByRole('button', { name: 'Compra il 6' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Metti il 6 in "Da comprare"' })).toBeVisible()
   await sincronizzata(page)
   expect(github.dati!.serie.alba.cerca).toMatchObject({ '5|Regular': [1, expect.any(Number)] })
   await apriSerie(page, 'bosco')
-  await expect(page.getByRole('button', { name: /^Compra il/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Metti/ })).toHaveCount(0)
 })
 
 test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', async ({ page }) => {
