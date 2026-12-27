@@ -1,11 +1,12 @@
-import { apri, apriSerie, cerca, expect, modificaSerie, schede, sincronizzata, test } from './base'
+import { apri, expect, modificaSerie, schede, sincronizzata, test, vista } from './base'
 
 test.beforeEach(({ page }) => apri(page))
 
 test('si sostituiscono e si tolgono', async ({ page, github }) => {
   let f = await modificaSerie(page, 'eco')
-  const file = page.locator('#file')
+  const file = f.locator('input[type=file]')
   const salva = f.getByRole('button', { name: 'Salva' })
+  const eco = schede(page).filter({ hasText: 'Eco' }).locator('img')
   await expect(f).toContainText("È quella dell'edizione originale")
   await file.setInputFiles({ name: 'rotta.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') })
   await expect(f.getByRole('alert')).toHaveText('Non riesco a leggere questa immagine.')
@@ -18,15 +19,9 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
   github.guastoCopertine = 0
   await salva.click()
   await expect(f).toBeHidden()
-  await cerca(page, 'eco')
+  await vista(page, 'Collezione')
   // ridotta a 400 pixel
-  await expect
-    .poll(() =>
-      schede(page)
-        .locator('img')
-        .evaluate((i: HTMLImageElement) => i.naturalWidth),
-    )
-    .toBe(400)
+  await expect.poll(() => eco.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(400)
   await sincronizzata(page)
   expect(github.copertine).toEqual([github.dati!.serie.eco.cop])
   expect(github.dati!.serie.eco).not.toHaveProperty('copOr')
@@ -34,14 +29,16 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
   f = await modificaSerie(page, 'eco')
   await f.getByRole('button', { name: 'Togli' }).click()
   await f.getByRole('button', { name: 'Salva' }).click()
-  await expect(schede(page).locator('img')).toHaveCount(0)
+  await vista(page, 'Collezione')
+  await expect(eco).toHaveCount(0)
 })
 
 test('editore e data di aggiunta', async ({ page }) => {
   const f = await modificaSerie(page, 'alba')
   await f.getByLabel('Editore').fill('Editore Tre')
+  await f.getByRole('button', { name: 'Altri dettagli' }).click()
   await f.getByLabel('In libreria dal').fill('2020-05-01')
   await f.getByRole('button', { name: 'Salva' }).click()
-  await apriSerie(page, 'alba')
-  await expect(schede(page)).toContainText('Editore Tre · in libreria dal 1 maggio 2020')
+  await expect(page.getByText('Manga · Editore Tre · in corso')).toBeVisible()
+  await expect(page.getByText('1 maggio 2020')).toBeVisible()
 })

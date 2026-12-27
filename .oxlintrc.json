@@ -7,7 +7,7 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error"
   },
-  "ignorePatterns": ["dist", "dist-prototipo", "test-results", "playwright-report"],
+  "ignorePatterns": ["dist", "test-results", "playwright-report"],
   "overrides": [
     {
       "files": ["src/dominio/**"],
@@ -26,6 +26,15 @@
       }
     },
     {
+      "files": ["src/comuni/**", "src/funzioni/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "regex": "^(\\.\\./)+app/", "message": "app/ usa le funzioni, non il contrario." }] }
+        ]
+      }
+    },
+    {
       "files": ["src/servizi/**"],
       "rules": {
         "no-restricted-imports": [
@@ -33,7 +42,7 @@
           {
             "patterns": [
               {
-                "group": ["../app/*", "../viste/*", "../finestre/*", "../componenti/*"],
+                "group": ["../app/*", "../funzioni/*", "../comuni/*"],
                 "message": "servizi/ non conosce l'interfaccia."
               }
             ]

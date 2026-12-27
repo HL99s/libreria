@@ -1,6 +1,6 @@
 # Libreria
 
-App personale per una collezione di manga, usata da PC e iPhone. React, TypeScript e Vite, senza server: la pagina è su GitHub Pages, i dati in un repository privato a parte (`libreria-dati`), letto e scritto dal browser con le API di GitHub. Codice, commenti e testi sono in italiano.
+App personale per una collezione di manga, usata da PC e iPhone. React, TypeScript, Vite e Mantine, senza server: la pagina è su GitHub Pages, i dati in un repository privato a parte (`libreria-dati`), letto e scritto dal browser con le API di GitHub. Codice, commenti e testi sono in italiano.
 
 ## Comandi
 - `npm run dev`: sviluppo su http://localhost:5173
@@ -12,9 +12,10 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `npm run copia`: copia i dati veri in `Documents\Backup\Libreria`. `npm run ripristina`: li riporta a una versione precedente, scrivendo su `libreria-dati`: lo conferma l'utente. Entrambi in `script/salvataggi.ts`; per provarli usare un repository finto con le variabili `LIBRERIA_DATI` e `LIBRERIA_BACKUP`
 
 ## Struttura
-- `src/app/`: avvio e struttura della pagina. `App.tsx` sceglie tra accesso e app, `Libreria.tsx` la vista e la finestra aperta, `azioni.ts` le modifiche con "Annulla". `tema.css`: colori, caratteri, angoli e misure. `base.css`: regole comuni (`.pieno`, `.testo`, `.scelte`)
-- `src/viste/`: le pagine. `src/finestre/`: i dialoghi sopra la pagina. `src/componenti/`: solo pezzi usati da più parti. Ognuno con il suo `.module.css`
-- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `esempi.ts` dati inventati per le prove
+- `src/app/`: avvio e struttura della pagina. `App.tsx` sceglie tra accesso e app e contiene gli indirizzi (React Router, dopo `#` perché GitHub Pages serve solo file), `Struttura.tsx` la navigazione intorno alle pagine. `tema.ts`: verde, carattere e impostazioni dei componenti Mantine. `tema.css`: gli altri colori, chiari e scuri, e le regole comuni
+- `src/funzioni/`: una cartella per funzionalità, con pagine, finestre e stili `.module.css`: `accesso`, `collezione`, `serie`, `acquisti`, `riepilogo`, `impostazioni`. `serie/azioni.ts`: modifiche con un tocco, con "Annulla"
+- `src/comuni/`: solo pezzi usati da più funzioni (copertina, fascetta, finestra, messaggio)
+- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `ricerca.ts` filtri e ordine, `tipo.ts` manga o novel (sta nel titolo), `esempi.ts` dati inventati per le prove
 - `src/servizi/`: browser e rete
   - `archivio.ts` copia locale; `modifiche.ts`: ogni modifica passa da `cambia()`, che salva e programma l'invio
   - `sincronizza.ts`, `github.ts`, `copertine.ts` rete; `dispositivo.ts` impostazioni in `localStorage`; `deposito.ts` valori condivisi con React (`useDeposito`); `aggiornamento.ts` nuove versioni
@@ -22,16 +23,23 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `script/`: comandi per il PC, in TypeScript eseguito direttamente da Node (solo sintassi cancellabile: niente `enum`)
 - `prove/`: prove nel browser. `base.ts` contiene la collezione inventata e il GitHub finto
 
-Le dipendenze vanno in un verso solo: `app` → `viste` e `finestre` → `componenti` → `servizi` → `dominio`. Oxlint blocca le importazioni circolari e quelle che fanno uscire `dominio/` o `servizi/` dal loro strato. "Scheda" nel codice è il riquadro di una serie nell'elenco; il dialogo è una "finestra".
+Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `servizi` → `dominio`. Oxlint blocca le importazioni circolari e quelle che escono dal loro strato. Unica eccezione alla separazione tra funzioni: `serie` è usata da `collezione` e `acquisti`.
+
+## Interfaccia
+- Componenti di Mantine, icone Tabler, carattere Archivo. Ciò che Mantine non ha si scrive con CSS Modules e le variabili di `tema.css`.
+- **Mantine e la CSP.** Mantine inserirebbe alcuni `<style>`, che la CSP blocca. Per questo le variabili del tema si scrivono in un file CSS alla compilazione (`vite.tema.ts`), lo scorrimento sotto le finestre si blocca da `tema.css` e `useMantineColorScheme` vuole `keepTransitions`. Non usare le proprietà di stile con valori diversi per larghezza (`mt={{ base: 10, md: 20 }}`), `Grid`, `SimpleGrid`, `visibleFrom` e `hiddenFrom`: usare CSS Modules. Le prove falliscono a ogni blocco della CSP.
+- La larghezza che separa telefono e PC è 800px, nei CSS e in `comuni/schermo.ts`.
+- Ricerca e filtri stanno nell'indirizzo, ma i campi leggono lo stato locale (`collezione/ricerca.ts`): l'indirizzo si aggiorna in ritardo e si perderebbero lettere.
+- "Annulla" non rimette mai la serie di prima: usa `annullaVolumi`, che tocca solo ciò che è cambiato e vince sugli altri dispositivi.
 
 ## Regole
 - **Il repository è pubblico.** Mai chiavi, dati veri della collezione o copertine, nemmeno nelle prove: usare la collezione inventata.
 - **Non perdere dati.** `serie.ts` e `unione.ts` restituiscono sempre oggetti nuovi. Ogni modifica a un volume o a una scheda aggiorna il suo momento `t` (con `dopo()`), altrimenti un altro dispositivo la annulla. Una serie si elimina con `eliminata: true`, mai togliendola. I campi sconosciuti vanno conservati. Una finestra aperta può avere dati superati: al salvataggio applicare solo le differenze rispetto all'apertura (`salvaSerie`, `salvaVolume`).
-- **Compatibilità.** Non rinominare le voci di `localStorage` (`manga`, `chiave`, `soloQui`, `daInviare`, `ordine`), la cache `copertine` né i campi di `collezione.json`: ci sono dispositivi e dati esistenti.
+- **Compatibilità.** Non rinominare le voci di `localStorage` (`manga`, `chiave`, `soloQui`, `daInviare`, `ordine`, `mantine-color-scheme-value`), la cache `copertine` né i campi di `collezione.json`: ci sono dispositivi e dati esistenti.
 - **Aggiornamenti.** La versione nuova aspetta che si tocchi "Aggiorna". Non far attivare il service worker da solo e non cambiargli nome o posizione: i dispositivi resterebbero bloccati sulla versione vecchia.
 - La pagina pubblicata ha una Content-Security-Policy stretta (in `vite.config.ts`): niente script o stili in linea, font o immagini esterne. In sviluppo non è attiva, quindi un problema si vede solo con `npm run prove`.
 - Una correzione arriva con una prova che senza di essa fallisce. Per le finestre controllare che siano visibili, non solo il loro contenuto.
-- In sviluppo, con la chiave vera si modificano i dati veri. Per provare: "Usa solo su questo dispositivo"; se la chiave è già collegata, prima "Scollega questo dispositivo" in fondo al Riepilogo.
+- In sviluppo, con la chiave vera si modificano i dati veri. Per provare: "Usa solo su questo dispositivo"; se la chiave è già collegata, prima "Scollega questo dispositivo" nelle Impostazioni.
 
 ## Pubblicazione
 A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica in circa 2 minuti.

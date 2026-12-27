@@ -108,17 +108,20 @@ export class GitHubFinto {
   }
 }
 
-/** `github` è già collegato alla pagina; ogni errore JavaScript non gestito fa fallire la prova. */
+/** `github` è già collegato alla pagina; ogni errore JavaScript o blocco della CSP fa fallire la prova. */
 export const test = base.extend<{ github: GitHubFinto }>({
   serviceWorkers: 'block', // altrimenti le richieste a GitHub non passerebbero dal finto
   github: [
     async ({ page }, usa) => {
       const errori: string[] = []
       page.on('pageerror', (e) => errori.push(e.message))
+      page.on('console', (m) => {
+        if (/Content.Security.Policy/i.test(m.text())) errori.push(m.text())
+      })
       const g = new GitHubFinto()
       await g.collega(page)
       await usa(g)
-      expect(errori, 'errori JavaScript nella pagina').toEqual([])
+      expect(errori, 'errori nella pagina').toEqual([])
     },
     { auto: true },
   ],
@@ -131,20 +134,36 @@ export async function apri(page: Page) {
 }
 export const sincronizzata = (page: Page) =>
   expect(page.locator('#stato')).toHaveText('Sincronizzato', { timeout: 10_000 })
-export const schede = (page: Page) => page.locator('#lista article')
+/** Le serie nell'elenco della collezione. */
+export const schede = (page: Page) => page.getByRole('list', { name: 'Serie' }).getByRole('listitem')
 export const cerca = (page: Page, t: string) => page.getByRole('searchbox').fill(t)
 export const vista = (page: Page, nome: string) =>
-  page.getByRole('navigation').getByRole('button', { name: nome }).click()
+  page.getByRole('navigation').getByRole('link', { name: nome, exact: true }).click()
+export const messaggio = (page: Page) => page.getByRole('status').filter({ hasText: 'Annulla' })
 
-/** Cerca una serie, che essendo l'unica trovata si apre da sola. */
+/** Apre la pagina di una serie. */
 export async function apriSerie(page: Page, titolo: string) {
+  await vista(page, 'Collezione')
   await cerca(page, titolo)
-  await expect(page.getByRole('button', { name: 'Modifica serie' })).toBeVisible()
+  await expect(schede(page)).toHaveCount(1)
+  await schede(page).getByRole('link').click()
+  await expect(page.getByRole('button', { name: 'Modifica' })).toBeVisible()
 }
 export async function modificaSerie(page: Page, titolo: string) {
   await apriSerie(page, titolo)
-  await page.getByRole('button', { name: 'Modifica serie' }).click()
-  const f = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  const f = page.getByRole('dialog', { name: 'Modifica serie' })
   await expect(f).toBeVisible()
   return f
+}
+/** Segna un volume qualsiasi, anche oltre l'ultimo. */
+export async function aggiungiVolume(page: Page, titolo: string, n: string) {
+  await apriSerie(page, titolo)
+  await page.getByRole('button', { name: 'Scegli volume ed edizione' }).click()
+  const f = page.getByRole('dialog')
+  await expect(f).toBeVisible()
+  await f.getByLabel('Volume numero').fill(n)
+  await f.getByRole('group', { name: "Ce l'ho" }).getByText('Regular', { exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect(f).toBeHidden()
 }

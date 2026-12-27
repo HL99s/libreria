@@ -1,6 +1,6 @@
 # Libreria
 
-App personale per la collezione di manga. React, TypeScript e Vite; i dati stanno in un repository privato a parte.
+App personale per la collezione di manga. React, TypeScript, Vite e Mantine; i dati stanno in un repository privato a parte.
 
 ## Comandi
 - `npm install`: la prima volta. Serve Node 24 o successivo
@@ -14,12 +14,13 @@ App personale per la collezione di manga. React, TypeScript e Vite; i dati stann
 - `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutta la collezione o solo alcune serie. Da una copia: `npm run ripristina -- "percorso\collezione.json"`
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
-Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo". Se la chiave è già collegata: Riepilogo, "Scollega questo dispositivo".
+Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo". Se la chiave è già collegata: Impostazioni, "Scollega questo dispositivo".
 
 ## Dove mettere le mani
-- `src/app/tema.css`: colori, caratteri, angoli, misure
-- `src/app/`: avvio, testata, scelta della vista e della finestra aperta
-- `src/viste/`: le pagine. `src/finestre/`: le finestre che si aprono sopra. `src/componenti/`: i pezzi usati da più parti. Ognuno ha accanto il suo stile `.module.css`
+- `src/app/tema.css`: colori e misure, chiari e scuri. `src/app/tema.ts`: verde, carattere e componenti di Mantine
+- `src/app/`: avvio, navigazione e indirizzi delle pagine
+- `src/funzioni/`: una cartella per funzionalità (collezione, serie, acquisti, riepilogo, impostazioni, accesso), con pagine e stili `.module.css`
+- `src/comuni/`: i pezzi usati da più parti
 - `src/dominio/`: le regole sulla collezione (conteggi, ricerca, unione tra dispositivi), con le loro prove. Dopo una modifica qui eseguire `npm test`
 - `src/servizi/`: salvataggio nel browser, sincronizzazione con GitHub, copertine, aggiornamenti
 - `src/sw.js`: copia dell'app per aprirla senza rete; versione ed elenco dei file li scrive `vite.config.ts`

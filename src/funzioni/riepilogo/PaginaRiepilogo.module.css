@@ -1,0 +1,12 @@
+.dati { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 20px 16px; margin: 0; padding: 18px 0; border-block: 1px solid var(--linea); }
+.dati div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.dati dt { color: var(--tenue); font-size: 14px; }
+.dati dd { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sezioni { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 32px 40px; margin-top: 28px; }
+.righe { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.barra { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.barra b, .recente b { font-weight: 650; }
+.binario { grid-column: 1 / -1; height: 8px; border-radius: 0 4px 4px 0; background: var(--linea); overflow: hidden; }
+.binario i { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--mantine-color-verde-6); }
+.recente { display: grid; }
+.recente span { color: var(--tenue); font-size: 14px; }

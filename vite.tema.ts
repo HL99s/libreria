@@ -1,6 +1,6 @@
 import { convertCssVariables, DEFAULT_THEME, defaultCssVariablesResolver, mergeMantineTheme } from '@mantine/core'
 import type { Plugin } from 'vite'
-import { tema } from './src/prototipo/tema.ts'
+import { tema } from './src/app/tema.ts'
 
 const NOME = 'virtual:tema-mantine.css'
 

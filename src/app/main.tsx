@@ -1,15 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from './App'
+import { MantineProvider } from '@mantine/core'
+import '@mantine/core/styles.css'
+import 'virtual:tema-mantine.css'
+import './tema.css'
 import { seguiVersioni } from '../servizi/aggiornamento'
 import { seguiAltreSchede } from '../servizi/archivio'
-import './tema.css'
-import './base.css'
+import { App } from './App'
+import { tema } from './tema'
 
 seguiAltreSchede()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {/* variabili e classi verrebbero inserite con un <style>, che la CSP blocca: le variabili le scrive vite.tema.ts */}
+    <MantineProvider theme={tema} defaultColorScheme="auto" withCssVariables={false} withGlobalClasses={false}>
+      <App />
+    </MantineProvider>
   </StrictMode>,
 )
 

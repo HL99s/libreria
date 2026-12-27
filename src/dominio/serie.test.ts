@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { campi, serie } from './esempi'
 import {
-  annullaCompra,
+  annullaVolumi,
   compra,
   completa,
   daComprare,
@@ -30,9 +30,18 @@ describe('serie', () => {
     const s = serie({ cerca: { '4|Regular': [1, 1] } })
     const c = compra(s, 4, 'Regular')
     expect([possedute(c), daComprare(c)]).toEqual([[4], []])
-    const d = annullaCompra(c, 4, 'Regular', true)
+    const d = annullaVolumi(c, s, c)
     expect([possedute(d), daComprare(d)]).toEqual([[], [[4, 'Regular']]])
     expect(possedute(s)).toEqual([]) // l'originale non cambia
+  })
+  it('annullare non tocca ciò che è arrivato dopo e vince sulla modifica annullata', () => {
+    const s = serie({ vol: { 1: [1, 1] } })
+    const c = compra(s, 2, 'Regular')
+    const arrivato = { ...c, vol: { ...c.vol, 9: [1, 5] as [1, number] } }
+    const d = annullaVolumi(arrivato, s, c)
+    expect(possedute(d)).toEqual([1, 9])
+    expect(d.vol[2][0]).toBe(0)
+    expect(d.vol[2][1]).toBeGreaterThan(c.vol[2][1])
   })
   it("aggiungere un volume che c'è già non toglie edizioni", () => {
     const s = serie({ ed: { '2|Box': [1, 1] } })

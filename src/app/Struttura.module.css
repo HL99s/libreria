@@ -1,0 +1,33 @@
+.barra {
+  position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  height: var(--barra-telefono); padding-bottom: env(safe-area-inset-bottom); background: var(--piano); border-top: 1px solid var(--linea);
+}
+.nome { display: none; }
+.voce {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--tenue); font-size: 12px; font-weight: 550; text-decoration: none; touch-action: manipulation;
+}
+.voce[aria-current] { color: var(--verde-testo); font-weight: 700; }
+.pagina { max-width: 1240px; margin: 0 auto; padding: calc(16px + var(--alto)) 16px calc(var(--barra-telefono) + 32px); }
+
+.stato { display: none; }
+.riquadro {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; padding: 10px 10px 10px 16px;
+  border: 1px solid var(--linea); border-radius: 8px; background: var(--piano); font-weight: 550;
+}
+
+@media (min-width: 800px) {
+  .barra {
+    inset: 0 auto 0 0; width: var(--barra-pc); height: auto; padding: 24px 12px; display: flex; flex-direction: column; gap: 4px;
+    border-top: 0; border-right: 1px solid var(--linea);
+  }
+  .nome { display: block; padding: 0 12px 20px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .voce { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 12px; border-radius: 8px; font-size: 15px; }
+  .voce:hover { background: var(--fondo); }
+  .voce[aria-current] { background: var(--mantine-color-verde-light); }
+  .stato { display: block; margin-top: auto; padding: 10px 12px; color: var(--tenue); font-size: 14px; text-decoration: none; }
+  .stato:hover { color: var(--inchiostro); }
+  .problema { display: none; }
+  .struttura { padding-left: var(--barra-pc); }
+  .pagina { padding: 28px 32px 64px; }
+}

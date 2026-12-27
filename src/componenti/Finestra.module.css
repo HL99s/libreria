@@ -1,8 +1,0 @@
-.finestra {
-  margin: auto; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
-  border: 1px solid var(--oro); border-radius: 16px; background: var(--carta); color: var(--chiaro); padding: 20px;
-}
-.finestra::backdrop { background: var(--velo); }
-.finestra form { display: grid; gap: 14px; }
-.pulsanti { display: flex; justify-content: flex-end; gap: 6px; }
-.pulsanti > :global(.rosso) { margin-right: auto; }

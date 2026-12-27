@@ -1,4 +1,0 @@
-.riquadro {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 8px 8px 8px 14px;
-  border: 1px solid var(--oro); border-radius: var(--angolo-scheda); background: var(--carta); color: var(--bianco);
-}

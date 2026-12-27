@@ -1,6 +1,5 @@
 node_modules
 dist
-dist-prototipo
 .idea
 *.tsbuildinfo
 test-results

@@ -1,0 +1,1 @@
+.campo { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; }

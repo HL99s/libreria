@@ -8,9 +8,12 @@ import { testo, unisci } from '../dominio/unione'
 const FILE = API + '/contents/collezione.json'
 const SCOLLEGATO = 'Solo qui · Collega'
 
-/** Scritta in alto a destra. */
+/** Scritta sulla sincronizzazione. */
 export const stato = deposito('')
 export const chiaveDaRifare = () => !chiave.get() || /^Chiave|^La chiave/.test(stato.get())
+
+/** Le scritte che chiedono attenzione: errori, rete assente, chiave da rifare. */
+export const daSegnalare = (s: string) => !!s && !/^(Sincronizz|Solo qui|Da inviare)/.test(s)
 
 let timer: ReturnType<typeof setTimeout> | undefined
 let inCorso = false

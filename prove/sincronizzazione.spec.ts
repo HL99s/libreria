@@ -1,11 +1,4 @@
-import { apri, apriSerie, collezione, expect, modificaSerie, schede, sincronizzata, test } from './base'
-
-async function aggiungi(page: import('@playwright/test').Page, n: string) {
-  await apriSerie(page, 'alba')
-  await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
-  await page.getByLabel('Volume numero').fill(n)
-  await page.getByRole('dialog').getByRole('button', { name: 'Salva' }).click()
-}
+import { aggiungiVolume, apri, collezione, expect, modificaSerie, sincronizzata, test } from './base'
 
 test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
   await apri(page)
@@ -13,8 +6,8 @@ test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
     github.altroDispositivo((d) => {
       d.serie.alba.vol[8] = [1, Date.now()]
     })
-  await aggiungi(page, '7')
-  await expect(schede(page)).toContainText('Ho 1-4, 7-8', { timeout: 10_000 })
+  await aggiungiVolume(page, 'alba', '7')
+  await expect(page.getByText('Mancano 5-6.')).toBeVisible({ timeout: 10_000 })
   await sincronizzata(page)
   expect(Object.keys(github.dati!.serie.alba.vol)).toEqual(['1', '2', '3', '4', '7', '8'])
 })
@@ -27,20 +20,21 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
       d.serie.alba.ed = { ...d.serie.alba.ed, [`1|Limited ${n}`]: [1, Date.now()] }
     })
     await page.evaluate(() => dispatchEvent(new Event('online')))
-    await expect(schede(page).filter({ hasText: 'Alba' })).toContainText(`1-4, ${n === 8 ? '8' : '8, 10'}`)
+    await expect(page.getByText(n === 8 ? 'Mancano 5-7.' : 'Mancano 5-7, 9.')).toBeVisible()
     await sincronizzata(page)
   }
   const f = await modificaSerie(page, 'alba')
   await arriva(8)
   await f.getByLabel('Editore').fill('Editore Tre')
   await f.getByRole('button', { name: 'Salva' }).click()
-  await expect(schede(page)).toContainText('Editore Tre')
-  await expect(schede(page)).toContainText('Ho 1-4, 8')
+  await expect(page.getByText('Manga · Editore Tre · in corso')).toBeVisible()
+  await expect(page.getByText('Hai 5 volumi su 8. Mancano 5-7.')).toBeVisible()
 
   await page.getByRole('button', { name: /^Volume 1:/ }).click()
   await arriva(10)
-  await page.getByRole('dialog').getByRole('button', { name: 'Variant' }).first().click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Salva' }).click()
+  const ho = page.getByRole('dialog').getByRole('group', { name: "Ce l'ho" })
+  await ho.getByText('Variant', { exact: true }).click()
+  await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Volume 1: Regular, Limited 10, Limited 8, Variant' })).toBeVisible()
 })
 
@@ -51,20 +45,20 @@ test('due schede del browser non si sovrascrivono', async ({ page, context }) =>
   }, JSON.stringify(collezione()))
   const altra = await context.newPage()
   await page.goto('/')
-  await altra.goto('/')
-  await aggiungi(page, '6')
-  await expect(altra.locator('#lista')).toContainText('Ho 1-4, 6')
-  await aggiungi(altra, '8')
-  await expect(schede(page)).toContainText('Ho 1-4, 6, 8')
+  await altra.goto('/#/serie/alba')
+  await aggiungiVolume(page, 'alba', '6')
+  await expect(altra.getByText('Hai 5 volumi su 6. Manca il 5.')).toBeVisible()
+  await aggiungiVolume(altra, 'alba', '8')
+  await expect(page.getByText('Mancano 5, 7.')).toBeVisible()
   await page.reload()
-  await expect(page.locator('#lista')).toContainText('Ho 1-4, 6, 8')
+  await expect(page.getByText('Mancano 5, 7.')).toBeVisible()
 })
 
 test('senza rete conserva la modifica e la invia dopo', async ({ page, github, context }) => {
   await apri(page)
   await context.setOffline(true)
   await page.route('https://api.github.com/**', (r) => r.abort())
-  await aggiungi(page, '7')
+  await aggiungiVolume(page, 'alba', '7')
   await expect(page.locator('#stato')).toHaveText('Senza rete · da inviare', { timeout: 10_000 })
   await page.unroute('https://api.github.com/**')
   await github.collega(page)
@@ -78,5 +72,7 @@ test('non sovrascrive un file rovinato', async ({ page, github }) => {
   await page.addInitScript(() => localStorage.setItem('chiave', 'chiave_buona'))
   await page.goto('/')
   await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
+  if (page.viewportSize()!.width < 800)
+    await expect(page.getByRole('status').filter({ hasText: 'File dei dati illeggibile' })).toBeVisible()
   expect(github.scritture).toBe(0)
 })

@@ -1,21 +1,29 @@
-import { attive, completa, dividi, haSpeciali, novel, possedute } from './serie'
+import { attive, completa, dividi, haSpeciali, mancanti, novel, possedute } from './serie'
 import { norm } from './testi'
 import { MAPPE, type Serie, type Voce } from './tipi'
 
-export const FILTRI = {
+/** Situazione delle serie da mostrare: una scelta sola. */
+export const STATI = {
+  tutte: { nome: 'Tutte', vale: () => true },
+  incomplete: { nome: 'Da completare', vale: (s: Serie) => (s.usciti > 0 || !!s.segui) && mancanti(s).length > 0 },
   complete: { nome: 'Complete', vale: completa },
-  speciali: { nome: 'Con speciali', vale: haSpeciali },
-  uno: { nome: 'Un solo volume', vale: (s: Serie) => possedute(s).length === 1 },
+}
+export const TIPI = {
+  tutti: { nome: 'Tutti', vale: () => true },
   manga: { nome: 'Manga', vale: (s: Serie) => !novel(s) },
   novel: { nome: 'Novel', vale: novel },
 }
-export type Filtro = keyof typeof FILTRI
+/** Queste si possono sommare. */
+export const ALTRI_FILTRI = {
+  speciali: { nome: 'Solo con edizioni speciali', vale: haSpeciali },
+  uno: { nome: 'Solo con un volume', vale: (s: Serie) => possedute(s).length === 1 },
+}
 
-/** Accende o spegne un filtro; manga e novel si escludono. */
-export function alterna(filtri: Filtro[], f: Filtro): Filtro[] {
-  if (filtri.includes(f)) return filtri.filter((x) => x !== f)
-  const opposto = f === 'manga' ? 'novel' : f === 'novel' ? 'manga' : null
-  return [...filtri.filter((x) => x !== opposto), f]
+export interface Filtri {
+  cerca: string
+  stato: keyof typeof STATI
+  tipo: keyof typeof TIPI
+  altri: (keyof typeof ALTRI_FILTRI)[]
 }
 
 const ultima = (s: Serie) => Math.max(s.t, ...MAPPE.flatMap((m) => Object.values(s[m] || {}).map((v) => v[1])))
@@ -59,4 +67,10 @@ export function trovataPer(s: Serie, p: string[]) {
     .filter(([, e]) => resto.some((x) => norm(e).includes(x)))
     .map(([n, e]) => (n ? n + ' ' : '') + e)
   return l.slice(0, 3).join(', ') + (l.length > 3 ? '…' : '')
+}
+
+export function filtra(l: Voce[], f: Filtri): Voce[] {
+  const p = parole(f.cerca)
+  const vale = [STATI[f.stato].vale, TIPI[f.tipo].vale, ...f.altri.map((k) => ALTRI_FILTRI[k].vale)]
+  return l.filter(([, s]) => vale.every((v) => v(s)) && trovata(s, p))
 }

@@ -27,6 +27,6 @@ test('le copertine si scaricano una volta sola', async ({ page, github }) => {
   await page.reload()
   await expect(schede(page).locator('img')).toHaveCount(2)
   expect(github.scaricate).toBe(2)
-  // senza copertina resta l'iniziale
-  await expect(schede(page).filter({ hasText: 'Bosco' }).locator('[aria-hidden]').first()).toHaveText('B')
+  // senza copertina resta il disegno con il titolo
+  await expect(schede(page).filter({ hasText: 'Bosco' }).locator('svg')).toHaveCount(1)
 })

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { alterna, parole, trovata, trovataPer } from './ricerca'
+import { filtra, parole, trovata, trovataPer, type Filtri } from './ricerca'
+import type { Voce } from './tipi'
 
 describe('ricerca', () => {
   const s = serie({ titolo: 'Città', editore: 'J-POP', vol: { 1: [1, 7] }, ed: { '1|Variant Funside': [1, 8] } })
@@ -9,8 +10,20 @@ describe('ricerca', () => {
     expect(trovata(s, parole('citta box'))).toBe(false)
     expect(trovataPer(s, parole('citta funside'))).toBe('1 Variant Funside')
   })
-  it('manga e novel si escludono', () => {
-    expect(alterna(['complete', 'manga'], 'novel')).toEqual(['complete', 'novel'])
-    expect(alterna(['novel'], 'novel')).toEqual([])
+  it('i filtri si sommano', () => {
+    const voci: Voce[] = [
+      ['a', serie({ titolo: 'A', usciti: 2, vol: { 1: [1, 1] } })],
+      ['b', serie({ titolo: 'B (novel)', usciti: 2, vol: { 1: [1, 1] } })],
+      ['c', serie({ titolo: 'C', usciti: 1, conclusa: true, vol: { 1: [1, 1] } })],
+      ['d', serie({ titolo: 'D', ed: { '1|Box': [1, 1] } })],
+    ]
+    const trova = (f: Partial<Filtri>) =>
+      filtra(voci, { cerca: '', stato: 'tutte', tipo: 'tutti', altri: [], ...f }).map(([id]) => id)
+    expect(trova({})).toEqual(['a', 'b', 'c', 'd'])
+    expect(trova({ stato: 'incomplete' })).toEqual(['a', 'b'])
+    expect(trova({ stato: 'incomplete', tipo: 'novel' })).toEqual(['b'])
+    expect(trova({ stato: 'complete' })).toEqual(['c'])
+    expect(trova({ altri: ['speciali', 'uno'] })).toEqual(['d'])
+    expect(trova({ cerca: 'box' })).toEqual(['d'])
   })
 })

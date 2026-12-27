@@ -1,4 +1,0 @@
-.app {
-  max-width: 1200px; margin: 0 auto;
-  padding: 0 max(14px, env(safe-area-inset-left)) calc(90px + env(safe-area-inset-bottom));
-}

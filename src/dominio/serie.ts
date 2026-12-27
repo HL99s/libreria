@@ -1,5 +1,5 @@
 import { daElenco, oggi } from './testi'
-import { REGULAR, type Dati, type Mappa, type NomeMappa, type Serie, type Voce } from './tipi'
+import { MAPPE, REGULAR, type Dati, type Mappa, type NomeMappa, type Serie, type Voce } from './tipi'
 
 /** Un momento di sicuro successivo a quello indicato, anche se l'orologio è indietro. */
 export const dopo = (t?: number) => Math.max(Date.now(), (t || 0) + 1)
@@ -89,10 +89,14 @@ const possiedi = (s: Serie, n: number, e: string, si: boolean) =>
 export function compra(s: Serie, n: number, e: string) {
   return metti(possiedi(s, n, e, true), 'cerca', n + '|' + e, false)
 }
-/** Annulla `compra`; `scelto` = era stato messo a mano tra i volumi da comprare. */
-export function annullaCompra(s: Serie, n: number, e: string, scelto: boolean) {
-  const x = possiedi(s, n, e, false)
-  return scelto ? metti(x, 'cerca', n + '|' + e, true) : x
+/**
+ * Annulla la modifica che ha portato i volumi da `prima` a `dopo_`. Tocca solo quelli cambiati e con un momento nuovo:
+ * rimettere la serie di prima cancellerebbe ciò che è arrivato nel frattempo, e un altro dispositivo la rifarebbe.
+ */
+export function annullaVolumi(attuale: Serie, prima: Serie, dopo_: Serie): Serie {
+  let x = attuale
+  for (const m of MAPPE) for (const [k, si] of differenze(attive(dopo_[m]), attive(prima[m]))) x = metti(x, m, k, si)
+  return x
 }
 
 export const elimina = (s: Serie, si: boolean): Serie => ({ ...s, eliminata: si, t: dopo(s.t) })

@@ -1,8 +1,8 @@
-import { apri, CHIAVE, expect, schede, test } from './base'
+import { apri, CHIAVE, expect, schede, test, vista } from './base'
 
 test('rifiuta le chiavi sbagliate e ricorda quella buona', async ({ page }) => {
   await page.goto('/')
-  const campo = page.getByLabel('Chiave di accesso')
+  const campo = page.getByLabel('Chiave di accesso', { exact: true })
   const errore = page.getByRole('alert')
   await campo.fill('con spazi')
   await page.getByRole('button', { name: 'Collega' }).click()
@@ -21,18 +21,47 @@ test('senza chiave funziona solo sul dispositivo', async ({ page, github }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Usa solo su questo dispositivo' }).click()
   await expect(page.locator('#stato')).toHaveText('Solo qui · Collega')
-  await page.getByRole('button', { name: 'Aggiungi una serie' }).click()
+  await page.getByRole('button', { name: 'Aggiungi serie' }).click()
   await page.getByRole('dialog').getByLabel('Titolo', { exact: true }).fill('Prova')
-  await page.getByRole('button', { name: 'Salva' }).click()
+  await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Prova' })).toBeVisible()
   await page.reload()
+  await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(1)
   expect(github.scritture).toBe(0)
 })
 
+test('dalle impostazioni si collega GitHub', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Usa solo su questo dispositivo' }).click()
+  await vista(page, 'Impostazioni')
+  await page.getByRole('button', { name: 'Collega GitHub' }).click()
+  await page.getByLabel('Chiave di accesso', { exact: true }).fill(CHIAVE)
+  await page.getByRole('button', { name: 'Collega' }).click()
+  await expect(page.getByRole('button', { name: 'Sincronizza ora' })).toBeVisible()
+  await vista(page, 'Collezione')
+  await expect(schede(page)).toHaveCount(5)
+})
+
+test('il tema scelto resta alla riapertura', async ({ page }) => {
+  await apri(page)
+  await vista(page, 'Impostazioni')
+  for (const [nome, fondo] of [
+    ['Scuro', 'rgb(18, 20, 24)'],
+    ['Chiaro', 'rgb(236, 239, 243)'],
+  ]) {
+    await page.getByText(nome, { exact: true }).click()
+    await expect(page.locator('body')).toHaveCSS('background-color', fondo)
+    await page.reload()
+    await expect(page.locator('body')).toHaveCSS('background-color', fondo)
+  }
+})
+
 test('la pagina non scorre di lato', async ({ page }) => {
   await apri(page)
-  for (const v of ['Collezione', 'Da comprare', 'Riepilogo']) {
-    await page.getByRole('navigation').getByRole('button', { name: v }).click()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), v).toBeLessThanOrEqual(0)
+  for (const a of ['', 'serie/bosco', 'comprare', 'riepilogo', 'impostazioni']) {
+    await page.goto('/#/' + a)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)
   }
 })

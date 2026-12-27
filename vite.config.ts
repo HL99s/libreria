@@ -9,7 +9,7 @@ import { temaMantine } from './vite.tema.ts'
 const CSP =
   "default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob:; base-uri 'none'; form-action 'none'"
 
-export function sicurezza(): Plugin {
+function sicurezza(): Plugin {
   return {
     name: 'csp',
     apply: 'build',
@@ -49,7 +49,6 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base: './',
-  // temaMantine serve solo a prototipo.html in sviluppo
   plugins: [react(), sicurezza(), serviceWorker(), temaMantine()],
   css: { modules: { generateScopedName: '[name]__[local]' } },
   build: { modulePreload: false, assetsInlineLimit: 0 },
