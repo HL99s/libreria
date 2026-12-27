@@ -45,12 +45,12 @@ export function mancanti(s: Serie) {
   return Array.from({ length: ultimo(s) }, (_, i) => i + 1).filter((n) => !p.has(n))
 }
 
-/** [numero, etichetta] da comprare: quelli scelti a mano e, se la serie è seguita, i mancanti. */
+/** [numero, etichetta] da comprare: quelli scelti a mano e, se la serie è da completare, i saltati. */
 export function daComprare(s: Serie): [number, string][] {
   const l = attive(s.cerca)
     .map(dividi)
     .map(([n, e]): [number, string] => [+n, e])
-  if (s.segui) for (const n of mancanti(s)) if (!l.some((x) => x[0] === n)) l.push([n, REGULAR])
+  if (daCompletare(s)) for (const n of mancanti(s)) if (!l.some((x) => x[0] === n)) l.push([n, REGULAR])
   return l.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], 'it'))
 }
 
@@ -61,8 +61,10 @@ export const elenco = (d: Dati): Voce[] =>
 
 /** Lo dice il finale del titolo, non la parola in sé: vedi `tipo.ts`. */
 export const novel = (s: Serie) => /\(novel\)\s*$/i.test(s.titolo)
-/** `conclusa` = l'utente ha detto di averla tutta. */
-export const completa = (s: Serie) => s.conclusa && ultimo(s) > 0 && !mancanti(s).length
+/** Lo decide solo l'utente, anche se la numerazione ha dei buchi. Senza volumi non ha senso dirlo. */
+export const completa = (s: Serie) => s.conclusa && ultimo(s) > 0
+/** Quelle che l'utente vuole completare, non tutte le incomplete. */
+export const daCompletare = (s: Serie) => !!s.segui && !completa(s)
 export const haSpeciali = (s: Serie) => attive(s.ed).some((k) => k[0] !== '|')
 
 /** Momento in cui è entrato il volume, in qualsiasi edizione. */

@@ -80,16 +80,18 @@ export function PaginaSerie() {
         </header>
         <section className={stile.volumi} aria-label="Volumi">
           <GrigliaVolumi id={id} serie={s} apri={setVolume} />
-          <Switch
-            mt="lg"
-            label="Sto completando questa serie"
-            description='I volumi saltati vanno da soli in "Da comprare".'
-            checked={!!s.segui}
-            onChange={(e) => {
-              const segui = e.currentTarget.checked
-              cambia(id, (x) => salvaSerie(x, { ...campiDi(x), segui }))
-            }}
-          />
+          {!completa(s) && (
+            <Switch
+              mt="lg"
+              label="Voglio completare questa serie"
+              description='La trovi nel filtro "Da completare" e i volumi saltati vanno in "Da comprare".'
+              checked={!!s.segui}
+              onChange={(e) => {
+                const segui = e.currentTarget.checked
+                cambia(id, (x) => salvaSerie(x, { ...campiDi(x), segui }))
+              }}
+            />
+          )}
           <dl className={stile.dati}>
             {extra.length > 0 && (
               <>

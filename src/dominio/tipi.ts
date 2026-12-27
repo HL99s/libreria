@@ -16,9 +16,9 @@ export interface Serie {
   /** Volumi usciti e data del prossimo: non si usano più, ma le versioni precedenti dell'app li vogliono. */
   usciti: number
   prossima: string
-  /** Conclusa e posseduta per intero. */
+  /** Completa: lo segna l'utente. */
   conclusa: boolean
-  /** La sto completando: i volumi saltati vanno da soli in "Da comprare". */
+  /** L'utente vuole completarla: i volumi saltati vanno da soli in "Da comprare". */
   segui?: boolean
   eliminata: boolean
   t: number

@@ -12,10 +12,11 @@ describe('ricerca', () => {
   })
   it('i filtri si sommano', () => {
     const voci: Voce[] = [
-      ['a', serie({ titolo: 'A', vol: { 2: [1, 1], 3: [1, 1] } })],
-      ['b', serie({ titolo: 'B (novel)', vol: { 2: [1, 1] } })],
-      ['c', serie({ titolo: 'C', conclusa: true, vol: { 1: [1, 1] } })],
-      ['d', serie({ titolo: 'D', ed: { '1|Box': [1, 1] } })],
+      ['a', serie({ titolo: 'A', segui: true, vol: { 1: [1, 1], 2: [1, 1] } })],
+      ['b', serie({ titolo: 'B (novel)', segui: true, vol: { 2: [1, 1] } })],
+      ['c', serie({ titolo: 'C', conclusa: true, segui: true, vol: { 1: [1, 1], 3: [1, 1] } })],
+      // ha un volume saltato, ma nessuno ha detto di volerla completare
+      ['d', serie({ titolo: 'D', ed: { '2|Box': [1, 1] } })],
     ]
     const trova = (f: Partial<Filtri>) =>
       filtra(voci, { cerca: '', stato: 'tutte', tipo: 'tutti', altri: [], ...f }).map(([id]) => id)

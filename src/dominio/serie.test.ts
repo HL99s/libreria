@@ -12,6 +12,7 @@ import {
   salvaVolume,
   togli,
 } from './serie'
+import type { Serie } from './tipi'
 
 describe('serie', () => {
   it('i mancanti vanno da comprare solo se la serie è seguita', () => {
@@ -51,9 +52,12 @@ describe('serie', () => {
     // le serie nuove li hanno vuoti: senza, le versioni precedenti si bloccherebbero
     expect(salvaSerie(undefined, campi)).toMatchObject({ usciti: 0, prossima: '' })
   })
-  it('una serie segnata completa non lo è se manca un volume in mezzo', () => {
-    expect(completa(serie({ conclusa: true, vol: { 1: [1, 1], 2: [1, 1] } }))).toBe(true)
-    expect(completa(serie({ conclusa: true, vol: { 1: [1, 1], 3: [1, 1] } }))).toBe(false)
+  it('completa lo decide solo chi la segna, e allora non manca più nulla', () => {
+    const vol: Serie['vol'] = { 1: [1, 1], 3: [1, 1] }
+    expect(completa(serie({ vol: { 1: [1, 1], 2: [1, 1] } }))).toBe(false)
+    expect(completa(serie({ conclusa: true, vol }))).toBe(true)
+    expect(daComprare(serie({ conclusa: true, segui: true, vol }))).toEqual([])
+    expect(completa(serie({ conclusa: true }))).toBe(false)
   })
   it('togliere un volume a una serie completa la rende incompleta, e si annulla', () => {
     const s = serie({ conclusa: true, vol: { 1: [1, 1], 2: [1, 1] }, ed: { '2|Box': [1, 1] } })

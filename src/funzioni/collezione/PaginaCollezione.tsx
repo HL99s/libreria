@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { useVoci } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { Fascetta } from '../../comuni/Fascetta'
-import { filtra, ordina, parole, trovataPer } from '../../dominio/ricerca'
+import { filtra, ordina, STATI, parole, trovataPer } from '../../dominio/ricerca'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
 import { ordineSalvato } from '../../servizi/dispositivo'
@@ -67,7 +67,11 @@ export function PaginaCollezione() {
         </ul>
       ) : tutte.length ? (
         <div className={stile.vuoto}>
-          <p>Nessuna serie trovata.</p>
+          <p>
+            {filtri.stato === 'incomplete' && !tutte.some(([, s]) => STATI.incomplete.vale(s))
+              ? 'Qui trovi le serie che vuoi completare. Per aggiungerne una, aprila e attiva "Voglio completare questa serie".'
+              : 'Nessuna serie trovata.'}
+          </p>
           <Button variant="default" onClick={azzera}>
             Togli ricerca e filtri
           </Button>

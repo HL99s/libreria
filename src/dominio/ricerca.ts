@@ -1,11 +1,11 @@
-import { attive, completa, dividi, haSpeciali, mancanti, novel, possedute } from './serie'
+import { attive, completa, daCompletare, dividi, haSpeciali, novel, possedute } from './serie'
 import { norm } from './testi'
 import { MAPPE, type Serie, type Voce } from './tipi'
 
 /** Situazione delle serie da mostrare: una scelta sola. */
 export const STATI = {
   tutte: { nome: 'Tutte', vale: () => true },
-  incomplete: { nome: 'Da completare', vale: (s: Serie) => mancanti(s).length > 0 },
+  incomplete: { nome: 'Da completare', vale: daCompletare },
   complete: { nome: 'Complete', vale: completa },
 }
 export const TIPI = {

@@ -169,14 +169,23 @@ test('da comprare: segna comprato e annulla', async ({ page }) => {
   await expect(eco).toBeVisible()
 })
 
-test('"Sto completando" mette i mancanti tra quelli da comprare', async ({ page, github }) => {
+test('"Voglio completare" decide "Da completare" e mette i saltati da comprare', async ({ page, github }) => {
   await apriSerie(page, 'drago')
-  await page.getByRole('switch', { name: 'Sto completando questa serie' }).click()
+  await page.getByRole('switch', { name: 'Voglio completare questa serie' }).click()
   await expect(page.getByRole('button', { name: 'Volume 3: manca', exact: true })).toBeVisible()
   await vista(page, 'Da comprare')
   await expect(page.getByRole('button', { name: /Segna comprato/ })).toHaveCount(1)
   await sincronizzata(page)
   expect(github.dati!.serie.drago.segui).toBe(false)
+  await vista(page, 'Collezione')
+  await page.getByText('Da completare', { exact: true }).click()
+  await expect(page.getByText('Qui trovi le serie che vuoi completare.')).toBeVisible()
+  await page.getByRole('button', { name: 'Togli ricerca e filtri' }).click()
+  await expect(schede(page)).toHaveCount(5)
+  // una serie completa non ha nulla da completare
+  await apriSerie(page, 'bosco')
+  await expect(page.getByText('Hai tutti i 3 volumi.')).toBeVisible()
+  await expect(page.getByRole('switch')).toHaveCount(0)
 })
 
 test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {

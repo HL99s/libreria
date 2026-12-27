@@ -40,7 +40,7 @@ const NOMI: Record<string, string> = {
   altri: 'altri titoli',
   cop: 'copertina',
   copOr: 'copertina originale',
-  segui: 'la sto completando',
+  segui: 'da completare',
   usciti: 'volumi usciti',
   prossima: 'prossima uscita',
 }

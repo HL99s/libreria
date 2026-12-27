@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, NumberInput, Popover, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import { IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
-import { daComprare, edizioni, possedute, ultimo } from '../../dominio/serie'
+import { completa, daComprare, edizioni, possedute, ultimo } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { segnaIntervallo, segnaVolume } from './azioni'
 import stile from './GrigliaVolumi.module.css'
@@ -60,7 +60,7 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
             </li>
           )
         })}
-        {!s.conclusa && (
+        {!completa(s) && (
           <li>
             <UnstyledButton
               className={`${stile.volume} ${stile.nuovo}`}
