@@ -13,3 +13,4 @@
 .binario { grid-column: 1/-1; height: 8px; }
 .binario i { display: block; height: 100%; min-width: 3px; background: var(--oro); border-radius: 0 4px 4px 0; }
 .recenti li { display: grid; gap: 1px; }
+.scollega { grid-column: 1/-1; justify-self: center; }

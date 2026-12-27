@@ -13,7 +13,7 @@ App personale per la collezione di manga. React, TypeScript e Vite; i dati stann
 - `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutta la collezione o solo alcune serie. Da una copia: `npm run ripristina -- "percorso\collezione.json"`
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
-Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo".
+Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Usa solo su questo dispositivo". Se la chiave è già collegata: Riepilogo, "Scollega questo dispositivo".
 
 ## Dove mettere le mani
 - `src/tema.css`: colori, caratteri, angoli, misure

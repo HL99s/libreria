@@ -3,6 +3,7 @@ import stile from './App.module.css'
 import { Accesso } from './componenti/Accesso'
 import { Avviso, type Messaggio } from './componenti/Avviso'
 import { NuovaVersione } from './componenti/NuovaVersione'
+import { Scollega } from './componenti/Scollega'
 import { SchedaSerie } from './componenti/SchedaSerie'
 import { SchedaVolume } from './componenti/SchedaVolume'
 import { Testata, type Vista } from './componenti/Testata'
@@ -21,7 +22,7 @@ import { Riepilogo } from './viste/Riepilogo'
 import { Uscite } from './viste/Uscite'
 
 /** Finestra aperta sopra la vista. */
-type Finestra = { tipo: 'serie'; id: string | null } | { tipo: 'volume'; id: string; n: number | null }
+type Finestra = { tipo: 'serie'; id: string | null } | { tipo: 'volume'; id: string; n: number | null } | { tipo: 'scollega' }
 
 export function App() {
   const [dentro, setDentro] = useState(() => collegato() || soloQui.get())
@@ -114,7 +115,13 @@ function Libreria({ esci }: { esci: () => void }) {
         )}
         {vista === 'comprare' && <DaComprare voci={trovate} suComprato={comprato} />}
         {vista === 'uscite' && <Uscite voci={trovate} suModifica={modifica} />}
-        {vista === 'riepilogo' && <Riepilogo serie={tutte.map(([, s]) => s)} />}
+        {vista === 'riepilogo' && (
+          <Riepilogo
+            serie={tutte.map(([, s]) => s)}
+            // senza chiave la collezione è solo qui: toglierla vorrebbe dire perderla
+            suScollega={collegato() ? () => setFinestra({ tipo: 'scollega' }) : undefined}
+          />
+        )}
       </div>
 
       {finestra?.tipo === 'serie' && (
@@ -130,6 +137,7 @@ function Libreria({ esci }: { esci: () => void }) {
         />
       )}
       {finestra?.tipo === 'volume' && <SchedaVolume id={finestra.id} n={finestra.n} chiudi={chiudi} />}
+      {finestra?.tipo === 'scollega' && <Scollega chiudi={chiudi} />}
       <Avviso messaggio={messaggio} chiudi={() => setMessaggio(null)} />
     </>
   )

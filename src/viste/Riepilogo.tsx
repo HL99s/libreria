@@ -8,7 +8,8 @@ import stile from './Riepilogo.module.css'
 
 const numero = (n: number) => n.toLocaleString('it-IT')
 
-export function Riepilogo({ serie }: { serie: Serie[] }) {
+/** Senza `suScollega` il pulsante per scollegare il dispositivo non compare. */
+export function Riepilogo({ serie, suScollega }: { serie: Serie[]; suScollega?: () => void }) {
   const r = riepilogo(serie)
   return (
     <Lista>
@@ -36,6 +37,11 @@ export function Riepilogo({ serie }: { serie: Serie[] }) {
             ))}
           </ul>
         </Riquadro>
+      )}
+      {suScollega && (
+        <button className={`testo rosso ${stile.scollega}`} onClick={suScollega}>
+          Scollega questo dispositivo
+        </button>
       )}
     </Lista>
   )

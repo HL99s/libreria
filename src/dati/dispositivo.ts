@@ -2,6 +2,7 @@
 const voce = (nome: string) => ({
   get: () => localStorage.getItem(nome),
   set: (v: string) => localStorage.setItem(nome, v),
+  togli: () => localStorage.removeItem(nome),
 })
 const segno = (nome: string) => ({
   get: () => !!localStorage.getItem(nome),

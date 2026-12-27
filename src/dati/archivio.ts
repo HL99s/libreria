@@ -1,6 +1,6 @@
 // La collezione su questo dispositivo. Chi la modifica passa da qui, così viene sempre salvata e inviata.
 import { deposito } from './deposito'
-import { chiave, daInviare } from './dispositivo'
+import { chiave, daInviare, soloQui } from './dispositivo'
 import { programma } from './sincronizza'
 import type { Dati, Serie } from './tipi'
 import { testo, unisci } from './unione'
@@ -32,9 +32,27 @@ export function cambia(id: string, f: (s: Serie) => Serie) {
   programma()
 }
 
+/**
+ * Toglie da questo dispositivo la chiave, la collezione e le copertine; su GitHub non cambia nulla.
+ * Ricarica la pagina, così non resta niente nemmeno in memoria.
+ */
+export async function scollega() {
+  chiave.togli()
+  localStorage.removeItem('manga')
+  daInviare.set(false)
+  soloQui.set(false)
+  try {
+    await caches.delete('copertine')
+  } finally {
+    location.reload()
+  }
+}
+
 /** Riceve le modifiche fatte in un'altra scheda del browser, che altrimenti verrebbero sovrascritte. */
 export function seguiAltreSchede() {
   addEventListener('storage', (e) => {
+    // scollegato da un'altra scheda: questa ha ancora la collezione in memoria e potrebbe riscriverla
+    if (e.key === 'chiave' && !e.newValue) return location.reload()
     if (e.key !== 'manga' || !e.newValue) return
     const altra = leggi()
     const uniti = unisci(dati.get(), altra)

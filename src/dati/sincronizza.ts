@@ -51,6 +51,8 @@ function fatto(inviato: string) {
 async function scambia() {
   for (let prova = 0; ; prova++) {
     const { sha, remoto } = await leggiRemoto()
+    // scollegato durante l'attesa: la collezione non va riscritta sul dispositivo
+    if (!chiave.get()) return stato.set(SCOLLEGATO)
     const prima = testo(dati.get())
     const uniti = unisci(dati.get(), remoto)
     const mio = testo(uniti)

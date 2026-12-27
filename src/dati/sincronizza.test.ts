@@ -106,4 +106,14 @@ describe('sincronizzazione', () => {
     expect((await avvia(d({}))).stato).toBe('Chiave non valida o scaduta · da inviare')
     expect(memoria.get('daInviare')).toBe('1')
   })
+  it('se si scollega durante l\'attesa non riscrive la collezione sul dispositivo', async () => {
+    file = inFile(d({ 1: [1, 1] }))
+    const vera = fetch
+    vi.stubGlobal('fetch', async (u: string, o: RequestInit) => {
+      memoria.delete('chiave')
+      return vera(u, o)
+    })
+    expect((await avvia()).stato).toBe('Solo qui · Collega')
+    expect(memoria.has('manga')).toBe(false)
+  })
 })
