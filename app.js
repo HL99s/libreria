@@ -4,10 +4,11 @@ const API='https://api.github.com/repos/HL99s/libreria-dati', FILE=API+'/content
 const $=id=>document.getElementById(id)
 
 // ---- dati ----
-// serie[id] = {titolo, altri (altri titoli, per la ricerca), usciti, prossima, conclusa, segui, eliminata, t, vol, ed, cerca}
+// serie[id] = {titolo, altri (altri titoli, per la ricerca), editore, aggiunta (AAAA-MM-GG), cop, copOr, usciti, prossima, conclusa, segui, eliminata, t, vol, ed, cerca}
 //  vol   {numero: [0/1, t]}               volumi in edizione regular
 //  ed    {"numero|etichetta": [0/1, t]}   altre edizioni; senza numero sono gli extra (fanbook, artbook...)
 //  cerca {"numero|etichetta": [0/1, t]}   edizioni da comprare
+// cop = nome del file in copertine/ nel repository dei dati; copOr = copertina dell'edizione originale, da sostituire
 // segui = la sto completando: i volumi mancanti vanno da soli in "Da comprare"
 // t = momento della modifica: serve a unire le modifiche fatte su dispositivi diversi.
 let dati=leggi()
@@ -139,6 +140,42 @@ $('sync').addEventListener('click',()=>{
 addEventListener('online',sincronizza)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden||localStorage.getItem('daInviare'))sincronizza()})
 
+// ---- copertine ----
+// Stanno nel repository privato e se ne tiene una copia sul dispositivo. Un file non cambia mai: una copertina nuova ha un nome nuovo.
+const immagini=new Map,inArrivo=new Set
+const depCopertine=()=>caches.open('copertine')
+const urlCopertina=nome=>API+'/contents/copertine/'+nome
+function mostraCopertina(nome,blob){
+ immagini.set(nome,URL.createObjectURL(blob))
+ for(const n of document.querySelectorAll('[data-cop]'))if(n.dataset.cop===nome)n.replaceChildren(el('img',{src:immagini.get(nome),alt:''}))
+ const s=inModifica&&dati.serie[inModifica];if(s&&s.cop===nome&&nuovaCopertina===null&&$('scheda').open)anteprima(s)}
+async function prendiCopertina(nome){
+ const dep=await depCopertine(),k='copertina/'+nome
+ let r=await dep.match(k)
+ if(!r){
+  if(!chiave())return
+  r=await fetch(urlCopertina(nome),{headers:{Authorization:'Bearer '+chiave(),Accept:'application/vnd.github.raw+json'}})
+  if(!r.ok)return
+  const b=await r.blob();r=new Response(b,{headers:{'Content-Type':'image/jpeg'}});await dep.put(k,r.clone())}
+ mostraCopertina(nome,new Blob([await r.arrayBuffer()],{type:'image/jpeg'}))}
+// scarica quelle che mancano, quattro alla volta
+async function caricaCopertine(){
+ const coda=elenco().map(([,s])=>s.cop).filter(n=>n&&!immagini.has(n)&&!inArrivo.has(n));coda.forEach(n=>inArrivo.add(n))
+ await Promise.all([0,1,2,3].map(async()=>{for(let n;n=coda.shift();){try{await prendiCopertina(n)}catch{}inArrivo.delete(n)}}))}
+function copertina(s){
+ const src=s.cop&&immagini.get(s.cop)
+ return el('span',{class:'cop','data-cop':s.cop||null,'aria-hidden':'true'},src?el('img',{src,alt:''}):s.titolo[0])}
+// riduce la foto scelta a 400 pixel di larghezza
+async function riduci(file){
+ const b=await createImageBitmap(file),l=Math.min(400,b.width),c=el('canvas',{width:l,height:Math.round(b.height*l/b.width)})
+ c.getContext('2d').drawImage(b,0,0,c.width,c.height)
+ return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('immagine')),'image/jpeg',.85))}
+async function inviaCopertina(id,blob){
+ const nome=id+'-'+Date.now().toString(36)+'.jpg';let t='';for(const b of new Uint8Array(await blob.arrayBuffer()))t+=String.fromCharCode(b)
+ const r=await chiama(urlCopertina(nome),{method:'PUT',body:JSON.stringify({message:'Aggiunge una copertina',content:btoa(t)})})
+ if(!r.ok)throw new Errore('Copertina non inviata ('+r.status+')')
+ await(await depCopertine()).put('copertina/'+nome,new Response(blob,{headers:{'Content-Type':'image/jpeg'}}));mostraCopertina(nome,blob);return nome}
+
 // ---- schermate ----
 function el(tag,attr={},...figli){
  const n=document.createElement(tag)
@@ -154,15 +191,15 @@ const haSpeciali=s=>attive(s.ed).some(k=>k[0]!=='|')
 const FILTRI={complete:['Complete',completa],speciali:['Con speciali',haSpeciali],uno:['Un solo volume',s=>possedute(s).length===1],manga:['Manga',s=>!novel(s)],novel:['Novel',novel]}
 const filtri=new Set
 const ultima=s=>Math.max(s.t,...MAPPE.flatMap(m=>Object.values(s[m]||{}).map(v=>v[1])))
-const ORDINI={titolo:null,volumi:(a,b)=>possedute(b[1]).length-possedute(a[1]).length,recenti:(a,b)=>ultima(b[1])-ultima(a[1])}
+const ORDINI={titolo:null,volumi:(a,b)=>possedute(b[1]).length-possedute(a[1]).length,recenti:(a,b)=>ultima(b[1])-ultima(a[1]),aggiunta:(a,b)=>(b[1].aggiunta||'').localeCompare(a[1].aggiunta||'')}
 let ordine=localStorage.getItem('ordine');if(!(ordine in ORDINI))ordine='titolo'
 // ogni parola deve trovarsi nei titoli o nelle edizioni, possedute o da comprare
 const parole=()=>norm($('cerca').value).split(/\s+/).filter(Boolean)
 const etichetteTutte=s=>[...attive(s.ed),...attive(s.cerca)].map(dividi)
-function trovata(s,p){const t=norm([s.titolo,s.altri||'',...etichetteTutte(s).map(([,e])=>e)].join(' '));return p.every(x=>t.includes(x))}
+function trovata(s,p){const t=norm([s.titolo,s.altri||'',s.editore||'',...etichetteTutte(s).map(([,e])=>e)].join(' '));return p.every(x=>t.includes(x))}
 // edizioni che spiegano perche' la serie e' stata trovata
 function trovate(s,p){
- const t=norm(s.titolo+' '+(s.altri||'')),resto=p.filter(x=>!t.includes(x));if(!resto.length)return ''
+ const t=norm([s.titolo,s.altri||'',s.editore||''].join(' ')),resto=p.filter(x=>!t.includes(x));if(!resto.length)return ''
  const l=attive(s.ed).map(dividi).filter(([,e])=>resto.some(x=>norm(e).includes(x))).map(([n,e])=>(n?n+' ':'')+e)
  return l.slice(0,3).join(', ')+(l.length>3?'…':'')}
 function strumenti(quante){
@@ -193,11 +230,13 @@ function riepilogo(){
   const giorno=new Date(t).toLocaleDateString('sv'),k=giorno+s.titolo,g=gruppi.get(k)||{s,giorno,t:0,n:new Set};g.t=Math.max(g.t,t);g.n.add(n);gruppi.set(k,g)}
  const recenti=[...gruppi.values()].sort((a,b)=>b.t-a.t).slice(0,5)
  const top=l.map(s=>[s.titolo,possedute(s).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
+ const editori=new Map;for(const x of l)if(x.editore)editori.set(x.editore,(editori.get(x.editore)||0)+1)
  const edizioniUsate=[...conta].filter(x=>x[1]).sort((a,b)=>(a[0]==='Altre')-(b[0]==='Altre')||b[1]-a[1])
  return[
   el('section',{class:'dati'},dato(l.length,'serie'),dato(somma(s=>possedute(s).length),'volumi diversi'),dato(regular+speciali.length,'copie in tutto'),
    dato(speciali.length,'edizioni speciali'),dato(l.filter(completa).length,'serie complete'),dato(somma(s=>daComprare(s).length),'da comprare')),
   edizioniUsate.length?barre('Copie per edizione',edizioniUsate):null,
+  editori.size?barre('Serie per editore',[...editori].sort((a,b)=>b[1]-a[1])):null,
   top.length?barre('Serie con più volumi',top):null,
   recenti.length?el('section',{class:'serie riquadro'},el('h2',{},'Ultimi aggiunti'),el('ul',{class:'recenti'},...recenti.map(g=>
    el('li',{},el('b',{},g.s.titolo+' '+inTesto([...g.n].sort((a,b)=>a-b))),el('small',{},data(g.giorno)))))):null].filter(Boolean)}
@@ -211,8 +250,9 @@ function cartaCollezione(id,s,apri,perche){
  if(conta){const i=el('i');i.style.width=(u?p.length/u*100:0)+'%';barra=el('span',{class:'barra'},i)}
  const numeri=s.segui?Array.from({length:u},(_,i)=>i+1):p
  return el('article',{class:'serie'},
-  el('button',{class:'testa','data-k':id,'aria-expanded':apri,click:()=>{aperta=apri?'':id;disegna()}},
-   el('b',{},s.titolo),el('span',{},conta?p.length+'/'+u:String(p.length)),el('small',{},note),barra),
+  el('button',{class:'testa con-cop','data-k':id,'aria-expanded':apri,click:()=>{aperta=apri?'':id;disegna()}},
+   copertina(s),el('b',{},s.titolo),el('span',{},conta?p.length+'/'+u:String(p.length)),el('small',{},note),barra),
+  apri&&(s.editore||s.aggiunta)?el('p',{class:'dettagli'},[s.editore,s.aggiunta&&'in libreria dal '+data(s.aggiunta)].filter(Boolean).join(' · ')):null,
   apri?el('div',{class:'volumi'},...numeri.map(n=>{const e=edizioni(s,n),sp=e.some(x=>x!==REG)
    return el('button',{'data-k':id+'/'+n,class:!e.length?null:sp?(e.includes(REG)?'ho speciale':'ho solo'):'ho','aria-label':'Volume '+n+': '+(e.join(', ')||'mancante'),click:()=>apriVolume(id,n)},String(n))}),
    el('button',{'data-k':id+'/+',class:'altro','aria-label':'Aggiungi un volume',click:()=>apriVolume(id,null)},'+')):null,
@@ -231,7 +271,7 @@ function disegna(){
   vuoto=q||filtri.size?'Nessuna serie trovata'+(filtri.size?' con questi filtri.':'.'):'Nessuna serie. Aggiungi la prima con "+ Serie".'
  }else if(vista==='comprare'){
   carte=l.filter(([,s])=>daComprare(s).length).map(([id,s])=>{const c=daComprare(s)
-   return el('article',{class:'serie'},el('div',{class:'testa'},el('b',{},s.titolo),el('span',{},String(c.length))),
+   return el('article',{class:'serie'},el('div',{class:'testa con-cop'},copertina(s),el('b',{},s.titolo),el('span',{},String(c.length))),
     el('div',{class:'volumi compra'},...c.map(([n,e])=>el('button',{'data-k':id+'/'+n+'/'+e,'aria-label':'Segna comprato: volume '+n+' '+e,click:()=>comprato(id,n,e)},n+(e===REG?'':' '+e)))))})
   vuoto='Niente da comprare. Per aggiungere un volume, aprilo dalla collezione.'
  }else if(vista==='riepilogo'){carte=riepilogo();vuoto=''
@@ -239,10 +279,12 @@ function disegna(){
   carte=l.filter(([,s])=>s.prossima>oggi()).sort((a,b)=>a[1].prossima.localeCompare(b[1].prossima)).map(([id,s])=>
    el('article',{class:'serie'},el('button',{class:'testa','data-k':id,click:()=>modifica(id)},el('b',{},s.titolo+' '+(s.usciti+1)),el('small',{},data(s.prossima)))))
   vuoto='Nessuna uscita in programma. La data si inserisce da "Modifica serie".'}
+ document.querySelector('[data-vista=uscite]').hidden=vista!=='uscite'&&!elenco().some(([,s])=>s.prossima>oggi())
  $('cerca').hidden=vista==='riepilogo';strumenti(l.length)
  $('lista').replaceChildren(...(carte.length?carte:[el('p',{class:'vuoto'},vuoto)]))
  for(const b of document.querySelectorAll('nav button'))b.dataset.vista===vista?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')
- if(fuoco){const b=[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===fuoco);if(b)b.focus({preventScroll:true})}}
+ if(fuoco){const b=[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===fuoco);if(b)b.focus({preventScroll:true})}
+ caricaCopertine()}
 
 let timerAvviso
 function avviso(t,annulla){
@@ -254,11 +296,32 @@ document.querySelector('nav').addEventListener('click',e=>{const v=e.target.data
 $('cerca').addEventListener('input',()=>{aperta=null;disegna()})
 
 // ---- aggiungi e modifica ----
+let apertura=0 // cambia a ogni apertura della scheda: chi aspettava per quella di prima si ferma
+let nuovaCopertina=null // null = invariata, false = tolta, altrimenti l'immagine scelta
+function anteprima(s){
+ const src=nuovaCopertina?URL.createObjectURL(nuovaCopertina):nuovaCopertina===null&&s&&s.cop&&immagini.get(s.cop)
+ $('anteprima').replaceChildren(src?el('img',{src,alt:'Copertina'}):'?')
+ $('togliCopertina').hidden=!src
+ $('notaCopertina').textContent=!chiave()?'Per cambiarla collega GitHub.':nuovaCopertina===null&&s&&s.cop&&s.copOr?'È quella dell\'edizione originale: puoi sostituirla con una foto.':''
+ $('scegliCopertina').hidden=!chiave()}
+$('file').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return
+ const mia=apertura;let b=null;$('salva').disabled=true
+ try{b=await riduci(f)}catch{}
+ if(mia!==apertura)return
+ $('salva').disabled=false;$('erroreSerie').textContent=b?'':'Non riesco a leggere questa immagine.'
+ if(b)nuovaCopertina=b
+ anteprima(inModifica&&dati.serie[inModifica])})
+$('togliCopertina').addEventListener('click',()=>{nuovaCopertina=false;anteprima(null)})
 function modifica(id){
  inModifica=id;const s=id&&dati.serie[id],passata=s&&s.prossima&&s.prossima<=oggi()
  $('titoloScheda').textContent=s?'Modifica serie':'Nuova serie'
  $('titolo').value=s?s.titolo:$('cerca').value.trim()
  $('altri').value=s&&s.altri||''
+ $('editore').value=s&&s.editore||'';$('aggiunta').value=s?s.aggiunta||'':oggi()
+ $('editori').replaceChildren(...[...new Set(elenco().map(([,x])=>x.editore).filter(Boolean))].sort().map(value=>el('option',{value})))
+ apertura++;$('salva').disabled=false;$('salva').textContent='Salva'
+ nuovaCopertina=null;anteprima(s)
  $('usciti').value=s&&(s.usciti||passata)?usciti(s):''
  $('posseduti').value=s?inTesto(regolari(s)):''
  $('extra').value=s?etichette(s.ed,'').join(', '):''
@@ -267,16 +330,25 @@ function modifica(id){
  $('elimina').hidden=!s;$('erroreSerie').textContent='';$('scheda').showModal()}
 $('nuova').addEventListener('click',()=>modifica(null))
 $('annulla').addEventListener('click',()=>$('scheda').close())
-$('fSerie').addEventListener('submit',e=>{
+$('fSerie').addEventListener('submit',async e=>{
  e.preventDefault()
+ if($('salva').disabled)return
  const titolo=$('titolo').value.trim(),poss=daTesto($('posseduti').value),err=t=>{$('erroreSerie').textContent=t}
  if(!titolo)return err('Scrivi il titolo.')
  if(!poss)return err('Scrivi i volumi così: 1-12, 14')
  if(elenco().some(([id,s])=>id!==inModifica&&norm(s.titolo)===norm(titolo)))return err('Questa serie c\'è già.')
  const id=inModifica||Date.now().toString(36)+Math.random().toString(36).slice(2,6)
+ let cop
+ if(nuovaCopertina){
+  const mia=apertura;$('salva').disabled=true;$('salva').textContent='Invio…'
+  try{cop=await inviaCopertina(id,nuovaCopertina)}catch(x){if(mia===apertura)err((x instanceof Errore?x.message:'Copertina non inviata')+'. Riprova, oppure annulla.')}
+  if(mia!==apertura)return
+  $('salva').disabled=false;$('salva').textContent='Salva'
+  if(!cop||!$('scheda').open)return}
  const v=dati.serie[id]||{vol:{}},n=+$('usciti').value
- const x={...v,titolo,altri:$('altri').value.trim(),usciti:n?Math.max(n,...poss):0,prossima:$('prossima').value,conclusa:$('conclusa').checked,segui:$('segui').checked,eliminata:false,t:dopo(v.t)}
+ const x={...v,titolo,altri:$('altri').value.trim(),editore:$('editore').value.trim(),aggiunta:$('aggiunta').value,usciti:n?Math.max(n,...poss):0,prossima:$('prossima').value,conclusa:$('conclusa').checked,segui:$('segui').checked,eliminata:false,t:dopo(v.t)}
  delete x.ferma
+ if(nuovaCopertina!==null){delete x.copOr;if(cop)x.cop=cop;else delete x.cop}
  for(const k of new Set([...poss,...regolari(v)]))metti(x,'vol',k,poss.has(k))
  const extra=daElenco($('extra').value)
  for(const e of new Set([...extra,...etichette(v.ed,'')]))metti(x,'ed','|'+e,extra.includes(e))
@@ -291,6 +363,8 @@ let volume=null
 function apriVolume(id,n){
  const s=dati.serie[id];volume={id,n}
  $('titoloVolume').textContent=s.titolo+(n?' '+n:'')
+ const quando=n?[s.vol[n],...Object.keys(s.ed||{}).filter(k=>dividi(k)[0]===String(n)).map(k=>s.ed[k])].filter(v=>v&&v[0]).map(v=>v[1]):[]
+ $('quando').textContent=quando.length?'In libreria dal '+data(new Date(Math.min(...quando)).toLocaleDateString('sv')):''
  $('rigaNumero').hidden=!!n;$('numero').required=!n;$('numero').value=''
  $('ho').value=n?edizioni(s,n).join(', '):REG;$('voglio').value=n?etichette(s.cerca,n).join(', '):''
  scelte();$('schedaVolume').showModal()}
