@@ -93,9 +93,6 @@ const possiedi = (s: Serie, n: number, e: string, si: boolean) =>
 export function compra(s: Serie, n: number, e: string) {
   return metti(possiedi(s, n, e, true), 'cerca', n + '|' + e, false)
 }
-/** Mette un volume tra quelli da comprare. */
-export const daPrendere = (s: Serie, n: number) => metti(s, 'cerca', n + '|' + REGULAR, true)
-
 /**
  * Annulla la modifica che ha portato i volumi da `prima` a `dopo_`. Tocca solo quelli cambiati e con un momento nuovo:
  * rimettere la serie di prima cancellerebbe ciò che è arrivato nel frattempo, e un altro dispositivo la rifarebbe.

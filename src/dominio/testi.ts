@@ -51,7 +51,5 @@ export function daElenco(t: string): string[] {
   return [...v.values()]
 }
 
-// "l'8" e "l'11", perché si leggono con una vocale all'inizio; gli altri "il 5"
-const conVocale = (n: number) => /^(1|11|8|8\d|8\d\d)$/.test(String(n))
-export const ilNumero = (n: number) => (conVocale(n) ? "l'" : 'il ') + n
-export const alNumero = (n: number) => (conVocale(n) ? "all'" : 'al ') + n
+/** "al 5", ma "all'8" e "all'11", perché si leggono con una vocale all'inizio. */
+export const alNumero = (n: number) => (/^(1|11|8|8\d|8\d\d)$/.test(String(n)) ? "all'" : 'al ') + n

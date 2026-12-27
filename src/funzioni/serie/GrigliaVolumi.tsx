@@ -1,9 +1,8 @@
 import { Button, Title, UnstyledButton } from '@mantine/core'
 import { IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
 import { completa, daComprare, edizioni, possedute, ultimo } from '../../dominio/serie'
-import { ilNumero } from '../../dominio/testi'
 import { REGULAR, type Serie } from '../../dominio/tipi'
-import { compraVolume, segnaVolume } from './azioni'
+import { segnaVolume } from './azioni'
 import stile from './GrigliaVolumi.module.css'
 
 interface Props {
@@ -117,15 +116,6 @@ export function GrigliaVolumi({ id, serie: s, apri }: Props) {
         </section>
       )}
       <div className={stile.azioni}>
-        {!completa(s) && (
-          <Button
-            variant="default"
-            leftSection={<IconShoppingBag size={18} aria-hidden="true" />}
-            onClick={() => compraVolume(id, fine + 1)}
-          >
-            {`Metti ${ilNumero(fine + 1)} in "Da comprare"`}
-          </Button>
-        )}
         <Button variant="default" onClick={() => apri('altro')}>
           Scegli volume ed edizione
         </Button>

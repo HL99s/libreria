@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daElenco, daTesto, inTesto, ilNumero } from './testi'
+import { daElenco, daTesto, inTesto, alNumero } from './testi'
 
 describe('testi', () => {
   it('legge e scrive gli intervalli', () => {
@@ -13,15 +13,15 @@ describe('testi', () => {
     expect(daElenco('variant,  box |x, Variant,')).toEqual(['Variant', 'Box x'])
   })
   it("l'articolo davanti ai numeri", () => {
-    expect([1, 5, 8, 11, 18, 80, 88, 108].map(ilNumero)).toEqual([
-      "l'1",
-      'il 5',
-      "l'8",
-      "l'11",
-      'il 18',
-      "l'80",
-      "l'88",
-      'il 108',
+    expect([1, 5, 8, 11, 18, 80, 88, 108].map(alNumero)).toEqual([
+      "all'1",
+      'al 5',
+      "all'8",
+      "all'11",
+      'al 18',
+      "all'80",
+      "all'88",
+      'al 108',
     ])
   })
 })
