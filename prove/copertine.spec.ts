@@ -2,14 +2,6 @@ import { apri, apriSerie, cerca, expect, modificaSerie, schede, sincronizzata, t
 
 test.beforeEach(({ page }) => apri(page))
 
-test('si scaricano una volta sola', async ({ page, github }) => {
-  await expect(schede(page).locator('img')).toHaveCount(2)
-  await page.reload()
-  await expect(schede(page).locator('img')).toHaveCount(2)
-  expect(github.scaricate).toBe(2)
-  await expect(schede(page).filter({ hasText: 'Bosco' }).locator('[aria-hidden]').first()).toHaveText('B')
-})
-
 test('si sostituiscono e si tolgono', async ({ page, github }) => {
   let f = await modificaSerie(page, 'eco')
   const file = page.locator('#file')

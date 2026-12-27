@@ -30,4 +30,6 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 ## Pubblicazione
 A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica. Quindi: lavorare in un ramo e unire a `main` solo quando l'utente ha dato l'ok.
 
+Nelle finestre private di Playwright WebKit svuota la cache a ogni ricarica: le prove che la riguardano usano un profilo normale (`prove/copia-copertine.spec.ts`).
+
 Su Windows WebKit non parte (lo blocca Smart App Control, da non disattivare): in locale il telefono è simulato con Chrome.
