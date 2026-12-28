@@ -4,6 +4,7 @@ import { CampoCopertina, useSceltaCopertina } from '../../comuni/CampoCopertina'
 import { useOggetti } from '../../comuni/collezione'
 import { Conferma } from '../../comuni/Conferma'
 import { Finestra, Fondo } from '../../comuni/Finestra'
+import { usePc } from '../../comuni/schermo'
 import { campiOggetto, gruppi, PAROLE, salvaOggetto, uguale, type CampiOggetto } from '../../dominio/oggetti'
 import { oggi } from '../../dominio/testi'
 import type { TipoOggetto } from '../../dominio/tipi'
@@ -22,6 +23,8 @@ interface Props {
 export function ModuloOggetto({ id, tipo, chiudi }: Props) {
   const parole = PAROLE[tipo]
   const voci = useOggetti(tipo)
+  // su iPhone il fuoco all'apertura fa scorrere il modulo e nasconde il nome del campo
+  const pc = usePc()
   // com'era all'apertura: al salvataggio si applicano solo le differenze
   const [aperto] = useState(() => (id ? dati.get().oggetti?.[id] : undefined))
   const [iniziali] = useState<CampiOggetto>(() => ({ ...campiOggetto(aperto), ...(!aperto && { aggiunta: oggi() }) }))
@@ -71,7 +74,7 @@ export function ModuloOggetto({ id, tipo, chiudi }: Props) {
         <Stack>
           <TextInput
             label="Nome"
-            data-autofocus={id ? undefined : true}
+            data-autofocus={(pc && !id) || undefined}
             maxLength={120}
             error={errore}
             {...testo('nome')}

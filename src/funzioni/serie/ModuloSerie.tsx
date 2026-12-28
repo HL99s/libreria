@@ -4,6 +4,7 @@ import { CampoCopertina, useSceltaCopertina } from '../../comuni/CampoCopertina'
 import { Conferma } from '../../comuni/Conferma'
 import { Finestra, Fondo } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
+import { usePc } from '../../comuni/schermo'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
 import { norm, oggi } from '../../dominio/testi'
 import { conTipo, senzaTipo, tipoDi, type Tipo } from '../../dominio/tipo'
@@ -34,6 +35,8 @@ interface Props {
 /** Dati di una serie. Volumi ed extra non sono qui: si segnano dalla pagina della serie. */
 export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', chiudi, suCreata, suElimina }: Props) {
   const voci = useVoci()
+  // su iPhone il fuoco all'apertura fa scorrere il modulo e nasconde il nome del campo
+  const pc = usePc()
   // la serie com'era all'apertura: al salvataggio si applicano solo le differenze
   const [aperta] = useState(() => (id ? dati.get().serie[id] : undefined))
   const [iniziali] = useState<CampiSerie>(() => {
@@ -80,7 +83,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
         <Stack>
           <TextInput
             label="Titolo"
-            data-autofocus
+            data-autofocus={pc || undefined}
             maxLength={120}
             autoComplete="off"
             value={campi.titolo}

@@ -32,6 +32,7 @@ export function Finestra({ titolo, chiudi, modulo = false, coperta = false, ferm
       closeOnEscape={!coperta}
       fullScreen={piena}
       title={titolo}
+      classNames={{ content: stile.contenuto }}
       styles={{
         title: { fontWeight: 750, fontSize: 20 },
         // misura fissa: ciò che compare mentre si compila scorre dentro, senza spostare la finestra

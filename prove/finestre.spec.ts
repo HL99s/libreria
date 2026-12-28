@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test'
-import { apri, apriSerie, expect, modificaSerie, test } from './base'
+import { apri, apriSerie, collezioneAperta, expect, modificaSerie, test } from './base'
 
 // Una finestra che cambia misura mentre la si usa sposta i pulsanti sotto il dito.
 async function misura(l: Locator) {
@@ -81,4 +81,40 @@ test('la scheda della serie resta della stessa misura', async ({ page }) => {
   expect.soft(await misura(f), 'errore').toBe(m)
   await f.getByRole('button', { name: 'Togli', exact: true }).click()
   expect.soft(await misura(f), 'copertina').toBe(m)
+})
+
+// Su iPhone il fuoco dato mentre la finestra si apre la fa scorrere, e il nome del campo finisce sotto l'intestazione.
+test('aprendo un modulo sul telefono nessun campo ha già il fuoco', async ({ page }, info) => {
+  const pc = info.project.name === 'pc' // lì fa risparmiare un clic
+  await page.getByRole('button', { name: 'Aggiungi serie' }).click()
+  let f = page.getByRole('dialog', { name: 'Aggiungi serie' })
+  await misura(f)
+  const titolo = f.getByLabel('Titolo', { exact: true })
+  await (pc ? expect(titolo) : expect(titolo).not).toBeFocused()
+  await expect(f.getByText('Titolo', { exact: true })).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await collezioneAperta(page, 'Funko Pop')
+  await page.getByRole('button', { name: 'Aggiungi Funko' }).click()
+  f = page.getByRole('dialog', { name: 'Aggiungi Funko' })
+  await misura(f)
+  await (pc ? expect(f.getByLabel('Nome')) : expect(f.getByLabel('Nome')).not).toBeFocused()
+})
+
+test('un campo portato in vista mostra anche il suo nome', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 420 }) // quanto resta con la tastiera aperta
+  await page.getByRole('button', { name: 'Aggiungi serie' }).click()
+  const f = page.getByRole('dialog', { name: 'Aggiungi serie' })
+  await misura(f)
+  for (const nome of ['Editore', 'Titolo']) {
+    const campo = f.getByLabel(nome, { exact: true })
+    const testa = (await f.locator('header').boundingBox())!
+    // il campo si vede appena sotto l'intestazione, che ne copre il nome
+    const y = (await campo.boundingBox())!.y - testa.y - testa.height
+    await f.evaluate((e, d) => e.scrollBy(0, d), y)
+    await campo.focus()
+    const etichetta = (await f.getByText(nome, { exact: true }).boundingBox())!
+    const pulsante = (await f.getByRole('button', { name: 'Aggiungi', exact: true }).boundingBox())!
+    expect.soft(etichetta.y, nome).toBeGreaterThanOrEqual(testa.y + testa.height)
+    expect.soft(etichetta.y + etichetta.height, nome).toBeLessThan(pulsante.y)
+  }
 })
