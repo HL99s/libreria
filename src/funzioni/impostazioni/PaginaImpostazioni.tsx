@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Button, SegmentedControl, Text, Title, useMantineColorScheme, type MantineColorScheme } from '@mantine/core'
 import { useEsci } from '../../comuni/accesso'
+import { aggiorna, nuovaVersione } from '../../servizi/aggiornamento'
 import { useDeposito } from '../../servizi/deposito'
 import { collegato } from '../../servizi/dispositivo'
 import { chiaveDaRifare, sincronizza, stato } from '../../servizi/sincronizza'
@@ -9,6 +10,7 @@ import { Scollega } from './Scollega'
 
 export function PaginaImpostazioni() {
   const scritta = useDeposito(stato)
+  const daAggiornare = useDeposito(nuovaVersione)
   const esci = useEsci()
   // senza keepTransitions inserirebbe un <style>, che la CSP blocca
   const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true })
@@ -19,6 +21,12 @@ export function PaginaImpostazioni() {
       <Title order={1} mb="lg">
         Impostazioni
       </Title>
+      {/* per chi ha scelto "Più tardi" */}
+      {daAggiornare && (
+        <Voce titolo="Nuova versione" testo="È pronta una nuova versione di Libreria.">
+          <Button onClick={aggiorna}>Aggiorna</Button>
+        </Voce>
+      )}
       <Voce
         titolo="Sincronizzazione"
         testo={

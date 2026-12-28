@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { collezione, expect, schede, test } from './base'
+import { apriSerie, collezione, expect, schede, test, vista } from './base'
 
 const TIPI: Record<string, string> = {
   '.html': 'text/html',
@@ -81,13 +81,46 @@ test('non installa una pagina rimasta alla versione precedente', async ({ page }
   await expect(page.getByRole('button', { name: 'Aggiorna' })).toBeVisible()
 })
 
+test('la nuova versione aspetta che si chiudano le altre finestre e si può rimandare', async ({ page }) => {
+  await apriVersioneUno(page)
+  await apriSerie(page, 'alba')
+  const popup = page.getByRole('dialog', { name: 'Nuova versione' })
+  const altra = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
+  await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
+  await expect(altra).toBeVisible()
+  versione = 2
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update())
+  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())!.waiting)
+  await page.waitForTimeout(300)
+  await expect(popup).toBeHidden()
+  await altra.getByLabel('Numero del volume').press('Escape')
+  await expect(altra).toBeHidden()
+  await expect(popup).toBeVisible()
+  // un tocco fuori non la chiude
+  await page.mouse.click(5, 5)
+  await page.waitForTimeout(300)
+  await expect(popup).toBeVisible()
+
+  await popup.getByRole('button', { name: 'Più tardi' }).click()
+  await expect(popup).toBeHidden()
+  await vista(page, 'Impostazioni')
+  await expect(page.getByRole('button', { name: 'Aggiorna' })).toBeVisible()
+  await expect(popup).toBeHidden()
+  // alla prossima apertura si ripropone
+  await page.reload()
+  await expect(popup).toBeVisible()
+  await popup.getByRole('button', { name: 'Più tardi' }).click()
+  await page.getByRole('button', { name: 'Aggiorna' }).click()
+  await expect(page).toHaveTitle('Seconda')
+})
+
 test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
   await apriVersioneUno(page)
   await page.evaluate(() => caches.open('copertine'))
 
   versione = 2
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update())
-  const aggiorna = page.getByRole('button', { name: 'Aggiorna' })
+  const aggiorna = page.getByRole('dialog', { name: 'Nuova versione' }).getByRole('button', { name: 'Aggiorna' })
   await expect(aggiorna).toBeVisible()
   await expect(page).toHaveTitle('Libreria')
   await aggiorna.click()

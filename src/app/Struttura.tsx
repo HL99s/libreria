@@ -43,7 +43,6 @@ export function Struttura() {
         </Link>
       </nav>
       <main className={stile.pagina}>
-        <NuovaVersione />
         {/* sul telefono la scritta non c'è sempre: compare solo quando serve fare qualcosa */}
         {errore && !senzaRete && pathname !== '/impostazioni' && (
           <div className={`${stile.riquadro} ${stile.problema}`} role="status">
@@ -62,6 +61,7 @@ export function Struttura() {
         </div>
       )}
       <Messaggi />
+      <NuovaVersione />
       <ScrollRestoration />
     </div>
   )
