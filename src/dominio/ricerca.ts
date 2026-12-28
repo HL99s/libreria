@@ -1,4 +1,4 @@
-import { attive, completa, dividi, haSpeciali, novel, possedute, seguita } from './serie'
+import { attive, completa, copie, dividi, haSpeciali, novel, possedute, seguita } from './serie'
 import { norm } from './testi'
 import { MAPPE, type Serie, type Voce } from './tipi'
 
@@ -31,7 +31,7 @@ export const ORDINI = {
   titolo: { nome: 'per titolo', confronta: null },
   volumi: {
     nome: 'per numero di volumi',
-    confronta: (a: Serie, b: Serie) => possedute(b).length - possedute(a).length,
+    confronta: (a: Serie, b: Serie) => copie(b) - copie(a),
   },
   recenti: { nome: 'per ultima modifica', confronta: (a: Serie, b: Serie) => ultima(b) - ultima(a) },
   aggiunta: {

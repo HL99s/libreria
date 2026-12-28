@@ -13,11 +13,13 @@
 .nuovo { border-style: dashed; border-color: var(--tenue); background: none; }
 .segno { position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; }
 .voglio { right: auto; left: 4px; }
-.speciali { margin-top: 20px; }
-.speciali dl { margin: 6px 0 0; display: grid; gap: 4px; }
-.speciali dl div { display: grid; grid-template-columns: 32px 1fr; }
-.speciali dt { font-weight: 700; color: var(--speciale-testo); font-variant-numeric: tabular-nums; }
-.speciali dd { margin: 0; overflow-wrap: anywhere; }
+/* gli extra stanno accanto alle edizioni speciali; sul telefono non c'è spazio e vanno sotto */
+.elenchi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px 32px; margin-top: 20px; }
+.elenchi dl, .elenchi ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.elenchi li { overflow-wrap: anywhere; }
+.elenchi dl div { display: grid; grid-template-columns: 32px 1fr; }
+.elenchi dt { font-weight: 700; color: var(--speciale-testo); font-variant-numeric: tabular-nums; }
+.elenchi dd { margin: 0; overflow-wrap: anywhere; }
 .legenda { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--tenue); }
 .legenda li { display: flex; align-items: center; gap: 7px; }
 .legenda .volume { width: 18px; height: 20px; border-radius: 3px; }

@@ -1,8 +1,9 @@
-import { attive, completa, daComprare, dividi, possedute, regolari } from './serie'
+import { attive, completa, copie, daComprare, dividi, extraContati, possedute, regolari } from './serie'
 import { giorno, norm } from './testi'
 import { REGULAR, type Serie } from './tipi'
 
 const ALTRE = 'Altre'
+const EXTRA = 'Extra'
 const GRUPPI: [string, RegExp][] = [
   ['Variant', /^variant/],
   ['Limited', /^limited/],
@@ -51,15 +52,15 @@ export function riepilogo(l: Serie[]) {
     .flatMap((s) => attive(s.ed).map(dividi))
     .filter(([n]) => n)
     .map(([, e]) => GRUPPI.find(([, x]) => x.test(norm(e)))?.[0] || ALTRE)
-  const ordineGruppi = [REGULAR, ...GRUPPI.map(([g]) => g), ALTRE]
+  const ordineGruppi = [REGULAR, ...GRUPPI.map(([g]) => g), EXTRA, ALTRE]
   return {
     serie: l.length,
     volumi: somma((s) => possedute(s).length),
-    copie: regular + speciali.length,
+    copie: somma(copie),
     speciali: speciali.length,
     complete: l.filter(completa).length,
     comprare: somma((s) => daComprare(s).length),
-    edizioni: [[REGULAR, regular] as Riga, ...conta(speciali)]
+    edizioni: [[REGULAR, regular] as Riga, ...conta(speciali), [EXTRA, somma((s) => extraContati(s).length)] as Riga]
       .filter((x) => x[1])
       .sort((a, b) => ordineGruppi.indexOf(a[0]) - ordineGruppi.indexOf(b[0]))
       .sort((a, b) => +(a[0] === ALTRE) - +(b[0] === ALTRE) || perValore(a, b)),

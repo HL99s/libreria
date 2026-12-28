@@ -5,7 +5,7 @@ import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { completa, etichette, mancanti, possedute, ultimo } from '../../dominio/serie'
+import { completa, mancanti, possedute, ultimo } from '../../dominio/serie'
 import { alNumero, dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
@@ -47,7 +47,6 @@ export function PaginaSerie() {
       </>
     )
 
-  const extra = etichette(s.ed, '')
   // con un indirizzo aperto direttamente non c'è una pagina precedente a cui tornare
   const indietro = () => (key === 'default' ? vai('/') : vai(-1))
 
@@ -87,20 +86,12 @@ export function PaginaSerie() {
         <section className={stile.volumi} aria-label="Volumi">
           <GrigliaVolumi id={id} serie={s} apri={setVolume} aggiungi={() => setNuovo(true)} />
           <StatoSerie id={id} serie={s} />
-          <dl className={stile.dati}>
-            {extra.length > 0 && (
-              <>
-                <dt>Extra</dt>
-                <dd>{extra.join(', ')}</dd>
-              </>
-            )}
-            {s.aggiunta && (
-              <>
-                <dt>In libreria dal</dt>
-                <dd>{dataEstesa(s.aggiunta)}</dd>
-              </>
-            )}
-          </dl>
+          {s.aggiunta && (
+            <dl className={stile.dati}>
+              <dt>In libreria dal</dt>
+              <dd>{dataEstesa(s.aggiunta)}</dd>
+            </dl>
+          )}
         </section>
       </div>
       {volume !== null && (

@@ -24,6 +24,7 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi }: Props) {
   const speciali = possedute(s)
     .map((n): [number, string[]] => [n, edizioni(s, n)])
     .filter(([, e]) => e.some((x) => x !== REGULAR))
+  const extra = etichette(s.ed, '')
   const voluti = new Set(daComprare(s).map(([n]) => n))
   // si vedono anche quelli da comprare oltre l'ultimo posseduto
   const fine = ultimoSegnato(s)
@@ -97,20 +98,36 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi }: Props) {
           Manca
         </li>
       </ul>
-      {speciali.length > 0 && (
-        <section className={stile.speciali} aria-labelledby="speciali">
-          <Title order={2} size="h5" id="speciali">
-            Edizioni speciali
-          </Title>
-          <dl>
-            {speciali.map(([n, e]) => (
-              <div key={n}>
-                <dt>{n}</dt>
-                <dd>{e.join(', ')}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+      {(speciali.length > 0 || extra.length > 0) && (
+        <div className={stile.elenchi}>
+          {speciali.length > 0 && (
+            <section aria-labelledby="speciali">
+              <Title order={2} size="h5" id="speciali">
+                Edizioni speciali
+              </Title>
+              <dl>
+                {speciali.map(([n, e]) => (
+                  <div key={n}>
+                    <dt>{n}</dt>
+                    <dd>{e.join(', ')}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {extra.length > 0 && (
+            <section aria-labelledby="extra">
+              <Title order={2} size="h5" id="extra">
+                Extra
+              </Title>
+              <ul>
+                {extra.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
       <div className={stile.azioni}>
         <Button variant="default" onClick={aggiungi}>

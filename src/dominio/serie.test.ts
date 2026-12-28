@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { campi, serie } from './esempi'
-import { annullaVolumi, compra, completa, daComprare, mancanti, possedute, salvaSerie, togli } from './serie'
+import { annullaVolumi, compra, completa, copie, daComprare, mancanti, possedute, salvaSerie, togli } from './serie'
 import type { Serie } from './tipi'
 
 describe('serie', () => {
@@ -13,6 +13,18 @@ describe('serie', () => {
       [2, 'Regular'],
       [3, 'Regular'],
     ])
+  })
+  it('le copie contano ogni edizione e gli extra, ma non i box senza numero né ciò che è stato tolto', () => {
+    const ed: Serie['ed'] = { '1|Variant': [1, 1], '2|Limited': [1, 1], '3|Variant': [0, 1] }
+    const s = serie({ vol: { 1: [1, 1], 4: [0, 1] }, ed })
+    expect(possedute(s)).toEqual([1, 2])
+    expect(copie(s)).toBe(3)
+    const con = (...extra: string[]) =>
+      copie({ ...s, ed: { ...ed, ...Object.fromEntries(extra.map((e) => ['|' + e, [1, 1]])) } })
+    expect(con('Fanbook', 'Art works')).toBe(5)
+    expect(con('Box', 'Cofanetto vuoto', "Collector's Box")).toBe(3)
+    expect(con('Boxer artbook')).toBe(4)
+    expect(copie({ ...s, ed: { ...ed, '1|Variant box': [1, 1] } })).toBe(4)
   })
   it('una variant basta a completare', () => {
     expect(completa(serie({ conclusa: true, ed: { '1|Variant': [1, 1] } }))).toBe(true)

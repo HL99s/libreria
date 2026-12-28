@@ -18,4 +18,13 @@ describe('riepilogo', () => {
     })
     expect(r.recenti).toMatchObject([{ titolo: 'Città', volumi: [1] }])
   })
+  it('gli extra entrano nelle copie, tranne i box, e hanno la loro riga', () => {
+    const r = riepilogo([{ ...s, ed: { ...s.ed, '|Fanbook': [1, 7], '|Box': [1, 7] } }])
+    expect(r).toMatchObject({ volumi: 1, copie: 3, speciali: 1 })
+    expect(r.edizioni).toEqual([
+      ['Regular', 1],
+      ['Variant', 1],
+      ['Extra', 1],
+    ])
+  })
 })

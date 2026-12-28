@@ -17,7 +17,7 @@ test.beforeEach(({ page }) => apri(page))
 
 test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   const quante = page.locator('#quante')
-  await expect(quante).toHaveText('5 serie')
+  await expect(quante).toHaveText('5 serie · 13 volumi')
   await page.getByText('Complete', { exact: true }).click()
   await expect(schede(page)).toHaveText([/completa · 3.*Bosco/])
   await vista(page, 'Da comprare')
@@ -25,6 +25,7 @@ test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   await expect(schede(page)).toHaveCount(1)
   await page.getByText('Da finire', { exact: true }).click()
   await expect(schede(page)).toHaveText([/2 volumi.*Drago/])
+  await expect(quante).toHaveText('1 serie · 2 volumi') // segue i filtri
   await page.getByText('Tutte', { exact: true }).click()
 
   await page.getByRole('button', { name: 'Filtri' }).click()
@@ -42,7 +43,7 @@ test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   await cerca(page, 'niente')
   await expect(page.getByText('Nessuna serie trovata.')).toBeVisible()
   await page.getByRole('button', { name: 'Togli ricerca e filtri' }).click()
-  await expect(quante).toHaveText('5 serie')
+  await expect(quante).toHaveText('5 serie · 13 volumi')
 })
 
 test('ricerca, che resta tornando indietro', async ({ page }) => {
@@ -72,6 +73,23 @@ test('ordine, ricordato alla riapertura', async ({ page }) => {
   await expect(schede(page).last()).toContainText('Cometa')
   await page.reload()
   await expect(schede(page).last()).toContainText('Cometa')
+})
+
+test('sulla copertina contano ogni edizione e gli extra, tranne il box', async ({ page, github }) => {
+  await cerca(page, 'eco')
+  await expect(schede(page)).toHaveText([/3 volumi.*Eco/])
+  github.altroDispositivo((d) => {
+    d.serie.eco.ed!['|Fanbook'] = [1, Date.now()]
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await expect(schede(page)).toHaveText([/4 volumi.*Eco/])
+  // nella pagina della serie gli extra stanno con le edizioni speciali, prima dei pulsanti
+  await schede(page).getByRole('link').click()
+  const extra = page.getByRole('region', { name: 'Extra' })
+  await expect(extra.getByRole('listitem')).toHaveText(['Box', 'Fanbook'])
+  const y = async (l: typeof extra) => (await l.boundingBox())!.y
+  expect(await y(extra)).toBeGreaterThanOrEqual(await y(page.getByRole('region', { name: 'Edizioni speciali' })))
+  expect(await y(extra)).toBeLessThan(await y(page.getByRole('button', { name: 'Aggiungi un volume' })))
 })
 
 test('edizioni di un volume', async ({ page, github }) => {

@@ -6,6 +6,7 @@ import { useVoci } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { Fascetta } from '../../comuni/Fascetta'
 import { filtra, ordina, STATI, parole, trovataPer } from '../../dominio/ricerca'
+import { copie } from '../../dominio/serie'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import type { Serie } from '../../dominio/tipi'
 import { ordineSalvato } from '../../servizi/dispositivo'
@@ -21,6 +22,7 @@ export function PaginaCollezione() {
   const [nuova, setNuova] = useState(false)
   const vai = useNavigate()
   const voci = ordina(filtra(tutte, filtri), ordine)
+  const volumi = voci.reduce((a, [, s]) => a + copie(s), 0)
   const p = parole(filtri.cerca)
   const nota = (s: Serie) => {
     const per = trovataPer(s, p)
@@ -48,6 +50,7 @@ export function PaginaCollezione() {
           />
           <Text id="quante" role="status" size="sm" c="var(--tenue)" my="md">
             {voci.length} serie
+            {volumi > 0 && ` · ${volumi.toLocaleString('it-IT')} ${volumi === 1 ? 'volume' : 'volumi'}`}
           </Text>
         </>
       )}

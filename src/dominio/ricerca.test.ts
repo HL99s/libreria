@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { filtra, parole, trovata, trovataPer, type Filtri } from './ricerca'
+import { filtra, ordina, parole, trovata, trovataPer, type Filtri } from './ricerca'
 import type { Voce } from './tipi'
 
 describe('ricerca', () => {
@@ -13,6 +13,13 @@ describe('ricerca', () => {
   it("non distingue l'apostrofo dritto da quello curvo dell'iPhone", () => {
     expect(trovata(serie({ titolo: "Alba d'acciaio" }), parole('d\u2019acciaio'))).toBe(true)
     expect(trovata(serie({ titolo: 'Alba d\u2019acciaio' }), parole("d'acciaio"))).toBe(true)
+  })
+  it("l'ordine per numero di volumi conta tutte le edizioni, come sulla copertina", () => {
+    const voci: Voce[] = [
+      ['a', serie({ titolo: 'A', vol: { 1: [1, 1], 2: [1, 1] } })],
+      ['b', serie({ titolo: 'B', vol: { 1: [1, 1] }, ed: { '1|Variant': [1, 1], '1|Limited': [1, 1] } })],
+    ]
+    expect(ordina(voci, 'volumi').map(([id]) => id)).toEqual(['b', 'a'])
   })
   it('i filtri si sommano', () => {
     const voci: Voce[] = [
