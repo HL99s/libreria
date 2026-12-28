@@ -21,7 +21,7 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
       d.serie.alba.ed = { ...d.serie.alba.ed, [`1|Limited ${n}`]: [1, Date.now()] }
     })
     await page.evaluate(() => dispatchEvent(new Event('online')))
-    await expect(page.getByText(n === 8 ? "Hai 5 volumi, fino all'8." : 'Hai 6 volumi, fino al 10.')).toBeVisible()
+    await expect(page.getByText(n === 8 ? 'Hai 6 volumi' : 'Hai 8 volumi')).toBeVisible()
     await sincronizzata(page)
   }
   const f = await modificaSerie(page, 'alba')
@@ -29,7 +29,7 @@ test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', as
   await f.getByLabel('Editore').fill('Editore Tre')
   await f.getByRole('button', { name: 'Salva' }).click()
   await expect(page.getByText('Manga · Editore Tre')).toBeVisible()
-  await expect(page.getByText("Hai 5 volumi, fino all'8.")).toBeVisible()
+  await expect(page.getByText('Hai 6 volumi')).toBeVisible()
 
   await page.getByRole('button', { name: /^Volume 1:/ }).click()
   await arriva(10)

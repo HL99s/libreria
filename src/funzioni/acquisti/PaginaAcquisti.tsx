@@ -53,7 +53,7 @@ export function PaginaAcquisti() {
       <Text mt={4} mb="lg" c="var(--tenue)">
         {acquisti.length
           ? "Tocca un volume quando l'hai comprato. Se hai sbagliato, toccalo di nuovo."
-          : 'Non c\'è niente da comprare. Apri una serie e usa "Aggiungi un volume", oppure attiva "Sto completando questa serie" per aggiungere quelli saltati.'}
+          : 'Non c\'è niente da comprare. Apri una serie, tocca "Aggiungi" e scegli "Da comprare", oppure attiva "Sto completando questa serie" per aggiungere quelli saltati.'}
       </Text>
       {acquisti.length > 0 && (
         <ul className={stile.elenco} aria-label="Da comprare">

@@ -1,0 +1,4 @@
+.sezione { padding: 20px 0 24px; border-top: 1px solid var(--linea); }
+.testata { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.testata > button { flex: none; }
+.precisazione { color: var(--tenue); font-size: 15px; font-weight: 500; }

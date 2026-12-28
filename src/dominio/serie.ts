@@ -1,5 +1,5 @@
-import { daElenco } from './testi'
-import { MAPPE, REGULAR, type Dati, type Mappa, type NomeMappa, type Serie, type Voce } from './tipi'
+import { norm } from './testi'
+import { EDIZIONI_COMUNI, MAPPE, REGULAR, type Dati, type Mappa, type NomeMappa, type Serie, type Voce } from './tipi'
 
 /** Un momento di sicuro successivo a quello indicato, anche se l'orologio è indietro. */
 export const dopo = (t?: number) => Math.max(Date.now(), (t || 0) + 1)
@@ -24,6 +24,15 @@ export const regolari = (s: Serie) =>
     .sort((a, b) => a - b)
 
 export const edizioni = (s: Serie, n: number) => [...(s.vol[n]?.[0] ? [REGULAR] : []), ...etichette(s.ed, n)]
+
+/**
+ * Il nome di un'edizione com'è già scritto per quel volume, posseduto o da comprare, o tra le edizioni comuni:
+ * "variant natale" e "Variant Natale" sono la stessa. `tranne` è quella che sta cambiando nome.
+ */
+export const comeScritta = (s: Serie, n: number, e: string, tranne?: string) =>
+  [...edizioni(s, n).filter((x) => x !== tranne), ...etichette(s.cerca, n), ...EDIZIONI_COMUNI].find(
+    (x) => norm(x) === norm(e),
+  ) || e
 
 /** Volumi posseduti in qualsiasi edizione. */
 export const possedute = (s: Serie) =>
@@ -108,6 +117,23 @@ export const voglia = (s: Serie, n: number, e: string) =>
   edizioni(s, n).includes(e) ? s : metti(s, 'cerca', n + '|' + e, true)
 export const nonVoglia = (s: Serie, n: number, e: string) => metti(s, 'cerca', n + '|' + e, false)
 
+export const segnaExtra = (s: Serie, e: string, si: boolean) => metti(s, 'ed', '|' + e, si)
+
+/**
+ * Cambia nome a un'edizione, o a un extra se `n` è ''. Il nome nuovo tiene il momento di quello vecchio:
+ * altrimenti il volume risulterebbe aggiunto oggi. Se il nome nuovo era da comprare, ora si ha.
+ */
+export function rinomina(s: Serie, n: number | '', da: string, a: string): Serie {
+  const vecchio = s.ed?.[n + '|' + da]
+  if (da === a || !vecchio?.[0]) return s
+  const [mappa, k]: [NomeMappa, string] = n && a === REGULAR ? ['vol', String(n)] : ['ed', n + '|' + a]
+  let x = metti(s, 'ed', n + '|' + da, false)
+  if (n) x = nonVoglia(x, n, a)
+  const c = x[mappa]?.[k]
+  if (c?.[0]) return x
+  return { ...x, [mappa]: { ...x[mappa], [k]: [1, Math.max(vecchio[1], (c?.[1] || 0) + 1)] } }
+}
+
 /** Toglie un'edizione. Se era l'unica di quel volume, la serie non è più completa. */
 export function togli(s: Serie, n: number, e: string): Serie {
   const x = possiedi(s, n, e, false)
@@ -140,7 +166,6 @@ export interface CampiSerie {
   editore: string
   aggiunta: string
   posseduti: Set<number>
-  extra: string
   conclusa: boolean
   segui: boolean
   /** undefined = invariata, null = tolta, altrimenti il nome del file nuovo. */
@@ -154,7 +179,6 @@ export function campiDi(s: Serie): CampiSerie {
     editore: s.editore || '',
     aggiunta: s.aggiunta || '',
     posseduti: new Set(regolari(s)),
-    extra: etichette(s.ed, '').join(', '),
     conclusa: s.conclusa,
     segui: !!s.segui,
   }
@@ -165,7 +189,7 @@ export function campiDi(s: Serie): CampiSerie {
  * così non si annullano le modifiche arrivate nel frattempo da altri dispositivi.
  */
 export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta = attuale): Serie {
-  const { posseduti, extra, copertina, ...scheda } = campi
+  const { posseduti, copertina, ...scheda } = campi
   const prima = aperta && campiDi(aperta)
   const nuovi: Partial<Serie> = prima
     ? Object.fromEntries(Object.entries(scheda).filter(([k, v]) => v !== prima[k as keyof typeof scheda]))
@@ -179,6 +203,5 @@ export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta
   if (!attuale || attuale.eliminata || copertina !== undefined || Object.keys(nuovi).length)
     x = { ...x, eliminata: false, t: dopo(attuale?.t) }
   for (const [n, si] of differenze(prima?.posseduti || [], posseduti)) x = metti(x, 'vol', n, si)
-  for (const [e, si] of differenze(daElenco(prima?.extra || ''), daElenco(extra))) x = metti(x, 'ed', '|' + e, si)
   return x
 }

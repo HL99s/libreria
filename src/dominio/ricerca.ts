@@ -1,4 +1,4 @@
-import { attive, completa, copie, dividi, haSpeciali, novel, possedute, seguita } from './serie'
+import { attive, completa, copie, dividi, haSpeciali, novel, seguita } from './serie'
 import { norm } from './testi'
 import { MAPPE, type Serie, type Voce } from './tipi'
 
@@ -16,7 +16,7 @@ export const TIPI = {
 /** Queste si possono sommare. */
 export const ALTRI_FILTRI = {
   speciali: { nome: 'Solo con edizioni speciali', vale: haSpeciali },
-  uno: { nome: 'Solo con un volume', vale: (s: Serie) => possedute(s).length === 1 },
+  uno: { nome: 'Solo con un volume', vale: (s: Serie) => copie(s) === 1 },
 }
 
 export interface Filtri {

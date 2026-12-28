@@ -53,12 +53,15 @@ test('avvisa delle modifiche non inviate, finché non partono', async ({ page, g
   await expect(f.getByRole('alert')).toContainText('modifiche non ancora inviate')
   await expect(f.getByRole('button', { name: 'Scollega e perdi le modifiche' })).toBeVisible()
   await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare')
+  await page.waitForTimeout(400) // la fine dell'apertura
+  const misura = await f.boundingBox()
 
   await page.unroute('https://api.github.com/**')
   await github.collega(page)
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(f.getByRole('button', { name: 'Scollega', exact: true })).toBeVisible()
   await expect(f.getByRole('alert')).toBeEmpty()
+  expect(await f.boundingBox()).toEqual(misura)
   expect(github.dati!.serie.alba.vol[7][0]).toBe(1)
 })
 

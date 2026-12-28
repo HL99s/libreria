@@ -5,35 +5,27 @@ import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
-import { completa, mancanti, possedute, ultimo } from '../../dominio/serie'
-import { alNumero, dataEstesa } from '../../dominio/testi'
+import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
-import type { Serie } from '../../dominio/tipi'
 import { AggiungiVolume } from './AggiungiVolume'
 import { eliminaSerie } from './azioni'
 import { GrigliaVolumi } from './GrigliaVolumi'
+import { ModificaEtichetta } from './ModificaEtichetta'
 import { ModuloSerie } from './ModuloSerie'
 import stile from './PaginaSerie.module.css'
 import { SchedaVolume } from './SchedaVolume'
+import { Sezione } from './Sezione'
 import { StatoSerie } from './StatoSerie'
-
-function situazione(s: Serie) {
-  const n = possedute(s).length
-  if (!n) return 'Non hai ancora nessun volume.'
-  // una serie segnata completa può avere volumi saltati: allora "tutti" non sarebbe vero
-  if (completa(s) && !mancanti(s).length) return n === 1 ? 'Hai il volume unico.' : `Hai tutti e ${n} i volumi.`
-  const u = ultimo(s)
-  if (n === 1) return u === 1 ? 'Hai 1 volume.' : `Hai solo il volume ${u}.`
-  return u === n ? `Hai ${n} volumi.` : `Hai ${n} volumi, fino ${alNumero(u)}.`
-}
 
 export function PaginaSerie() {
   const { id = '' } = useParams()
   const s = useSerie(id)
   const [modifica, setModifica] = useState(false)
   const [volume, setVolume] = useState<number | null>(null)
-  /** Finestra per aggiungere: `true` = un volume da scegliere, un numero = un'altra edizione di quel volume. */
+  /** Finestra per aggiungere: `true` = un volume da scegliere o un extra, un numero = un'altra edizione di quel volume. */
   const [nuovo, setNuovo] = useState<number | boolean>(false)
+  /** Edizione speciale o extra (`n` = '') da cambiare. */
+  const [etichetta, setEtichetta] = useState<{ n: number | ''; nome: string } | null>(null)
   const vai = useNavigate()
   const { key } = useLocation()
 
@@ -74,7 +66,6 @@ export function PaginaSerie() {
           <Text c="var(--tenue)">
             {[tipoDi(s) === 'novel' ? 'Novel' : 'Manga', s.editore].filter(Boolean).join(' · ')}
           </Text>
-          <Text fw={600}>{situazione(s)}</Text>
           <Button
             variant="default"
             leftSection={<IconPencil size={18} aria-hidden="true" />}
@@ -83,16 +74,23 @@ export function PaginaSerie() {
             Modifica
           </Button>
         </header>
-        <section className={stile.volumi} aria-label="Volumi">
-          <GrigliaVolumi id={id} serie={s} apri={setVolume} aggiungi={() => setNuovo(true)} />
-          <StatoSerie id={id} serie={s} />
-          {s.aggiunta && (
-            <dl className={stile.dati}>
-              <dt>In libreria dal</dt>
-              <dd>{dataEstesa(s.aggiunta)}</dd>
-            </dl>
-          )}
-        </section>
+        <div className={stile.sezioni}>
+          <GrigliaVolumi
+            id={id}
+            serie={s}
+            apri={setVolume}
+            aggiungi={() => setNuovo(true)}
+            modificaExtra={(nome) => setEtichetta({ n: '', nome })}
+          />
+          <Sezione titolo="Stato della serie">
+            <StatoSerie id={id} serie={s} />
+            {s.aggiunta && (
+              <Text size="sm" c="var(--tenue)" ta="right" mt="lg">
+                In libreria dal {dataEstesa(s.aggiunta)}
+              </Text>
+            )}
+          </Sezione>
+        </div>
       </div>
       {volume !== null && (
         <SchedaVolume
@@ -104,11 +102,16 @@ export function PaginaSerie() {
             setVolume(null)
             setNuovo(volume)
           }}
+          modifica={(nome) => {
+            setVolume(null)
+            setEtichetta({ n: volume, nome })
+          }}
         />
       )}
       {nuovo && (
         <AggiungiVolume id={id} serie={s} volume={nuovo === true ? undefined : nuovo} chiudi={() => setNuovo(false)} />
       )}
+      {etichetta && <ModificaEtichetta id={id} serie={s} {...etichetta} chiudi={() => setEtichetta(null)} />}
       {modifica && (
         <ModuloSerie
           id={id}

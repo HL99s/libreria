@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Accordion, Button, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Conferma } from '../../comuni/Conferma'
-import { Finestra } from '../../comuni/Finestra'
+import { Finestra, Fondo } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
 import { norm, oggi } from '../../dominio/testi'
@@ -18,7 +18,6 @@ const vuoti = (titolo: string): CampiSerie => ({
   editore: '',
   aggiunta: oggi(),
   posseduti: new Set(),
-  extra: '',
   conclusa: false,
   segui: false,
 })
@@ -32,7 +31,7 @@ interface Props {
   suElimina?: () => void
 }
 
-/** Dati di una serie. I volumi non sono qui: si segnano dalla pagina della serie. */
+/** Dati di una serie. Volumi ed extra non sono qui: si segnano dalla pagina della serie. */
 export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimina }: Props) {
   const voci = useVoci()
   // la serie com'era all'apertura: al salvataggio si applicano solo le differenze
@@ -59,7 +58,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
   }, [])
   const editori = [...new Set(voci.flatMap(([, s]) => s.editore || []))].sort()
   const metti = (c: Partial<CampiSerie>) => setCampi((x) => ({ ...x, ...c }))
-  const testo = (nome: 'editore' | 'altri' | 'extra' | 'aggiunta') => ({
+  const testo = (nome: 'editore' | 'altri' | 'aggiunta') => ({
     value: campi[nome],
     onChange: (e: { currentTarget: { value: string } }) => metti({ [nome]: e.currentTarget.value }),
     autoComplete: 'off',
@@ -94,7 +93,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
       setInvio(false)
       if (!copertina) return
     }
-    const puliti = { altri: campi.altri.trim(), editore: campi.editore.trim(), extra: campi.extra.trim() }
+    const puliti = { altri: campi.altri.trim(), editore: campi.editore.trim() }
     cambia(codice, (s) => salvaSerie(s, { ...campi, ...puliti, titolo, copertina }, aperta))
     chiudi()
     if (!id) suCreata?.(codice)
@@ -145,39 +144,31 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
               <option key={e} value={e} />
             ))}
           </datalist>
-          <Accordion variant="contained">
-            <Accordion.Item value="altri">
-              <Accordion.Control>Altri dettagli</Accordion.Control>
-              <Accordion.Panel>
-                <Stack>
-                  <TextInput
-                    label="Altri titoli"
-                    description="Servono solo a trovarla con la ricerca."
-                    placeholder="es. Attack on Titan"
-                    maxLength={200}
-                    {...testo('altri')}
-                  />
-                  <TextInput label="Extra" placeholder="es. Fanbook, Artbook" {...testo('extra')} />
-                  <TextInput label="In libreria dal" type="date" {...testo('aggiunta')} />
-                </Stack>
-              </Accordion.Panel>
-            </Accordion.Item>
-          </Accordion>
+          <TextInput
+            label="Altri titoli"
+            description="Servono solo a trovarla con la ricerca."
+            placeholder="es. Attack on Titan"
+            maxLength={200}
+            {...testo('altri')}
+          />
+          <TextInput label="In libreria dal" type="date" {...testo('aggiunta')} />
           <Text role="alert" c="var(--rosso-testo)" hidden={!guasto}>
             {guasto}
           </Text>
-          <Group justify="space-between">
-            {id ? (
-              <Button variant="subtle" color="red" c="var(--rosso-testo)" onClick={suElimina}>
-                Elimina serie
+          <Fondo>
+            <Group justify="space-between">
+              {id ? (
+                <Button variant="subtle" color="red" c="var(--rosso-testo)" onClick={suElimina}>
+                  Elimina serie
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button type="submit" loading={invio || lettura}>
+                {id ? 'Salva' : 'Aggiungi'}
               </Button>
-            ) : (
-              <span />
-            )}
-            <Button type="submit" loading={invio || lettura}>
-              {id ? 'Salva' : 'Aggiungi'}
-            </Button>
-          </Group>
+            </Group>
+          </Fondo>
         </Stack>
       </form>
       {uscita && (

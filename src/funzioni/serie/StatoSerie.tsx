@@ -15,7 +15,7 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
   const salva = (campi: Partial<CampiSerie>) => cambia(id, (x) => salvaSerie(x, { ...campiDi(x), ...campi }))
 
   return (
-    <Stack mt="lg">
+    <Stack>
       <Switch
         label="Serie completa"
         description={vuota ? 'Segna prima i volumi che hai.' : 'Attivalo se è conclusa e hai tutti i volumi.'}

@@ -1,12 +1,9 @@
 .pagina { display: grid; grid-template-columns: 116px 1fr; gap: 24px 16px; align-items: start; }
 .testata { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .titolo { font-size: clamp(22px, 6vw, 38px); line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
-.volumi { grid-column: 1 / -1; }
-.dati { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--linea); }
-.dati dt { color: var(--tenue); }
-.dati dd { margin: 0; }
+.sezioni { grid-column: 1 / -1; }
 @media (min-width: 800px) {
   .pagina { grid-template-columns: 220px minmax(0, 720px); gap: 28px 36px; }
   .copertina { grid-row: 1 / 3; }
-  .volumi { grid-column: 2; }
+  .sezioni { grid-column: 2; }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Stack, Text } from '@mantine/core'
 import { Finestra } from '../../comuni/Finestra'
 import { dati, scollega } from '../../servizi/archivio'
 import { useDeposito } from '../../servizi/deposito'
@@ -13,6 +13,8 @@ export function Scollega({ chiudi }: { chiudi: () => void }) {
   useDeposito(stato)
   const [lavoro, setLavoro] = useState(false)
   const perse = daInviare.get()
+  // il posto dell'avviso resta anche dopo l'invio, altrimenti i pulsanti si spostano sotto il dito
+  const [avvisato] = useState(perse)
 
   // prova a inviare subito ciò che manca: se riesce, l'avviso sparisce
   useEffect(() => {
@@ -26,13 +28,10 @@ export function Scollega({ chiudi }: { chiudi: () => void }) {
           Da questo browser vengono tolte la chiave e la copia della collezione. Su GitHub e sugli altri dispositivi non
           cambia nulla. Per ricollegarti servirà di nuovo la chiave.
         </p>
-        <Text role="alert" c="var(--rosso-testo)">
+        <Text role="alert" c="var(--rosso-testo)" mih={avvisato ? '3.1em' : undefined}>
           {perse && 'Ci sono modifiche non ancora inviate a GitHub: se scolleghi ora le perdi.'}
         </Text>
-        <Group justify="flex-end" gap="xs">
-          <Button variant="default" onClick={chiudi}>
-            Annulla
-          </Button>
+        <Stack gap="xs">
           <Button
             color="red.8"
             loading={lavoro}
@@ -43,7 +42,10 @@ export function Scollega({ chiudi }: { chiudi: () => void }) {
           >
             {perse ? 'Scollega e perdi le modifiche' : 'Scollega'}
           </Button>
-        </Group>
+          <Button variant="default" onClick={chiudi}>
+            Annulla
+          </Button>
+        </Stack>
       </Stack>
     </Finestra>
   )

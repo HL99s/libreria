@@ -16,6 +16,9 @@ export const chiaveDaRifare = () => !chiave.get() || /^Chiave|^La chiave/.test(s
 export const problema = deposito('')
 export const SENZA_RETE = /^Nessuna connessione/
 
+/** Con la rete debole il telefono non risulta scollegato, quindi nessun evento farebbe ripartire l'invio. */
+const RITENTA = 45_000
+
 let timer: ReturnType<typeof setTimeout> | undefined
 let inCorso = false
 let ancora = false
@@ -91,6 +94,7 @@ export async function sincronizza() {
     const scritta = messaggio + (daInviare.get() ? ' · modifiche da inviare' : '')
     stato.set(scritta)
     problema.set(scritta)
+    if (daInviare.get() && SENZA_RETE.test(messaggio)) timer = setTimeout(sincronizza, RITENTA)
     if (!(e instanceof Errore)) console.error(e)
   }
   inCorso = false

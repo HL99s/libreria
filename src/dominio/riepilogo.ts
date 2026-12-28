@@ -66,7 +66,7 @@ export function riepilogo(l: Serie[]) {
       .sort((a, b) => +(a[0] === ALTRE) - +(b[0] === ALTRE) || perValore(a, b)),
     editori: conta(l.flatMap((s) => s.editore || [])).sort(perValore),
     top: l
-      .map((s): Riga => [s.titolo, possedute(s).length])
+      .map((s): Riga => [s.titolo, copie(s)])
       .filter((x) => x[1])
       .sort(perValore)
       .slice(0, 5),

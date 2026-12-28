@@ -36,7 +36,6 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
 test('editore e data di aggiunta', async ({ page }) => {
   const f = await modificaSerie(page, 'alba')
   await f.getByLabel('Editore').fill('Editore Tre')
-  await f.getByRole('button', { name: 'Altri dettagli' }).click()
   await f.getByLabel('In libreria dal').fill('2020-05-01')
   await f.getByRole('button', { name: 'Salva' }).click()
   await expect(page.getByText('Manga · Editore Tre')).toBeVisible()

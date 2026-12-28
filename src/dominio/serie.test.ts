@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { campi, serie } from './esempi'
-import { annullaVolumi, compra, completa, copie, daComprare, mancanti, possedute, salvaSerie, togli } from './serie'
+import {
+  aggiuntoIl,
+  annullaVolumi,
+  comeScritta,
+  compra,
+  completa,
+  copie,
+  daComprare,
+  edizioni,
+  etichette,
+  mancanti,
+  possedute,
+  rinomina,
+  salvaSerie,
+  togli,
+} from './serie'
 import type { Serie } from './tipi'
 
 describe('serie', () => {
@@ -63,6 +78,36 @@ describe('serie', () => {
     // un'edizione che non si ha non cambia nulla
     expect(togli(s, 5, 'Regular')).toBe(s)
   })
+  it('rinominare tiene la data, non tocca il resto e si annulla', () => {
+    const s = serie({ conclusa: true, vol: { 1: [1, 1] }, ed: { '2|Variant': [1, 5], '|Fanbok': [1, 6] } })
+    const x = rinomina(s, 2, 'Variant', 'Variant Natale')
+    expect(x.ed).toMatchObject({ '2|Variant': [0, expect.any(Number)], '2|Variant Natale': [1, 5] })
+    expect([aggiuntoIl(x, 2), completa(x), copie(x)]).toEqual([5, true, 3])
+    expect(edizioni(annullaVolumi(x, s, x), 2)).toEqual(['Variant'])
+    expect(etichette(rinomina(s, '', 'Fanbok', 'Fanbook').ed, '')).toEqual(['Fanbook'])
+    expect(rinomina(s, 2, 'Variant', 'Regular').vol[2]).toEqual([1, 5])
+    // non c'è, o nel frattempo è stata tolta
+    expect(rinomina(s, 2, 'Limited', 'Box')).toBe(s)
+  })
+  it('rinominare con un nome tolto in passato vince su quella modifica', () => {
+    const s = serie({ ed: { '1|Variant': [1, 5], '1|Limited': [0, 9] } })
+    expect(rinomina(s, 1, 'Variant', 'Limited').ed!['1|Limited']).toEqual([1, 10])
+  })
+  it("rinominare in un'edizione da comprare la toglie da quelle, e si annulla", () => {
+    const s = serie({ ed: { '1|Variant': [1, 5] }, cerca: { '1|Variant Natale': [1, 5], '2|Variant Natale': [1, 5] } })
+    const x = rinomina(s, 1, 'Variant', 'Variant Natale')
+    expect(daComprare(x)).toEqual([[2, 'Variant Natale']])
+    expect(daComprare(annullaVolumi(x, s, x))).toEqual(daComprare(s))
+  })
+  it("un'edizione scritta con altre maiuscole è la stessa", () => {
+    const s = serie({ ed: { '1|Variant Natale': [1, 1] }, cerca: { '1|Funside': [1, 1] } })
+    expect(comeScritta(s, 1, 'variant natale')).toBe('Variant Natale')
+    expect(comeScritta(s, 1, 'FUNSIDE')).toBe('Funside')
+    expect(comeScritta(s, 1, 'REGULAR')).toBe('Regular')
+    // un altro volume, o proprio quella che cambia nome: resta come la si scrive
+    expect(comeScritta(s, 2, 'Variant natale')).toBe('Variant natale')
+    expect(comeScritta(s, 1, 'Variant natale', 'Variant Natale')).toBe('Variant natale')
+  })
   it('salvare la scheda conserva edizioni e copertina', () => {
     const s = serie({
       vol: { 1: [1, 1], 2: [1, 1] },
@@ -70,13 +115,9 @@ describe('serie', () => {
       cop: 'x.jpg',
       copOr: true,
     })
-    const x = salvaSerie(s, { ...campi, posseduti: new Set([1]), extra: 'Fanbook' })
+    const x = salvaSerie(s, { ...campi, posseduti: new Set([1]) })
     expect(x.vol).toMatchObject({ 1: [1, 1], 2: [0, expect.any(Number)] })
-    expect(x.ed).toMatchObject({
-      '3|Variant': [1, 1],
-      '|Box': [0, expect.any(Number)],
-      '|Fanbook': [1, expect.any(Number)],
-    })
+    expect(x.ed).toEqual(s.ed)
     expect(x).toMatchObject({ cop: 'x.jpg', copOr: true })
     expect(salvaSerie(s, { ...campi, copertina: null })).not.toHaveProperty('cop')
     expect(salvaSerie(s, { ...campi, copertina: 'y.jpg' })).not.toHaveProperty('copOr')
@@ -98,7 +139,7 @@ describe('modifiche arrivate mentre una scheda è aperta', () => {
     ed: { ...aperta.ed, '|Artbook': [1, 5], '1|Limited': [1, 5] },
     cerca: { '1|Deluxe': [1, 5] },
   })
-  const comeAperta = { ...campi, editore: 'Uno', posseduti: new Set([1, 2]), extra: 'Box' }
+  const comeAperta = { ...campi, editore: 'Uno', posseduti: new Set([1, 2]) }
 
   it('restano salvando la serie', () => {
     const x = salvaSerie(arrivata, { ...comeAperta, altri: 'Nome', posseduti: new Set([1, 3]) }, aperta)

@@ -15,7 +15,7 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `src/app/`: avvio e struttura della pagina. `App.tsx` sceglie tra accesso e app e contiene gli indirizzi (React Router, dopo `#` perché GitHub Pages serve solo file), `Struttura.tsx` la navigazione intorno alle pagine. `tema.ts`: verde, carattere e impostazioni dei componenti Mantine. `tema.css`: gli altri colori, chiari e scuri, e le regole comuni. Se cambia `--fondo`, aggiornare anche `ColoreBarra.tsx` e `index.html`
 - `src/funzioni/`: una cartella per funzionalità, con pagine, finestre e stili `.module.css`: `accesso`, `collezione`, `serie`, `acquisti`, `riepilogo`, `impostazioni`. `serie/azioni.ts`: modifiche con un tocco, con "Annulla"
 - `src/comuni/`: solo pezzi usati da più funzioni (copertina, fascetta, finestra, messaggio)
-- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `ricerca.ts` filtri e ordine, `tipo.ts` manga o novel (il titolo finisce con "(novel)"), `esempi.ts` dati inventati per le prove
+- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `ricerca.ts` filtri e ordine, `situazione.ts` frase sui volumi posseduti (stesso totale della copertina: `copie()`), `tipo.ts` manga o novel (il titolo finisce con "(novel)"), `esempi.ts` dati inventati per le prove
 - `src/servizi/`: browser e rete
   - `archivio.ts` copia locale; `modifiche.ts`: ogni modifica passa da `cambia()`, che salva e programma l'invio
   - `sincronizza.ts`, `github.ts`, `copertine.ts` rete; `dispositivo.ts` impostazioni in `localStorage`; `deposito.ts` valori condivisi con React (`useDeposito`); `aggiornamento.ts` nuove versioni
@@ -31,6 +31,7 @@ Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `ser
 - La larghezza che separa telefono e PC è 800px, nei CSS e in `comuni/schermo.ts`.
 - Ricerca e filtri stanno nell'indirizzo, ma i campi leggono lo stato locale (`collezione/ricerca.ts`): l'indirizzo si aggiorna in ritardo e si perderebbero lettere.
 - "Indietro" chiude la finestra aperta: ogni finestra usa `useChiudiConIndietro` (`Finestra` lo fa già) e il blocco è uno solo, in `Struttura.tsx`. Prima di cambiare pagina da una finestra va chiusa, come in "Elimina serie".
+- Una finestra aperta non cambia mai misura: le parti alternative stanno una sull'altra (`AggiungiVolume.module.css`), gli avvisi hanno il posto riservato e i moduli hanno altezza fissa. Lo controlla `prove/finestre.spec.ts`.
 - In "Da comprare" niente deve spostarsi sotto il dito: né i volumi comprati né l'avviso di rete assente.
 - "Annulla" non rimette mai la serie di prima: usa `annullaVolumi`, che tocca solo ciò che è cambiato e vince sugli altri dispositivi.
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Modal } from '@mantine/core'
 import { useChiudiConIndietro } from './indietro'
+import stile from './Finestra.module.css'
 import { usePc } from './schermo'
 
 interface Props {
@@ -12,6 +13,9 @@ interface Props {
   coperta?: boolean
   children: ReactNode
 }
+
+/** I pulsanti in fondo a una finestra: sempre visibili, anche quando il resto scorre. */
+export const Fondo = ({ children }: { children: ReactNode }) => <div className={stile.fondo}>{children}</div>
 
 /** Finestra sopra la pagina: è aperta finché esiste. */
 export function Finestra({ titolo, chiudi, modulo = false, coperta = false, children }: Props) {
@@ -28,10 +32,12 @@ export function Finestra({ titolo, chiudi, modulo = false, coperta = false, chil
       title={titolo}
       styles={{
         title: { fontWeight: 750, fontSize: 20 },
+        // misura fissa: ciò che compare mentre si compila scorre dentro, senza spostare la finestra
+        ...(modulo && !piena && { content: { height: 'min(760px, 90dvh)' } }),
         // la parte alta è coperta da ora e batteria
         ...(piena && {
           header: { top: 'var(--alto)' },
-          content: { paddingTop: 'var(--alto)', paddingBottom: 'env(safe-area-inset-bottom)' },
+          content: { paddingTop: 'var(--alto)', '--sotto': 'env(safe-area-inset-bottom)' },
         }),
       }}
     >

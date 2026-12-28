@@ -108,6 +108,28 @@ describe('sincronizzazione', () => {
     await sincronizza()
     expect(visti).toEqual([''])
   })
+  it("con la rete debole ritenta l'invio da sola, solo se c'è qualcosa da inviare", async () => {
+    vi.useFakeTimers()
+    try {
+      const vera = fetch
+      const debole = vi.fn(() => Promise.reject(new TypeError('Failed to fetch')))
+      vi.stubGlobal('fetch', debole)
+      expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('Nessuna connessione')
+      await vi.advanceTimersByTimeAsync(120_000)
+      expect(debole).toHaveBeenCalledTimes(1)
+      const { daInviare } = await import('./dispositivo')
+      const { sincronizza, stato } = await import('./sincronizza')
+      daInviare.set(true)
+      await sincronizza()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(debole).toHaveBeenCalledTimes(3)
+      vi.stubGlobal('fetch', vera)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect([stato.get(), daInviare.get(), scritture]).toEqual(['Sincronizzato', false, 1])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('distingue il limite temporaneo dai permessi mancanti', async () => {
     codice = 403
     intestazioni = { 'retry-after': '60' }

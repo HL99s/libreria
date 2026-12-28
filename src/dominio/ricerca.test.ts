@@ -36,6 +36,9 @@ describe('ricerca', () => {
     expect(trova({ stato: 'seguite', tipo: 'novel' })).toEqual(['b'])
     expect(trova({ stato: 'complete' })).toEqual(['c'])
     expect(trova({ altri: ['speciali', 'uno'] })).toEqual(['d'])
+    // conta come la copertina: un numero in due edizioni sono due volumi
+    voci.push(['e', serie({ titolo: 'E', vol: { 1: [1, 1] }, ed: { '1|Variant': [1, 1] } })])
+    expect(trova({ altri: ['uno'] })).toEqual(['b', 'd'])
     expect(trova({ cerca: 'box' })).toEqual(['d'])
   })
 })

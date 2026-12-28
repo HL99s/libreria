@@ -157,7 +157,7 @@ export async function modificaSerie(page: Page, titolo: string) {
 export async function aggiungiVolume(page: Page, titolo: string, n: string) {
   await apriSerie(page, titolo)
   await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
-  const f = page.getByRole('dialog', { name: 'Aggiungi un volume' })
+  const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
   await expect(f).toBeVisible()
   await f.getByLabel('Numero del volume').fill(n)
   await f.getByRole('button', { name: 'Aggiungi alla collezione' }).click()

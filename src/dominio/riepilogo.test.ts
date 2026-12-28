@@ -26,5 +26,7 @@ describe('riepilogo', () => {
       ['Variant', 1],
       ['Extra', 1],
     ])
+    // stesso numero della copertina
+    expect(r.top).toEqual([['Città', 3]])
   })
 })

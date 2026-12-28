@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Button, Stack, Text, Title } from '@mantine/core'
-import { IconPlus } from '@tabler/icons-react'
+import { IconPencil, IconPlus } from '@tabler/icons-react'
 import { Finestra } from '../../comuni/Finestra'
 import { aggiuntoIl, edizioni, etichette } from '../../dominio/serie'
 import { dataEstesa, giorno } from '../../dominio/testi'
-import type { Serie } from '../../dominio/tipi'
+import { REGULAR, type Serie } from '../../dominio/tipi'
 import { nonVogliVolume, segnaVolume, togliVolume } from './azioni'
 import stile from './SchedaVolume.module.css'
 
@@ -15,10 +15,12 @@ interface Props {
   chiudi: () => void
   /** Apre la finestra per aggiungere un'altra edizione di questo volume. */
   aggiungi: () => void
+  /** Apre la finestra per cambiare nome a un'edizione speciale. */
+  modifica: (nome: string) => void
 }
 
 /** Le edizioni di un volume. Ogni azione chiude la finestra, così si vede il messaggio con "Annulla". */
-export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi }: Props) {
+export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi, modifica }: Props) {
   const ho = edizioni(s, n)
   const voglio = etichette(s.cerca, n)
   const quando = aggiuntoIl(s, n)
@@ -35,6 +37,11 @@ export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi }: Props) {
             {ho.map((e) => (
               <li key={e}>
                 <span>{e}</span>
+                {e !== REGULAR && (
+                  <Button variant="default" px="sm" aria-label={`Cambia nome a ${e}`} onClick={() => modifica(e)}>
+                    <IconPencil size={18} aria-hidden="true" />
+                  </Button>
+                )}
                 <Button
                   variant="default"
                   c="var(--rosso-testo)"

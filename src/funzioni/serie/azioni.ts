@@ -1,6 +1,16 @@
 // Modifiche con un tocco solo: ognuna mostra un messaggio che permette di annullarla.
 import { avvisa } from '../../comuni/messaggio'
-import { annullaVolumi, compra, edizioni, elimina, nonVoglia, togli, voglia } from '../../dominio/serie'
+import {
+  annullaVolumi,
+  compra,
+  edizioni,
+  elimina,
+  nonVoglia,
+  rinomina,
+  segnaExtra,
+  togli,
+  voglia,
+} from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { dati } from '../../servizi/archivio'
 import { cambia } from '../../servizi/modifiche'
@@ -39,6 +49,16 @@ export function togliVolume(id: string, n: number, e: string) {
 
 export const nonVogliVolume = (id: string, n: number, e: string) =>
   cambiaVolumi(id, (s) => nonVoglia(s, n, e), `${nome(n, [e])} tolto da "Da comprare"`)
+
+export const aggiungiExtra = (id: string, nomi: string[]) =>
+  cambiaVolumi(id, (s) => nomi.reduce((x, e) => segnaExtra(x, e, true), s), `Aggiunto agli extra: ${nomi.join(', ')}`)
+
+export const togliExtra = (id: string, e: string) =>
+  cambiaVolumi(id, (s) => segnaExtra(s, e, false), `Tolto dagli extra: ${e}`)
+
+/** `n` è '' per gli extra. */
+export const rinominaEtichetta = (id: string, n: number | '', da: string, a: string) =>
+  cambiaVolumi(id, (s) => rinomina(s, n, da, a), `${n ? `Volume ${n}: ` : ''}${da} ora è ${a}`)
 
 export function eliminaSerie(id: string) {
   const { titolo } = dati.get().serie[id]

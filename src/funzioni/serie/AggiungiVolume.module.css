@@ -1,0 +1,12 @@
+/* Le parti alternative occupano lo stesso posto: quelle nascoste contano per la misura, così la finestra non cambia. */
+.strati { display: grid; }
+.strati > * { grid-area: 1 / 1; min-width: 0; }
+.nascosto { visibility: hidden; }
+.parte { display: flex; flex-direction: column; gap: 10px; }
+.parte > :last-child { margin-top: auto; }
+/* tre per riga: larghe uguali, così non vanno a capo in modo diverso */
+.scelte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+.scelte .scelta { width: 100%; justify-content: center; padding-inline: 6px; }
+/* sta al posto del campo, o a destra della sua etichetta se il campo serve */
+.avviso { justify-self: start; align-self: start; }
+.avviso[data-accanto] { justify-self: end; }

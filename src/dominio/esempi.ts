@@ -17,7 +17,6 @@ export const campi = {
   editore: '',
   aggiunta: '',
   posseduti: new Set<number>(),
-  extra: '',
   conclusa: false,
   segui: false,
 }
