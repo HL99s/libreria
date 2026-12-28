@@ -45,7 +45,7 @@ export interface Oggetto {
   /** Solo LEGO. */
   pezzi?: number
   note?: string
-  /** AAAA-MM-GG; manca se non si sa, per esempio dopo aver incollato un elenco. */
+  /** AAAA-MM-GG; manca se non si sa. */
   aggiunta?: string
   /** Nome del file in copertine/ nel repository dei dati. */
   cop?: string

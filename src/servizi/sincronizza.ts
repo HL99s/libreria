@@ -63,8 +63,8 @@ async function leggiRemoto(c: Collezione): Promise<Remoto> {
 }
 
 /**
- * I file da scrivere. Una serie che cambia collezione passa da un file all'altro: quello che la perde si scrive
- * per ultimo, così non manca mai da entrambi.
+ * I file da scrivere. Le light novel rimesse tra i manga da un dispositivo non aggiornato tornano nel loro file:
+ * quello che le perde si scrive per ultimo, così non mancano mai da entrambi.
  */
 function daScrivere(d: Dati, remoti: Remoto[]) {
   const perde = ({ nuovo, archivio }: { nuovo: Archivio; archivio?: Archivio }) => {

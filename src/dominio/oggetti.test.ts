@@ -1,52 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import {
-  campiOggetto,
-  compraOggetto,
-  daIncollato,
-  daRiga,
-  eliminaOggetto,
-  filtraOggetti,
-  salvaOggetto,
-  type VoceOggetto,
-} from './oggetti'
+import { campiOggetto, compraOggetto, eliminaOggetto, filtraOggetti, salvaOggetto, type VoceOggetto } from './oggetti'
 import type { Dati, Oggetto } from './tipi'
 import { unisci } from './unione'
 
 const funko = (x: Partial<Oggetto> = {}): Oggetto => ({ tipo: 'funko', nome: 'Bardo', eliminato: false, t: 5, ...x })
-
-describe('elenco incollato', () => {
-  it.each([
-    ['Goku #09', 'Goku', '09'],
-    ['#9 Goku', 'Goku', '9'],
-    ['- Goku (105)', 'Goku', '105'],
-    ['• Goku, 105', 'Goku', '105'],
-    ['Goku n. 105', 'Goku', '105'],
-    ['Goku - 105', 'Goku', '105'],
-    ['Goku\t105', 'Goku', '105'],
-    ['105;Goku', 'Goku', '105'],
-    ['| Goku | 105 |', 'Goku', '105'],
-    ['- [ ] Goku 105', 'Goku', '105'],
-    ['3. Goku 09', 'Goku', '09'],
-    ['12. Goku #09', 'Goku', '09'],
-    ['75192 Millennium Falcon', 'Millennium Falcon', '75192'],
-    ['75192-1: Millennium Falcon', 'Millennium Falcon', '75192-1'],
-    ['10271 Fiat 500', 'Fiat 500', '10271'],
-    ['Fiat 500 10271', 'Fiat 500', '10271'],
-    ['C-3PO 64', 'C-3PO', '64'],
-    ['Spider-Man', 'Spider-Man', ''],
-  ])('%s', (riga, nome, numero) => expect(daRiga(riga)).toEqual({ nome, numero }))
-
-  it('salta righe vuote, ripetute e già presenti', () => {
-    const presenti: VoceOggetto[] = [['a', funko({ numero: '09', nome: 'Goku' })]]
-    expect(daIncollato('goku 9\n\n---\nBardo 1\r\nBardo 1\nBardo 2', presenti)).toEqual({
-      nuovi: [
-        { nome: 'Bardo', numero: '1' },
-        { nome: 'Bardo', numero: '2' },
-      ],
-      ripetuti: 2,
-    })
-  })
-})
 
 describe('Funko e LEGO', () => {
   it('una scheda aperta applica solo ciò che è cambiato', () => {

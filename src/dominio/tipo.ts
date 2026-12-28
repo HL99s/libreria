@@ -1,4 +1,4 @@
-// Una serie è una novel se il titolo finisce con "(novel)". L'interfaccia lo mostra come una scelta, senza cambiare il formato dei dati.
+// Una serie è una novel se il titolo finisce con "(novel)". Lo decide la collezione da cui si aggiunge e non cambia più.
 import { novel } from './serie'
 import type { Serie } from './tipi'
 

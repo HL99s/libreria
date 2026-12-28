@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Button, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { CampoCopertina, useSceltaCopertina } from '../../comuni/CampoCopertina'
 import { Conferma } from '../../comuni/Conferma'
 import { Finestra, Fondo } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
-import { COLLEZIONI } from '../../dominio/collezioni'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
 import { norm, oggi } from '../../dominio/testi'
 import { conTipo, senzaTipo, tipoDi, type Tipo } from '../../dominio/tipo'
@@ -43,8 +42,8 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
     return { ...c, titolo: senzaTipo(c.titolo) }
   })
   const [campi, setCampi] = useState(iniziali)
-  const tipoIniziale: Tipo = aperta ? tipoDi(aperta) : tipoProposto
-  const [tipo, setTipo] = useState(tipoIniziale)
+  // si decide aggiungendola, dalla collezione aperta: dopo non cambia più
+  const tipo: Tipo = aperta ? tipoDi(aperta) : tipoProposto
   const [errore, setErrore] = useState('')
   const copertina = useSceltaCopertina()
   const [uscita, setUscita] = useState(false)
@@ -56,10 +55,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
     autoComplete: 'off',
   })
 
-  const cambiato =
-    tipo !== tipoIniziale ||
-    copertina.cambiata ||
-    Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiSerie])
+  const cambiato = copertina.cambiata || Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiSerie])
   const esci = () => (cambiato ? setUscita(true) : chiudi())
 
   async function salva(e: FormEvent) {
@@ -94,18 +90,6 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
               setErrore('')
             }}
           />
-          {/* una serie nuova va nella collezione aperta */}
-          {id && (
-            <Input.Wrapper label="Collezione" labelElement="div">
-              <SegmentedControl
-                fullWidth
-                aria-label="Collezione"
-                value={tipo}
-                onChange={setTipo}
-                data={(['manga', 'novel'] as const).map((value) => ({ value, label: COLLEZIONI[value].nome }))}
-              />
-            </Input.Wrapper>
-          )}
           <CampoCopertina titolo={campi.titolo} file={aperta?.cop} originale={aperta?.copOr} copertina={copertina} />
           <TextInput label="Editore" maxLength={60} list="editori" {...testo('editore')} />
           <datalist id="editori">

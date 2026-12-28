@@ -595,15 +595,14 @@ test('manga e novel con lo stesso nome si distinguono', async ({ page, github })
   await expect(top).toContainText('Cometa (novel)')
 })
 
-test('una serie si sposta tra manga e light novel, con i suoi volumi', async ({ page, github }) => {
-  const f = await modificaSerie(page, 'cometa', 'Light novel')
-  await f.getByRole('radiogroup', { name: 'Collezione' }).getByText('Manga', { exact: true }).click()
+test('una serie resta nella sua collezione, anche scrivendo "(novel)" nel titolo', async ({ page, github }) => {
+  const f = await modificaSerie(page, 'alba')
+  await expect(f.getByRole('radiogroup')).toHaveCount(0)
+  await f.getByLabel('Titolo', { exact: true }).fill('Aurora (novel)')
   await f.getByRole('button', { name: 'Salva' }).click()
-  await expect(page.getByText('Manga · Editore Due')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible()
+  await expect(page.getByText(/^Manga/)).toBeVisible()
   await sincronizzata(page)
-  expect(JSON.parse(github.file['novel.json'].testo).serie).toEqual({})
-  expect(JSON.parse(github.file['collezione.json'].testo).serie.cometa).toMatchObject({
-    titolo: 'Cometa',
-    vol: collezione().serie.cometa.vol,
-  })
+  expect(JSON.parse(github.file['collezione.json'].testo).serie.alba.titolo).toBe('Aurora')
+  expect(Object.keys(JSON.parse(github.file['novel.json'].testo).serie)).toEqual(['cometa'])
 })

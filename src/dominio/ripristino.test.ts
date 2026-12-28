@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
 import { diAllora, differenzeInParole, differenzeOggetto, ripristinaOggetto, ripristinaSerie } from './ripristino'
+import { entrato } from './serie'
 import type { Oggetto, Serie } from './tipi'
 import { unisci } from './unione'
 
@@ -30,6 +31,22 @@ describe('ripristino', () => {
     expect(x.vol[1]).toEqual([1, 2]) // ciò che non cambia conserva la sua data
     expect([x.ed!['1|Box'][0], x.ed!['|Artbook'][0], x.cerca!['4|Regular'][0]]).toEqual([1, 0, 0])
     expect(differenzeInParole(allora, x)).toEqual([])
+  })
+  it('ciò che ritorna conserva il giorno in cui era entrato', () => {
+    const prima = serie({
+      vol: { 1: [1, 100], 2: [1, 300, 200] },
+      ed: { '1|Limited': [1, 150] },
+      cerca: { '3|Regular': [1, 160] },
+    })
+    const ora = serie({
+      vol: { 1: [0, 400], 2: [0, 400] },
+      ed: { '1|Limited': [0, 400] },
+      cerca: { '3|Regular': [0, 400] },
+    })
+    const x = sulDispositivo(ora, ripristinaSerie(ora, prima))
+    expect([x.vol[1], x.vol[2], x.ed!['1|Limited']].map(entrato)).toEqual([100, 200, 150])
+    expect(x.vol[1][1]).toBeGreaterThan(400) // ma vince sui dispositivi
+    expect(x.cerca!['3|Regular']).toHaveLength(2)
   })
   it('riporta una serie eliminata ed elimina quella che non esisteva', () => {
     const eliminata = serie({ ...allora, eliminata: true, t: 9 })

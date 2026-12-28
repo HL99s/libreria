@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Button, NativeSelect, Popover, Stack, Text, TextInput } from '@mantine/core'
-import { IconAdjustmentsHorizontal, IconClipboardList, IconSearch } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconSearch } from '@tabler/icons-react'
 import { useOggetti } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { filtraOggetti, gruppi, ORDINI_OGGETTI, PAROLE, posseduto, type OrdineOggetti } from '../../dominio/oggetti'
 import type { TipoOggetto } from '../../dominio/tipi'
 import { ordineOggettiSalvato } from '../../servizi/dispositivo'
-import { IncollaElenco } from '../oggetti/IncollaElenco'
 import { ModuloOggetto } from '../oggetti/ModuloOggetto'
 import stile from './PaginaCollezione.module.css'
 import { leggiOrdineOggetti, useRicercaOggetti } from './ricerca'
@@ -24,22 +23,9 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
   const { cerca, gruppo, imposta, azzera } = useRicercaOggetti()
   const [ordine, setOrdine] = useState(leggiOrdineOggetti)
   const [aperto, setAperto] = useState<string | null>(null)
-  const [incolla, setIncolla] = useState(false)
   const voci = filtraOggetti(tutti, cerca, gruppo, ordine)
   const pezzi = voci.reduce((a, [, o]) => a + (o.pezzi || 0), 0)
   const elencoGruppi = gruppi(tutti)
-
-  const daIncollare = (
-    <Button
-      variant="subtle"
-      color="gray"
-      c="var(--inchiostro)"
-      leftSection={<IconClipboardList size={18} aria-hidden="true" />}
-      onClick={() => setIncolla(true)}
-    >
-      Incolla un elenco
-    </Button>
-  )
 
   return (
     <>
@@ -87,13 +73,10 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
               </Popover.Dropdown>
             </Popover>
           </div>
-          <div className={stile.conteggio}>
-            <Text id="quante" role="status" size="sm" c="var(--tenue)">
-              {voci.length} {voci.length === 1 ? parole.uno : parole.tanti}
-              {pezzi > 0 && ` · ${pezzi.toLocaleString('it-IT')} ${pezzi === 1 ? 'pezzo' : 'pezzi'}`}
-            </Text>
-            {daIncollare}
-          </div>
+          <Text id="quante" role="status" size="sm" c="var(--tenue)" my="md">
+            {voci.length} {voci.length === 1 ? parole.uno : parole.tanti}
+            {pezzi > 0 && ` · ${pezzi.toLocaleString('it-IT')} ${pezzi === 1 ? 'pezzo' : 'pezzi'}`}
+          </Text>
         </>
       )}
       {voci.length > 0 ? (
@@ -120,13 +103,11 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
         </div>
       ) : (
         <div className={stile.vuoto}>
-          <p>Questa collezione è vuota. Aggiungi il primo {parole.uno}, oppure incolla l'elenco che hai già.</p>
-          {daIncollare}
+          <p>Questa collezione è vuota. Aggiungi il primo {parole.uno}.</p>
         </div>
       )}
       {nuova && <ModuloOggetto id={null} tipo={tipo} chiudi={chiudiNuova} />}
       {aperto && <ModuloOggetto id={aperto} tipo={tipo} chiudi={() => setAperto(null)} />}
-      {incolla && <IncollaElenco tipo={tipo} chiudi={() => setIncolla(false)} />}
     </>
   )
 }

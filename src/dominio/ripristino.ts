@@ -1,7 +1,7 @@
 // Ritorno a una versione precedente della collezione. Usato da script/salvataggi.ts, non dall'app.
 import { diSerie, NOMI_COLLEZIONI, parte, type Archivio, type Collezione } from './collezioni'
 import { eliminaOggetto } from './oggetti'
-import { attive, dividi, dopo, elimina, regolari } from './serie'
+import { attive, dividi, dopo, elimina, entrato, regolari } from './serie'
 import { inTesto } from './testi'
 import { MAPPE, type Dati, type Mappa, type Oggetto, type Serie } from './tipi'
 import { testo, unisci } from './unione'
@@ -21,11 +21,14 @@ function scheda(s: Serie) {
   return x as Record<string, unknown>
 }
 
-function ripristinaMappa(ora: Mappa = {}, allora: Mappa = {}): Mappa {
+/** `conData` = ciò che ritorna conserva il giorno in cui era entrato: per i volumi da comprare non serve. */
+function ripristinaMappa(ora: Mappa = {}, allora: Mappa = {}, conData: boolean): Mappa {
   const m = { ...ora }
   for (const k of new Set([...Object.keys(ora), ...Object.keys(allora)])) {
     const si = allora[k]?.[0] ? 1 : 0
-    if ((ora[k]?.[0] ? 1 : 0) !== si) m[k] = [si, dopo(Math.max(ora[k]?.[1] || 0, allora[k]?.[1] || 0))]
+    if ((ora[k]?.[0] ? 1 : 0) === si) continue
+    const t = dopo(Math.max(ora[k]?.[1] || 0, allora[k]?.[1] || 0))
+    m[k] = si && conData ? [si, t, entrato(allora[k])] : [si, t]
   }
   return m
 }
@@ -39,7 +42,7 @@ export function ripristinaSerie(ora: Serie | undefined, allora: Serie | undefine
   const cambiata = !ora || testo(scheda(ora)) !== testo(scheda(allora))
   const x: Serie = cambiata ? { ...senzaCampiTolti(allora), t: dopo(Math.max(ora?.t || 0, allora.t)) } : { ...ora }
   for (const m of MAPPE) {
-    const u = ripristinaMappa(ora?.[m], allora[m])
+    const u = ripristinaMappa(ora?.[m], allora[m], m !== 'cerca')
     if (m === 'vol' || Object.keys(u).length) x[m] = u
     else delete x[m]
   }

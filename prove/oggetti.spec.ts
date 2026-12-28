@@ -134,27 +134,3 @@ test.describe('con una collezione', () => {
     expect(await f.boundingBox()).toEqual(prima)
   })
 })
-
-test('un elenco incollato si controlla prima di aggiungerlo, e si può annullare', async ({ page, github }) => {
-  await apri(page)
-  await collezioneAperta(page, 'Funko Pop')
-  await page.getByRole('button', { name: 'Incolla un elenco' }).click()
-  const f = page.getByRole('dialog', { name: 'Incolla un elenco' })
-  const aggiungi = f.getByRole('button', { name: /^Aggiungi/ })
-  await expect(aggiungi).toBeDisabled()
-  await f.getByRole('textbox').fill('Bardo #105\nAstronauta 12\nBardo 105\nCuoco')
-  await expect(f.getByRole('list', { name: 'Anteprima' }).getByRole('listitem')).toHaveText([
-    '105Bardo',
-    '12Astronauta',
-    'nessunoCuoco',
-  ])
-  await expect(f.getByRole('status')).toHaveText('Da aggiungere: 3 · già presenti o ripetuti: 1 · senza numero: 1')
-  await expect(aggiungi).toBeInViewport({ ratio: 1 })
-  await aggiungi.click()
-  await expect(voci(page)).toHaveCount(3)
-  await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
-  await expect(page.getByText('Questa collezione è vuota.')).toBeVisible()
-  await sincronizzata(page)
-  expect(github.scritture).toBeGreaterThan(0)
-  expect(Object.keys(github.file)).toEqual(['collezione.json', 'novel.json', 'funko.json'])
-})
