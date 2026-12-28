@@ -31,9 +31,36 @@ export interface Serie {
   cerca?: Mappa
 }
 
+export type TipoOggetto = 'funko' | 'lego'
+/** Un Funko Pop o un set LEGO. */
+export interface Oggetto {
+  tipo: TipoOggetto
+  nome: string
+  /** Quello sulla scatola, com'è scritto: può iniziare con 0. */
+  numero?: string
+  /** Serie o film del Funko, tema del set LEGO. */
+  gruppo?: string
+  /** Solo Funko: Chase, Glow in the dark... */
+  variante?: string
+  /** Solo LEGO. */
+  pezzi?: number
+  note?: string
+  /** AAAA-MM-GG; manca se non si sa, per esempio dopo aver incollato un elenco. */
+  aggiunta?: string
+  /** Nome del file in copertine/ nel repository dei dati. */
+  cop?: string
+  /** Da comprare: non si possiede ancora. */
+  cercato?: boolean
+  eliminato: boolean
+  t: number
+}
+
+/** Tutto ciò che c'è sul dispositivo; su GitHub è diviso in un file per collezione, vedi `collezioni.ts`. */
 export interface Dati {
   versione: 1
   serie: Record<string, Serie>
+  /** Assente se non ce ne sono. */
+  oggetti?: Record<string, Oggetto>
 }
 
 /** Codice della serie e serie. */

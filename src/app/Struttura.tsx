@@ -1,9 +1,10 @@
 import { Button } from '@mantine/core'
 import { IconBooks, IconChartBar, IconHistory, IconSettings, IconShoppingBag } from '@tabler/icons-react'
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useIndietro } from '../comuni/indietro'
 import { usePc } from '../comuni/schermo'
-import { ultimaRicerca } from '../funzioni/collezione/ricerca'
+import { COLLEZIONI } from '../dominio/collezioni'
+import { ultimaCollezione } from '../funzioni/collezione/ricerca'
 import { dati } from '../servizi/archivio'
 import { useDeposito } from '../servizi/deposito'
 import { problema, SENZA_RETE, stato } from '../servizi/sincronizza'
@@ -28,8 +29,9 @@ export function Struttura() {
   const scritta = useDeposito(stato)
   const errore = useDeposito(problema)
   const senzaRete = SENZA_RETE.test(errore)
-  const ricerca = useDeposito(ultimaRicerca)
+  const collezione = useDeposito(ultimaCollezione)
   const { pathname } = useLocation()
+  const inCollezione = Object.values(COLLEZIONI).some((c) => c.a === pathname)
   useSincronizzazione(useDeposito(dati), scritta, pathname)
   useIndietro()
   const pc = usePc()
@@ -39,10 +41,15 @@ export function Struttura() {
       <nav className={stile.barra} aria-label="Principale">
         <span className={stile.nome}>Libreria</span>
         {VOCI.slice(0, pc ? undefined : SUL_TELEFONO).map(({ a, nome, Icona }) => (
-          <NavLink key={a} to={a === '/' ? { pathname: a, search: ricerca } : a} end className={stile.voce}>
+          <Link
+            key={a}
+            to={a === '/' ? collezione : a}
+            aria-current={(a === '/' ? inCollezione : a === pathname) ? 'page' : undefined}
+            className={stile.voce}
+          >
             <Icona size={22} stroke={1.8} aria-hidden="true" />
             {nome}
-          </NavLink>
+          </Link>
         ))}
         {!pc && <Altro voci={VOCI.slice(SUL_TELEFONO)} />}
         <Link to="/impostazioni" className={stile.stato}>

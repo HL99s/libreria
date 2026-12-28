@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Dati, Serie } from '../dominio/tipi'
+import type { Dati, Oggetto, Serie } from '../dominio/tipi'
 
-// GitHub finto: un file solo, con lo sha che cambia a ogni scrittura
+// GitHub finto, con lo sha che cambia a ogni scrittura. `file` è collezione.json, gli altri sono a parte
 let file: string | null
+let altri: Record<string, { content: string; sha: string }>
+/** File scritti, in ordine. */
+let scritti: string[]
 let sha: number
 let scritture: number
 let primaDelPut: (() => void) | null
@@ -27,6 +30,8 @@ beforeEach(() => {
   memoria.clear()
   memoria.set('chiave', 'buona')
   file = null
+  altri = {}
+  scritti = []
   sha = 1
   scritture = 0
   primaDelPut = null
@@ -38,9 +43,18 @@ beforeEach(() => {
     setItem: (k: string, v: string) => void memoria.set(k, v),
     removeItem: (k: string) => void memoria.delete(k),
   })
-  vi.stubGlobal('fetch', async (_: string, o: RequestInit = {}) => {
+  vi.stubGlobal('fetch', async (url: string, o: RequestInit = {}) => {
     if (appesa) return new Promise((_, no) => o.signal?.addEventListener('abort', () => no(o.signal!.reason)))
     if (codice) return new Response('{}', { status: codice, headers: intestazioni })
+    const nome = url.split('/').at(-1)!
+    if (o.method === 'PUT') scritti.push(nome)
+    if (nome !== 'collezione.json') {
+      if (o.method !== 'PUT') return altri[nome] ? risposta(200, altri[nome]) : risposta(404)
+      const d = JSON.parse(String(o.body))
+      if (d.sha !== altri[nome]?.sha) return risposta(409)
+      altri[nome] = { content: d.content, sha: d.sha + '+' }
+      return risposta(200)
+    }
     if (o.method !== 'PUT') return file ? risposta(200, { sha: String(sha), content: file }) : risposta(404)
     primaDelPut?.()
     primaDelPut = null
@@ -83,6 +97,29 @@ describe('sincronizzazione', () => {
     expect(remoto().serie.a.vol).toEqual({ 1: [1, 8], 2: [1, 9] })
     expect(dati.get()).toEqual(remoto())
   })
+  it('ogni collezione va nel suo file, e una serie che si sposta non manca mai da entrambi', async () => {
+    const cometa = { ...serie({ 1: [1, 1] }), titolo: 'Cometa (novel)' }
+    file = inFile({ versione: 1, serie: { a: serie({}), cometa } })
+    const faro: Oggetto = { tipo: 'lego', nome: 'Faro', eliminato: false, t: 1 }
+    memoria.set('oggetti', JSON.stringify({ faro }))
+    const { dati, stato } = await avvia()
+    expect(stato).toBe('Sincronizzato')
+    expect(scritti).toEqual(['novel.json', 'lego.json', 'collezione.json'])
+    const leggi = (nome: string) => JSON.parse(Buffer.from(altri[nome].content, 'base64').toString())
+    expect(Object.keys(remoto().serie)).toEqual(['a'])
+    expect(leggi('novel.json')).toEqual({ versione: 1, serie: { cometa } })
+    expect(leggi('lego.json')).toEqual({ versione: 1, oggetti: { faro } })
+    expect(dati.get()).toEqual({ versione: 1, serie: { a: serie({}), cometa }, oggetti: { faro } })
+    // la volta dopo non c'è più niente da scrivere
+    scritti = []
+    expect([(await avvia()).stato, scritti]).toEqual(['Sincronizzato', []])
+  })
+  it('un file illeggibile ferma anche gli altri', async () => {
+    file = inFile(d({}))
+    altri['funko.json'] = { content: inFile('{"versione":1}'), sha: 'x' }
+    expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('File dei dati illeggibile')
+    expect(scritti).toEqual([])
+  })
   it('non sovrascrive un file illeggibile', async () => {
     file = inFile('{rotto')
     expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('File dei dati illeggibile')
@@ -116,13 +153,13 @@ describe('sincronizzazione', () => {
       vi.stubGlobal('fetch', debole)
       expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('Nessuna connessione')
       await vi.advanceTimersByTimeAsync(120_000)
-      expect(debole).toHaveBeenCalledTimes(1)
+      expect(debole).toHaveBeenCalledTimes(4) // un file per collezione
       const { daInviare } = await import('./dispositivo')
       const { sincronizza, stato } = await import('./sincronizza')
       daInviare.set(true)
       await sincronizza()
       await vi.advanceTimersByTimeAsync(60_000)
-      expect(debole).toHaveBeenCalledTimes(3)
+      expect(debole).toHaveBeenCalledTimes(12)
       vi.stubGlobal('fetch', vera)
       await vi.advanceTimersByTimeAsync(60_000)
       expect([stato.get(), daInviare.get(), scritture]).toEqual(['Sincronizzato', false, 1])

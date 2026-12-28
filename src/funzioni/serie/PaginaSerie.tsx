@@ -5,6 +5,7 @@ import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
+import { COLLEZIONI } from '../../dominio/collezioni'
 import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
 import { AggiungiVolume } from './AggiungiVolume'
@@ -40,7 +41,7 @@ export function PaginaSerie() {
     )
 
   // con un indirizzo aperto direttamente non c'è una pagina precedente a cui tornare
-  const indietro = () => (key === 'default' ? vai('/') : vai(-1))
+  const indietro = () => (key === 'default' ? vai(COLLEZIONI[tipoDi(s)].a) : vai(-1))
 
   return (
     <>
@@ -63,9 +64,7 @@ export function PaginaSerie() {
           <Title order={1} className={stile.titolo}>
             {senzaTipo(s.titolo)}
           </Title>
-          <Text c="var(--tenue)">
-            {[tipoDi(s) === 'novel' ? 'Novel' : 'Manga', s.editore].filter(Boolean).join(' · ')}
-          </Text>
+          <Text c="var(--tenue)">{[COLLEZIONI[tipoDi(s)].nome, s.editore].filter(Boolean).join(' · ')}</Text>
           <Button
             variant="default"
             leftSection={<IconPencil size={18} aria-hidden="true" />}

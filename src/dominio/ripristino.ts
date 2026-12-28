@@ -1,8 +1,10 @@
 // Ritorno a una versione precedente della collezione. Usato da script/salvataggi.ts, non dall'app.
+import { diSerie, NOMI_COLLEZIONI, parte, type Archivio, type Collezione } from './collezioni'
+import { eliminaOggetto } from './oggetti'
 import { attive, dividi, dopo, elimina, regolari } from './serie'
 import { inTesto } from './testi'
-import { MAPPE, type Mappa, type Serie } from './tipi'
-import { testo } from './unione'
+import { MAPPE, type Dati, type Mappa, type Oggetto, type Serie } from './tipi'
+import { testo, unisci } from './unione'
 
 /** Le versioni fino al 27/12/2026 hanno anche i volumi usciti e la data del prossimo, che non si usano più: non si riportano. */
 function senzaCampiTolti(s: Serie): Serie {
@@ -44,17 +46,58 @@ export function ripristinaSerie(ora: Serie | undefined, allora: Serie | undefine
   return ora && testo(x) === testo(ora) ? ora : x
 }
 
+/** Come `ripristinaSerie`, per un Funko o un LEGO. */
+export function ripristinaOggetto(ora: Oggetto | undefined, allora: Oggetto | undefined): Oggetto | undefined {
+  if (!allora || allora.eliminato) return ora && !ora.eliminato ? eliminaOggetto(ora, true) : ora
+  const x = { ...allora, t: dopo(Math.max(ora?.t || 0, allora.t)) }
+  return ora && testo({ ...x, t: ora.t }) === testo(ora) ? ora : x
+}
+
+/**
+ * I dati di una versione precedente, dai file che c'erano. `presenti` = le collezioni di cui dice qualcosa: le altre
+ * non esistevano ancora e non vanno toccate, altrimenti risulterebbero tutte da eliminare.
+ */
+export function diAllora(file: Partial<Record<Collezione, Archivio>>): { dati: Dati; presenti: Set<Collezione> } {
+  const dati = NOMI_COLLEZIONI.reduce<Dati>((d, c) => (file[c] ? unisci(d, file[c]) : d), { versione: 1, serie: {} })
+  // prima della divisione le light novel stavano insieme ai manga
+  const presenti = NOMI_COLLEZIONI.filter(
+    (c) => file[c] || (diSerie(c) && Object.keys(parte(dati, c).serie!).length > 0),
+  )
+  return { dati, presenti: new Set(presenti) }
+}
+
 const NOMI: Record<string, string> = {
   altri: 'altri titoli',
   cop: 'copertina',
   copOr: 'copertina originale',
   conclusa: 'completa',
   segui: 'da finire',
+  cercato: 'da comprare',
+  gruppo: 'serie o tema',
 }
 const mostra = (v: unknown) => (v === true ? 'sì' : v === undefined || v === '' || v === false ? 'niente' : String(v))
 const voce = (k: string) => {
   const [n, e] = dividi(k)
   return n ? `${e} del volume ${n}` : e
+}
+
+const senzaInterni = (o: Oggetto) => {
+  const x: Partial<Oggetto> = { ...o }
+  delete x.t
+  delete x.tipo
+  delete x.eliminato
+  return x as Record<string, unknown>
+}
+/** Come `differenzeInParole`, per un Funko o un LEGO. */
+export function differenzeOggetto(ora: Oggetto | undefined, poi: Oggetto | undefined): string[] {
+  const c = ora && !ora.eliminato ? ora : undefined
+  if (!poi || poi.eliminato) return c ? ['viene eliminato'] : []
+  if (!c) return ['ritorna nella collezione']
+  const a = senzaInterni(c)
+  const b = senzaInterni(poi)
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .filter((k) => mostra(a[k]) !== mostra(b[k]))
+    .map((k) => `${NOMI[k] || k}: ${mostra(a[k])} -> ${mostra(b[k])}`)
 }
 
 /** Cosa cambia passando da `ora` a `poi`, in parole. */

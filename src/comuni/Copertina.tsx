@@ -39,15 +39,17 @@ interface Props {
   file?: string
   /** Immagine appena scelta, non ancora inviata. */
   src?: string
+  /** Per Funko e LEGO: la foto si vede intera. */
+  quadrata?: boolean
   children?: ReactNode
 }
 
-/** Copertina di una serie; finché manca, un disegno che dipende dal titolo. */
-export function Copertina({ titolo, file, src, children }: Props) {
+/** Copertina di una serie o foto di un oggetto; finché manca, un disegno che dipende dal titolo. */
+export function Copertina({ titolo, file, src, quadrata, children }: Props) {
   const salvata = useCopertina(file)
   const immagine = src ?? salvata
   return (
-    <span className={stile.copertina}>
+    <span className={`${stile.copertina} ${quadrata ? stile.quadrata : ''}`}>
       {immagine ? <img src={immagine} alt="" /> : <Disegno nome={senzaTipo(titolo)} />}
       {children}
     </span>

@@ -1,0 +1,164 @@
+import { useState, type FormEvent } from 'react'
+import { Button, Group, Input, SegmentedControl, Stack, Text, Textarea, TextInput } from '@mantine/core'
+import { CampoCopertina, useSceltaCopertina } from '../../comuni/CampoCopertina'
+import { useOggetti } from '../../comuni/collezione'
+import { Conferma } from '../../comuni/Conferma'
+import { Finestra, Fondo } from '../../comuni/Finestra'
+import { campiOggetto, gruppi, PAROLE, salvaOggetto, uguale, type CampiOggetto } from '../../dominio/oggetti'
+import { oggi } from '../../dominio/testi'
+import type { TipoOggetto } from '../../dominio/tipi'
+import { dati } from '../../servizi/archivio'
+import { nuovoId } from '../../servizi/modifiche'
+import { cambiaOggetto, eliminaConAvviso } from './azioni'
+
+interface Props {
+  /** null = nuovo */
+  id: string | null
+  tipo: TipoOggetto
+  chiudi: () => void
+}
+
+/** Scheda di un Funko Pop o di un set LEGO, per vederla e cambiarla. */
+export function ModuloOggetto({ id, tipo, chiudi }: Props) {
+  const parole = PAROLE[tipo]
+  const voci = useOggetti(tipo)
+  // com'era all'apertura: al salvataggio si applicano solo le differenze
+  const [aperto] = useState(() => (id ? dati.get().oggetti?.[id] : undefined))
+  const [iniziali] = useState<CampiOggetto>(() => ({ ...campiOggetto(aperto), ...(!aperto && { aggiunta: oggi() }) }))
+  const [campi, setCampi] = useState(iniziali)
+  const [errore, setErrore] = useState('')
+  const [uscita, setUscita] = useState(false)
+  const copertina = useSceltaCopertina()
+
+  const metti = (c: Partial<CampiOggetto>) => {
+    setCampi((x) => ({ ...x, ...c }))
+    setErrore('')
+  }
+  const testo = (nome: Exclude<keyof CampiOggetto, 'cercato'>) => ({
+    value: campi[nome],
+    onChange: (e: { currentTarget: { value: string } }) => metti({ [nome]: e.currentTarget.value }),
+    autoComplete: 'off',
+  })
+  const cambiato = copertina.cambiata || Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiOggetto])
+
+  async function salva(e: FormEvent) {
+    e.preventDefault()
+    if (copertina.occupata) return
+    const puliti = { ...campi, nome: campi.nome.trim(), numero: campi.numero.replace(/^\s*#\s*/, '').trim() }
+    if (!puliti.nome) return setErrore('Scrivi il nome.')
+    const gia = uguale(
+      voci.filter(([k]) => k !== id),
+      { ...puliti, variante: puliti.variante.trim() },
+    )
+    if (gia) return setErrore(gia[1].cercato ? 'È già tra quelli da comprare.' : 'È già nella collezione.')
+    const codice = id ?? nuovoId()
+    const cop = await copertina.invia(codice)
+    if (cop === false) return
+    // ciò che è da comprare non è ancora entrato
+    if (puliti.cercato) puliti.aggiunta = ''
+    cambiaOggetto(codice, (o) => salvaOggetto(o, tipo, puliti, cop, aperto))
+    chiudi()
+  }
+
+  return (
+    <Finestra
+      titolo={id ? aperto!.nome : parole.aggiungi}
+      chiudi={() => (cambiato ? setUscita(true) : chiudi())}
+      modulo
+      coperta={uscita}
+    >
+      <form onSubmit={salva}>
+        <Stack>
+          <TextInput
+            label="Nome"
+            data-autofocus={id ? undefined : true}
+            maxLength={120}
+            error={errore}
+            {...testo('nome')}
+          />
+          <Group grow align="flex-start">
+            <TextInput label="Numero" maxLength={20} inputMode="numeric" {...testo('numero')} />
+            {tipo === 'lego' ? (
+              <TextInput
+                label="Pezzi"
+                inputMode="numeric"
+                value={campi.pezzi}
+                autoComplete="off"
+                onChange={(e) => metti({ pezzi: e.currentTarget.value.replace(/\D/g, '').slice(0, 6) })}
+              />
+            ) : (
+              <TextInput label="Variante" placeholder="es. Chase" maxLength={60} {...testo('variante')} />
+            )}
+          </Group>
+          <TextInput
+            label={parole.gruppo}
+            placeholder={parole.esempio}
+            maxLength={60}
+            list="gruppi"
+            {...testo('gruppo')}
+          />
+          <datalist id="gruppi">
+            {gruppi(voci).map((g) => (
+              <option key={g} value={g} />
+            ))}
+          </datalist>
+          <CampoCopertina titolo={campi.nome} file={aperto?.cop} nome="foto" copertina={copertina} />
+          <Input.Wrapper label="Dove" labelElement="div">
+            <SegmentedControl
+              fullWidth
+              aria-label="Dove"
+              value={campi.cercato ? 'cercato' : 'mio'}
+              onChange={(v) => {
+                const cercato = v === 'cercato'
+                // era da comprare: entra oggi, salvo scrivere un'altra data
+                metti({ cercato, ...(!cercato && iniziali.cercato && !campi.aggiunta && { aggiunta: oggi() }) })
+              }}
+              data={[
+                { value: 'mio', label: 'Nella collezione' },
+                { value: 'cercato', label: 'Da comprare' },
+              ]}
+            />
+          </Input.Wrapper>
+          <TextInput label="Nella collezione dal" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
+          <Textarea label="Note" rows={2} maxLength={500} {...testo('note')} />
+          <Text role="alert" c="var(--rosso-testo)" hidden={!copertina.guasto}>
+            {copertina.guasto}
+          </Text>
+          <Fondo>
+            <Group justify="space-between">
+              {id ? (
+                <Button
+                  variant="subtle"
+                  color="red"
+                  c="var(--rosso-testo)"
+                  onClick={() => {
+                    chiudi()
+                    eliminaConAvviso(id)
+                  }}
+                >
+                  Elimina
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button type="submit" loading={copertina.occupata}>
+                {id ? 'Salva' : 'Aggiungi'}
+              </Button>
+            </Group>
+          </Fondo>
+        </Stack>
+      </form>
+      {uscita && (
+        <Conferma
+          titolo="Modifiche non salvate"
+          no="Continua a modificare"
+          si="Esci senza salvare"
+          chiudi={() => setUscita(false)}
+          conferma={chiudi}
+        >
+          Se esci ora perdi quello che hai cambiato.
+        </Conferma>
+      )}
+    </Finestra>
+  )
+}

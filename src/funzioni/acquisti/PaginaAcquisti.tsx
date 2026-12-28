@@ -2,12 +2,13 @@ import { useRef, useState, type MouseEvent } from 'react'
 import { Button, Text, Title } from '@mantine/core'
 import { IconCheck } from '@tabler/icons-react'
 import { Link } from 'react-router'
-import { useVoci } from '../../comuni/collezione'
+import { useOggetti, useVoci } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { chiudiMessaggio } from '../../comuni/messaggio'
 import { daComprare, edizioni } from '../../dominio/serie'
 import { REGULAR, type Serie } from '../../dominio/tipi'
 import { segnaComprato } from '../serie/azioni'
+import { OggettiDaComprare } from './OggettiDaComprare'
 import stile from './PaginaAcquisti.module.css'
 
 interface Comprato {
@@ -23,6 +24,8 @@ export function PaginaAcquisti() {
   const [comprati, setComprati] = useState<Comprato[]>([])
   const ultimoTocco = useRef({ chiave: '', quando: 0 })
   const acquisti = voci.map(([id, s]) => ({ id, s, volumi: volumiDi(id, s) })).filter((x) => x.volumi.length)
+
+  const oggetti = useOggetti().some(([, o]) => o.cercato)
 
   function volumiDi(id: string, s: Serie) {
     const mancano = daComprare(s).map(([n, e]) => ({ n, e, preso: undefined as Comprato | undefined }))
@@ -51,9 +54,9 @@ export function PaginaAcquisti() {
     <>
       <Title order={1}>Da comprare</Title>
       <Text mt={4} mb="lg" c="var(--tenue)">
-        {acquisti.length
-          ? "Tocca un volume quando l'hai comprato. Se hai sbagliato, toccalo di nuovo."
-          : 'Non c\'è niente da comprare. Apri una serie, tocca "Aggiungi" e scegli "Da comprare", oppure attiva "Sto completando questa serie" per aggiungere quelli saltati.'}
+        {acquisti.length || oggetti
+          ? 'Quando hai comprato qualcosa, toccalo qui. Se hai sbagliato, toccalo di nuovo.'
+          : 'Non c\'è niente da comprare. Apri una serie, tocca "Aggiungi" e scegli "Da comprare", oppure attiva "Sto completando questa serie" per aggiungere quelli saltati. Per Funko e LEGO, scegli "Da comprare" quando li aggiungi.'}
       </Text>
       {acquisti.length > 0 && (
         <ul className={stile.elenco} aria-label="Da comprare">
@@ -86,6 +89,8 @@ export function PaginaAcquisti() {
           ))}
         </ul>
       )}
+      <OggettiDaComprare tipo="funko" />
+      <OggettiDaComprare tipo="lego" />
     </>
   )
 }

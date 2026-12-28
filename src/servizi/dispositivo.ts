@@ -11,6 +11,7 @@ const segno = (nome: string) => ({
 
 export const chiave = voce('chiave')
 export const ordineSalvato = voce('ordine')
+export const ordineOggettiSalvato = voce('ordineOggetti')
 export const soloQui = segno('soloQui')
 export const daInviare = segno('daInviare')
 

@@ -1,7 +1,9 @@
 // Ambiente delle prove: una collezione inventata e un GitHub finto. Niente dati veri, il repository è pubblico.
 import { readFileSync } from 'node:fs'
 import { test as base, expect, type Page } from '@playwright/test'
-import type { Dati, Mappa, Serie } from '../src/dominio/tipi'
+import { COLLEZIONI, NOMI_COLLEZIONI, parte } from '../src/dominio/collezioni'
+import type { Dati, Mappa, Oggetto, Serie } from '../src/dominio/tipi'
+import { unisci } from '../src/dominio/unione'
 
 export { expect }
 export const CHIAVE = 'chiave_buona'
@@ -19,7 +21,17 @@ const serie = (x: Partial<Serie>): Serie => ({
   ...x,
 })
 
-/** 5 serie visibili, 11 volumi diversi, 13 copie di cui 3 speciali, 1 completa, 4 da comprare. */
+const oggetto = (x: Partial<Oggetto> & Pick<Oggetto, 'tipo' | 'nome'>): Oggetto => ({ eliminato: false, t: T, ...x })
+/** 3 Funko, di cui uno da comprare, e 2 set. */
+export const oggetti = (): Record<string, Oggetto> => ({
+  astro: oggetto({ tipo: 'funko', nome: 'Astronauta', numero: '12', gruppo: 'Spazio', variante: 'Chase' }),
+  bardo: oggetto({ tipo: 'funko', nome: 'Bardo', numero: '105', gruppo: 'Fiabe', aggiunta: '2027-02-09' }),
+  cuoco: oggetto({ tipo: 'funko', nome: 'Cuoco', numero: '7', gruppo: 'Fiabe', cercato: true }),
+  faro: oggetto({ tipo: 'lego', nome: 'Faro', numero: '10001', gruppo: 'Mare', pezzi: 1200 }),
+  gru: oggetto({ tipo: 'lego', nome: 'Gru', numero: '20002', pezzi: 300, aggiunta: '2027-02-01' }),
+})
+
+/** 4 manga e una light novel; in tutto 11 volumi diversi, 13 copie di cui 3 speciali, 1 completa, 4 da comprare. */
 export const collezione = (): Dati => ({
   versione: 1,
   serie: {
@@ -48,9 +60,8 @@ export const collezione = (): Dati => ({
 const immagine = readFileSync('public/icona-192.png')
 
 export class GitHubFinto {
-  dati: Dati | null = collezione()
-  /** Contenuto grezzo, al posto di `dati`. */
-  grezzo: string | null = null
+  /** I file di `libreria-dati`, per nome. */
+  file: Record<string, { testo: string; sha: number }> = {}
   copertine: string[] = []
   scaricate = 0
   scritture = 0
@@ -58,11 +69,30 @@ export class GitHubFinto {
   guastoCopertine = 0
   /** Eseguito una volta sola prima della prossima scrittura: simula un altro dispositivo. */
   primaDiScrivere: (() => void) | null = null
-  private sha = 1
+  private sha = 0
 
+  constructor() {
+    this.dati = collezione()
+  }
+  scrivi(nome: string, contenuto: unknown) {
+    const testo = typeof contenuto === 'string' ? contenuto : JSON.stringify(contenuto)
+    if (this.file[nome]?.testo !== testo) this.file[nome] = { testo, sha: ++this.sha }
+  }
+  /** Tutte le collezioni insieme; scrivendole, ognuna va nel suo file. */
+  get dati(): Dati {
+    return Object.values(this.file).reduce<Dati>((d, f) => unisci(d, JSON.parse(f.testo)), { versione: 1, serie: {} })
+  }
+  set dati(d: Dati) {
+    this.file = {}
+    for (const c of NOMI_COLLEZIONI) {
+      const p = parte(d, c)
+      if (c === 'manga' || Object.keys(p.serie || p.oggetti!).length) this.scrivi(COLLEZIONI[c].file, p)
+    }
+  }
   altroDispositivo(f: (d: Dati) => void) {
-    f(this.dati!)
-    this.sha++
+    const d = this.dati
+    f(d)
+    this.dati = d
   }
 
   async collega(page: Page) {
@@ -87,20 +117,20 @@ export class GitHubFinto {
         this.scaricate++
         return route.fulfill({ headers, contentType: 'image/jpeg', body: immagine })
       }
-      if (!percorso.endsWith('/collezione.json')) return rispondi(200)
+      const nome = percorso.split('/').at(-1)!
+      if (!nome.endsWith('.json')) return rispondi(200)
       if (r.method() === 'PUT') {
         this.primaDiScrivere?.()
         this.primaDiScrivere = null
         const d = r.postDataJSON()
-        if (this.dati && d.sha !== String(this.sha)) return rispondi(409)
-        this.dati = JSON.parse(Buffer.from(d.content, 'base64').toString())
-        this.sha++
+        if (d.sha !== (this.file[nome] && String(this.file[nome].sha))) return rispondi(409)
+        this.scrivi(nome, Buffer.from(d.content, 'base64').toString())
         this.scritture++
         return rispondi(200)
       }
-      if (!this.dati) return rispondi(404)
-      const content = Buffer.from(this.grezzo ?? JSON.stringify(this.dati)).toString('base64')
-      return rispondi(200, { sha: String(this.sha), content })
+      const f = this.file[nome]
+      if (!f) return rispondi(404)
+      return rispondi(200, { sha: String(f.sha), content: Buffer.from(f.testo).toString('base64') })
     })
   }
 }
@@ -144,16 +174,23 @@ export async function vista(page: Page, nome: string) {
 }
 export const messaggio = (page: Page) => page.getByRole('status').filter({ hasText: 'Annulla' })
 
-/** Apre la pagina di una serie. */
-export async function apriSerie(page: Page, titolo: string) {
+/** Passa a una delle quattro collezioni. */
+export async function collezioneAperta(page: Page, nome: string) {
   await vista(page, 'Collezione')
+  await page.getByRole('radiogroup', { name: 'Quale collezione' }).getByText(nome, { exact: true }).click()
+  await expect(page.getByRole('radio', { name: nome, exact: true })).toBeChecked()
+}
+
+/** Apre la pagina di una serie. */
+export async function apriSerie(page: Page, titolo: string, collezione = 'Manga') {
+  await collezioneAperta(page, collezione)
   await cerca(page, titolo)
   await expect(schede(page)).toHaveCount(1)
   await schede(page).getByRole('link').click()
   await expect(page.getByRole('button', { name: 'Modifica' })).toBeVisible()
 }
-export async function modificaSerie(page: Page, titolo: string) {
-  await apriSerie(page, titolo)
+export async function modificaSerie(page: Page, titolo: string, collezione?: string) {
+  await apriSerie(page, titolo, collezione)
   await page.getByRole('button', { name: 'Modifica' }).click()
   const f = page.getByRole('dialog', { name: 'Modifica serie' })
   await expect(f).toBeVisible()

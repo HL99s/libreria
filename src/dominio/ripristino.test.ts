@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { differenzeInParole, ripristinaSerie } from './ripristino'
-import type { Serie } from './tipi'
+import { diAllora, differenzeInParole, differenzeOggetto, ripristinaOggetto, ripristinaSerie } from './ripristino'
+import type { Oggetto, Serie } from './tipi'
 import { unisci } from './unione'
 
 // quello che resta dopo la sincronizzazione con un dispositivo che ha ancora i dati sbagliati
@@ -66,5 +66,24 @@ describe('ripristino', () => {
     ])
     expect(differenzeInParole(ora, undefined)).toEqual(['viene eliminata'])
     expect(differenzeInParole(undefined, allora)[0]).toBe('ritorna nella collezione')
+  })
+})
+
+describe('ripristino con più collezioni', () => {
+  const faro: Oggetto = { tipo: 'lego', nome: 'Faro', eliminato: false, t: 5 }
+  it("non tocca le collezioni che allora non c'erano", () => {
+    const prima = diAllora({ manga: { versione: 1, serie: { a: serie(), b: serie({ titolo: 'B (novel)' }) } } })
+    expect([...prima.presenti]).toEqual(['manga', 'novel'])
+    const soloManga = diAllora({ manga: { versione: 1, serie: { a: serie() } }, lego: { versione: 1, oggetti: {} } })
+    expect([...soloManga.presenti]).toEqual(['manga', 'lego'])
+  })
+  it('riporta un oggetto eliminato, con una data che vince sui dispositivi', () => {
+    const ora = { ...faro, eliminato: true, t: 9 }
+    const x = ripristinaOggetto(ora, faro)!
+    expect([x.eliminato, x.t > 9]).toEqual([false, true])
+    expect(differenzeOggetto(ora, x)).toEqual(['ritorna nella collezione'])
+    expect(ripristinaOggetto(faro, { ...faro, t: 2 })).toBe(faro)
+    expect(differenzeOggetto({ ...faro, numero: '1' }, faro)).toEqual(['numero: 1 -> niente'])
+    expect(ripristinaOggetto(faro, undefined)!.eliminato).toBe(true)
   })
 })

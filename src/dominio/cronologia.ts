@@ -1,6 +1,7 @@
 import { attive, contenitore, dividi, entrato, regolari } from './serie'
 import { giorno } from './testi'
-import { REGULAR, type Serie, type Voce } from './tipi'
+import { posseduto, type VoceOggetto } from './oggetti'
+import { REGULAR, type Serie, type TipoOggetto, type Voce } from './tipi'
 
 interface Aggiunta {
   id: string
@@ -40,32 +41,53 @@ export interface Mese {
   mese: string
   /** Contate come sulle copertine: ogni edizione vale una, i box degli extra nessuna. */
   copie: number
-  giorni: { giorno: string; serie: Gruppo[] }[]
+  /** Quanti Funko e LEGO. */
+  oggetti: Record<TipoOggetto, number>
+  giorni: Giorno[]
+}
+interface Giorno {
+  giorno: string
+  copie: number
+  serie: Gruppo[]
+  oggetti: VoceOggetto[]
 }
 
-/** Dal più recente al più vecchio. `iniziali` = le copie importate tutte insieme. */
-export function cronologia(voci: Voce[]): { mesi: Mese[]; iniziali: number } {
+/**
+ * Dal più recente al più vecchio. `iniziali` = le copie importate tutte insieme.
+ * I Funko e i LEGO hanno solo il giorno; quelli senza data non si mostrano.
+ */
+export function cronologia(voci: Voce[], oggetti: VoceOggetto[] = []): { mesi: Mese[]; iniziali: number } {
   const x = aggiunte(voci)
   const vale = (a: Aggiunta) => (a.n || !contenitore(a.e) ? 1 : 0)
-  const mesi: Mese[] = []
+  const giorni = new Map<string, Giorno>()
+  const delGiorno = (g: string) => {
+    if (!giorni.has(g)) giorni.set(g, { giorno: g, copie: 0, serie: [], oggetti: [] })
+    return giorni.get(g)!
+  }
   for (const a of x.aggiunte.sort((p, q) => q.t - p.t)) {
-    const g = giorno(a.t)
-    let mese = mesi.at(-1)
-    if (mese?.mese !== g.slice(0, 7)) mesi.push((mese = { mese: g.slice(0, 7), copie: 0, giorni: [] }))
-    let oggi = mese.giorni.at(-1)
-    if (oggi?.giorno !== g) mese.giorni.push((oggi = { giorno: g, serie: [] }))
+    const oggi = delGiorno(giorno(a.t))
     let gruppo = oggi.serie.find((y) => y.id === a.id)
     if (!gruppo) oggi.serie.push((gruppo = { id: a.id, s: a.s, regular: [], speciali: [], extra: [] }))
     if (!a.n) gruppo.extra.push(a.e)
     else if (a.e === REGULAR) gruppo.regular.push(a.n)
     else gruppo.speciali.push([a.n, a.e])
-    mese.copie += vale(a)
+    oggi.copie += vale(a)
   }
-  for (const { serie } of mesi.flatMap((m) => m.giorni))
+  for (const v of oggetti) if (v[1].aggiunta && posseduto(v[1])) delGiorno(v[1].aggiunta).oggetti.push(v)
+  for (const { serie } of giorni.values())
     for (const g of serie) {
       g.regular.sort((p, q) => p - q)
       g.speciali.sort((p, q) => p[0] - q[0] || p[1].localeCompare(q[1], 'it'))
       g.extra.sort((p, q) => p.localeCompare(q, 'it'))
     }
+  const mesi: Mese[] = []
+  for (const g of [...giorni.values()].sort((p, q) => q.giorno.localeCompare(p.giorno))) {
+    const nome = g.giorno.slice(0, 7)
+    let mese = mesi.at(-1)
+    if (mese?.mese !== nome) mesi.push((mese = { mese: nome, copie: 0, oggetti: { funko: 0, lego: 0 }, giorni: [] }))
+    mese.giorni.push(g)
+    mese.copie += g.copie
+    for (const [, o] of g.oggetti) mese.oggetti[o.tipo]++
+  }
   return { mesi, iniziali: x.importate.reduce((n, a) => n + vale(a), 0) }
 }

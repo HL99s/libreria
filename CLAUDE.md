@@ -1,6 +1,6 @@
 # Libreria
 
-App personale per una collezione di manga, usata da PC e iPhone. React, TypeScript, Vite e Mantine, senza server: la pagina è su GitHub Pages, i dati in un repository privato a parte (`libreria-dati`), letto e scritto dal browser con le API di GitHub. Codice, commenti e testi sono in italiano.
+App personale per quattro collezioni (manga, light novel, Funko Pop e LEGO), usata da PC e iPhone. React, TypeScript, Vite e Mantine, senza server: la pagina è su GitHub Pages, i dati in un repository privato a parte (`libreria-dati`), letto e scritto dal browser con le API di GitHub. Codice, commenti e testi sono in italiano.
 
 ## Comandi
 - `npm run dev`: sviluppo su http://localhost:5173
@@ -13,9 +13,9 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 
 ## Struttura
 - `src/app/`: avvio e struttura della pagina. `App.tsx` sceglie tra accesso e app e contiene gli indirizzi (React Router, dopo `#` perché GitHub Pages serve solo file), `Struttura.tsx` la navigazione intorno alle pagine. `tema.ts`: verde, carattere e impostazioni dei componenti Mantine. `tema.css`: gli altri colori, chiari e scuri, e le regole comuni. Se cambia `--fondo`, aggiornare anche `ColoreBarra.tsx` e `index.html`
-- `src/funzioni/`: una cartella per funzionalità, con pagine, finestre e stili `.module.css`: `accesso`, `collezione`, `serie`, `acquisti`, `riepilogo`, `cronologia`, `impostazioni`. `serie/azioni.ts`: modifiche con un tocco, con "Annulla"
+- `src/funzioni/`: una cartella per funzionalità, con pagine, finestre e stili `.module.css`: `accesso`, `collezione`, `serie`, `acquisti`, `riepilogo`, `cronologia`, `impostazioni`, `oggetti` (scheda ed elenco incollato di Funko e LEGO). `serie/azioni.ts` e `oggetti/azioni.ts`: modifiche con un tocco, con "Annulla"
 - `src/comuni/`: solo pezzi usati da più funzioni (copertina, fascetta, finestra, messaggio)
-- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `ricerca.ts` filtri e ordine, `cronologia.ts` volumi per data di arrivo (più serie nello stesso istante = importazione, senza data), `situazione.ts` frase sui volumi posseduti (stesso totale della copertina: `copie()`), `tipo.ts` manga o novel (il titolo finisce con "(novel)"), `esempi.ts` dati inventati per le prove
+- `src/dominio/`: regole pure, senza rete, browser né React. `tipi.ts` formato dei dati, `collezioni.ts` le quattro collezioni e i loro file su GitHub, `oggetti.ts` Funko e LEGO, compresa la lettura di un elenco incollato, `serie.ts` conteggi e modifiche, `unione.ts` unione tra dispositivi, `ripristino.ts` ritorno a una versione precedente (usato solo da `script/salvataggi.ts`), `ricerca.ts` filtri e ordine, `cronologia.ts` volumi per data di arrivo (più serie nello stesso istante = importazione, senza data), `situazione.ts` frase sui volumi posseduti (stesso totale della copertina: `copie()`), `tipo.ts` manga o novel (il titolo finisce con "(novel)"), `esempi.ts` dati inventati per le prove
 - `src/servizi/`: browser e rete
   - `archivio.ts` copia locale; `modifiche.ts`: ogni modifica passa da `cambia()`, che salva e programma l'invio
   - `sincronizza.ts`, `github.ts`, `copertine.ts` rete; `dispositivo.ts` impostazioni in `localStorage`; `deposito.ts` valori condivisi con React (`useDeposito`); `aggiornamento.ts` nuove versioni
@@ -23,7 +23,7 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `script/`: comandi per il PC, in TypeScript eseguito direttamente da Node (solo sintassi cancellabile: niente `enum`)
 - `prove/`: prove nel browser. `base.ts` contiene la collezione inventata e il GitHub finto
 
-Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `servizi` → `dominio`. Oxlint blocca le importazioni circolari e quelle che escono dal loro strato. Tra funzioni si può importare solo `serie`.
+Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `servizi` → `dominio`. Oxlint blocca le importazioni circolari e quelle che escono dal loro strato. Tra funzioni si possono importare solo `serie` e `oggetti`.
 
 ## Interfaccia
 - Componenti di Mantine, icone Tabler, carattere Archivo. Ciò che Mantine non ha si scrive con CSS Modules e le variabili di `tema.css`.
@@ -38,11 +38,12 @@ Le dipendenze vanno in un verso solo: `app` → `funzioni` → `comuni` → `ser
 ## Regole
 - **Il repository è pubblico.** Mai chiavi, dati veri della collezione o copertine, nemmeno nelle prove: usare la collezione inventata.
 - **Non perdere dati.** `serie.ts` e `unione.ts` restituiscono sempre oggetti nuovi. Ogni modifica a un volume o a una scheda aggiorna il suo momento `t` (con `dopo()`), altrimenti un altro dispositivo la annulla. La data in cui un volume è entrato si legge con `entrato()`, mai da `t`: dopo un "Annulla" o un cambio di nome è a parte. Una serie si elimina con `eliminata: true`, mai togliendola. I campi sconosciuti vanno conservati. Una finestra aperta può avere dati superati: al salvataggio applicare solo le differenze rispetto all'apertura (`salvaSerie`).
-- **Compatibilità.** Non rinominare le voci di `localStorage` (`manga`, `chiave`, `soloQui`, `daInviare`, `ordine`, `mantine-color-scheme-value`), la cache `copertine` né i campi di `collezione.json`: ci sono dispositivi e dati esistenti.
+- **Un file per collezione.** Su GitHub: `collezione.json` (manga), `novel.json`, `funko.json`, `lego.json`. Sul dispositivo stanno insieme in un solo `Dati`: si leggono e uniscono tutti, poi `parte()` li divide e si scrivono solo quelli cambiati. Una serie sta in un file o nell'altro in base al titolo (`tipo.ts`): il file che la perde si scrive per ultimo. Un dispositivo non aggiornato rimette le novel in `collezione.json`; la sincronizzazione successiva le risposta.
+- **Compatibilità.** Non rinominare le voci di `localStorage` (`manga`, `oggetti`, `chiave`, `soloQui`, `daInviare`, `ordine`, `mantine-color-scheme-value`), la cache `copertine` né i file dei dati e i loro campi: ci sono dispositivi e dati esistenti.
 - **Aggiornamenti.** La versione nuova aspetta che si tocchi "Aggiorna". Non far attivare il service worker da solo e non cambiargli nome o posizione: i dispositivi resterebbero bloccati sulla versione vecchia.
 - La pagina pubblicata ha una Content-Security-Policy stretta (in `vite.config.ts`): niente script o stili in linea, font o immagini esterne. In sviluppo non è attiva, quindi un problema si vede solo con `npm run prove`.
 - Una correzione arriva con una prova che senza di essa fallisce. Per le finestre controllare che siano visibili, non solo il loro contenuto.
-- In sviluppo, con la chiave vera si modificano i dati veri. Per provare: "Continua senza GitHub"; se la chiave è già collegata, prima "Scollega questo dispositivo" nelle Impostazioni.
+- In sviluppo, con la chiave vera si modificano i dati veri, anche solo salvando un file: la pagina aperta dell'utente si ricarica col codice a metà. Prima di toccare `src/dominio/` o `src/servizi/` controllare se qualcosa risponde sulla porta 5173 e, se sì, avvisare. Per provare: "Continua senza GitHub"; se la chiave è già collegata, prima "Scollega questo dispositivo" nelle Impostazioni.
 
 ## Pubblicazione
 A ogni push `.github/workflows/controlla-e-pubblica.yml` esegue tutte le prove, il telefono con WebKit (il motore di Safari). Su `main`, se passano, pubblica in circa 2 minuti.

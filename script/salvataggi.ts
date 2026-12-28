@@ -1,5 +1,5 @@
-// npm run copia: salva sul PC collezione, copertine e cronologia.
-// npm run ripristina: riporta la collezione, o solo alcune serie, a una versione precedente.
+// npm run copia: salva sul PC collezioni, copertine e cronologia.
+// npm run ripristina: riporta le collezioni, o solo alcune voci, a una versione precedente.
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
@@ -13,14 +13,13 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { runnerImport } from 'vite'
-import type { Dati } from '../src/dominio/tipi'
+import type { Archivio, Collezione } from '../src/dominio/collezioni'
 
 const DATI = process.env.LIBRERIA_DATI || 'https://github.com/HL99s/libreria-dati.git'
 const CARTELLA = process.env.LIBRERIA_BACKUP || join(homedir(), 'Documents', 'Backup', 'Libreria')
-const FILE = 'collezione.json'
 
 class Ferma extends Error {}
 const temporanea = mkdtempSync(join(tmpdir(), 'libreria-'))
@@ -43,34 +42,55 @@ function scarica() {
   }
 }
 
-function leggi(testo: string, nome: string): Dati {
+type Moduli = Awaited<ReturnType<typeof moduli>>
+type File = Partial<Record<Collezione, Archivio>>
+
+/** Un file dei dati; `undefined` se non c'era ancora. */
+function leggi({ daFile }: Moduli['collezioni'], c: Collezione, testo: string | undefined, nome: string) {
+  if (testo === undefined) return
   try {
-    const d = JSON.parse(testo)
-    if (d.serie) return d
+    const a = daFile(JSON.parse(testo), c)
+    if (a) return a
   } catch {
-    // sotto: stesso errore del file senza serie
+    // sotto: stesso errore del file senza contenuto
   }
   throw new Ferma(`${nome} non contiene una collezione leggibile.`)
 }
+/** I file di tutte le collezioni, con `prendi` che restituisce il testo di ognuno. */
+const leggiTutti = (m: Moduli, prendi: (file: string) => string | undefined, da: string): File =>
+  Object.fromEntries(
+    m.collezioni.NOMI_COLLEZIONI.map((c) => {
+      const { file } = m.collezioni.COLLEZIONI[c]
+      return [c, leggi(m.collezioni, c, prendi(file), `${file} (${da})`)]
+    }),
+  )
+const daCartella = (cartella: string) => (file: string) =>
+  existsSync(join(cartella, file)) ? readFileSync(join(cartella, file), 'utf8') : undefined
 
-function copia() {
+async function copia() {
+  const m = await moduli()
   scarica()
   const sha = git('rev-parse', '--short=10', 'HEAD')
   mkdirSync(CARTELLA, { recursive: true })
   const gia = readdirSync(CARTELLA).find((n) => n.endsWith(' ' + sha))
   if (gia) return console.log('Niente di nuovo, la copia più recente è già qui:\n' + join(CARTELLA, gia))
-  const d = leggi(readFileSync(join(repo, FILE), 'utf8'), FILE)
+  const file = leggiTutti(m, daCartella(repo), 'su GitHub')
+  if (!file.manga) throw new Ferma('Nel repository dei dati manca la collezione.')
+  const { dati } = m.ripristino.diAllora(file)
   // si prepara a parte: una copia interrotta a metà non deve sembrare buona
   const parziale = mkdtempSync(join(CARTELLA, 'incompleta-'))
   try {
-    cpSync(join(repo, FILE), join(parziale, FILE))
+    for (const { file } of Object.values(m.collezioni.COLLEZIONI))
+      if (existsSync(join(repo, file))) cpSync(join(repo, file), join(parziale, file))
     if (existsSync(join(repo, 'copertine')))
       cpSync(join(repo, 'copertine'), join(parziale, 'copertine'), { recursive: true })
     git('bundle', 'create', join(parziale, 'cronologia.bundle'), '--all')
     git('bundle', 'verify', join(parziale, 'cronologia.bundle'))
     const finale = join(CARTELLA, new Date().toLocaleDateString('sv') + ' ' + sha)
     renameSync(parziale, finale)
-    console.log(`Copiate ${Object.values(d.serie).filter((s) => !s.eliminata).length} serie in:\n${finale}`)
+    console.log(
+      `Copiati ${m.serie.elenco(dati).length} serie e ${m.oggetti.elencoOggetti(dati).length} oggetti in:\n${finale}`,
+    )
   } catch (e) {
     rmSync(parziale, { recursive: true, force: true })
     throw e
@@ -81,11 +101,26 @@ function copia() {
 const modulo = async <T>(percorso: string) =>
   (await runnerImport<T>(percorso, { configFile: false, logLevel: 'error' })).module
 
-async function ripristina(file?: string) {
-  const r = await modulo<typeof import('../src/dominio/ripristino')>('./src/dominio/ripristino.ts')
-  const serie = await modulo<typeof import('../src/dominio/serie')>('./src/dominio/serie.ts')
-  const testi = await modulo<typeof import('../src/dominio/testi')>('./src/dominio/testi.ts')
-  const unione = await modulo<typeof import('../src/dominio/unione')>('./src/dominio/unione.ts')
+const moduli = async () => ({
+  collezioni: await modulo<typeof import('../src/dominio/collezioni')>('./src/dominio/collezioni.ts'),
+  oggetti: await modulo<typeof import('../src/dominio/oggetti')>('./src/dominio/oggetti.ts'),
+  ripristino: await modulo<typeof import('../src/dominio/ripristino')>('./src/dominio/ripristino.ts'),
+  serie: await modulo<typeof import('../src/dominio/serie')>('./src/dominio/serie.ts'),
+  testi: await modulo<typeof import('../src/dominio/testi')>('./src/dominio/testi.ts'),
+  tipo: await modulo<typeof import('../src/dominio/tipo')>('./src/dominio/tipo.ts'),
+  unione: await modulo<typeof import('../src/dominio/unione')>('./src/dominio/unione.ts'),
+})
+
+/** Da una copia si leggono anche i file accanto a quello indicato. */
+function daCopia(m: Moduli, percorso: string): File {
+  const nomi = Object.values(m.collezioni.COLLEZIONI).map((c) => c.file)
+  if (nomi.includes(basename(percorso))) return leggiTutti(m, daCartella(dirname(percorso)), 'copia')
+  return { manga: leggi(m.collezioni, 'manga', readFileSync(percorso, 'utf8'), percorso) }
+}
+
+async function ripristina(percorso?: string) {
+  const m = await moduli()
+  const FILE = Object.values(m.collezioni.COLLEZIONI).map((c) => c.file)
   const rl = createInterface({ input: process.stdin })
   const righe = rl[Symbol.asyncIterator]()
   const chiedi = async (t: string) => {
@@ -94,14 +129,14 @@ async function ripristina(file?: string) {
   }
   try {
     scarica()
-    const attuale = leggi(readFileSync(join(repo, FILE), 'utf8'), 'Il file attuale su GitHub')
-    let vecchia: Dati
+    const attuale = m.ripristino.diAllora(leggiTutti(m, daCartella(repo), 'su GitHub')).dati
+    let file: File
     let nome: string
-    if (file) {
-      nome = 'copia ' + file
-      vecchia = leggi(readFileSync(file, 'utf8'), file)
+    if (percorso) {
+      nome = 'copia ' + percorso
+      file = daCopia(m, percorso)
     } else {
-      const versioni = git('log', '-30', '--format=%h%x09%cI%x09%s', '--', FILE)
+      const versioni = git('log', '-30', '--format=%h%x09%cI%x09%s', '--', ...FILE)
         .split('\n')
         .map((x) => x.split('\t'))
         .slice(1)
@@ -117,12 +152,32 @@ async function ripristina(file?: string) {
       const v = /^\d+$/.test(n) && versioni[+n - 1]
       if (!v) throw new Ferma('Numero non valido: non ho cambiato nulla.')
       nome = `versione del ${new Date(v[1]).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}`
-      vecchia = leggi(git('show', `${v[0]}:${FILE}`), 'Quella versione')
+      const presenti = git('ls-tree', '--name-only', v[0]).split('\n')
+      file = leggiTutti(m, (f) => (presenti.includes(f) ? git('show', `${v[0]}:${f}`) : undefined), 'quella versione')
     }
 
-    const cambi = [...new Set([...Object.keys(attuale.serie), ...Object.keys(vecchia.serie)])]
-      .map((id) => ({ id, ora: attuale.serie[id], poi: r.ripristinaSerie(attuale.serie[id], vecchia.serie[id]) }))
-      .map((c) => ({ ...c, titolo: (c.ora || c.poi)?.titolo, righe: r.differenzeInParole(c.ora, c.poi) }))
+    const { dati: allora, presenti } = m.ripristino.diAllora(file)
+    const serie = [...new Set([...Object.keys(attuale.serie), ...Object.keys(allora.serie)])]
+      .filter((id) => presenti.has(m.tipo.tipoDi(attuale.serie[id] || allora.serie[id])))
+      .map((id) => {
+        const ora = attuale.serie[id]
+        const poi = m.ripristino.ripristinaSerie(ora, allora.serie[id])
+        const righe = m.ripristino.differenzeInParole(ora, poi)
+        return { titolo: (ora || poi)?.titolo ?? '', righe, applica: () => poi && (attuale.serie[id] = poi) }
+      })
+    const oggettiOra = attuale.oggetti || {}
+    const oggettiAllora = allora.oggetti || {}
+    const oggetti = [...new Set([...Object.keys(oggettiOra), ...Object.keys(oggettiAllora)])]
+      .filter((id) => presenti.has((oggettiOra[id] || oggettiAllora[id]).tipo))
+      .map((id) => {
+        const ora = oggettiOra[id]
+        const poi = m.ripristino.ripristinaOggetto(ora, oggettiAllora[id])
+        const { tipo, nome: n } = (ora || poi)!
+        const righe = m.ripristino.differenzeOggetto(ora, poi)
+        const titolo = `${n} (${m.collezioni.COLLEZIONI[tipo].nome})`
+        return { titolo, righe, applica: () => poi && (attuale.oggetti = { ...attuale.oggetti, [id]: poi }) }
+      })
+    const cambi = [...serie, ...oggetti]
       .filter((c) => c.righe.length)
       .sort((a, b) => a.titolo.localeCompare(b.titolo, 'it'))
     if (!cambi.length) return console.log('\nLa collezione è già uguale a quella versione.')
@@ -131,21 +186,23 @@ async function ripristina(file?: string) {
       console.log(`${String(i + 1).padStart(3)}. ${c.titolo}\n${c.righe.map((x) => '       ' + x).join('\n')}`),
     )
 
-    const quali = await chiedi('Quali serie ripristino? (es. 1-3, 7 oppure "tutte", Invio per uscire)')
+    const quali = await chiedi('Quali ripristino? (es. 1-3, 7 oppure "tutto", Invio per uscire)')
     if (!quali) return console.log('Non ho cambiato nulla.')
-    const numeri = /^tutte$/i.test(quali) ? new Set(cambi.map((_, i) => i + 1)) : testi.daTesto(quali)
+    const numeri = /^tutt[eio]$/i.test(quali) ? new Set(cambi.map((_, i) => i + 1)) : m.testi.daTesto(quali)
     if (!numeri?.size || Math.max(...numeri) > cambi.length)
       throw new Ferma('Scelta non valida: non ho cambiato nulla.')
     const scelte = cambi.filter((_, i) => numeri.has(i + 1))
-    console.log(`\nSerie da ripristinare: ${scelte.map((c) => c.titolo).join(', ')}`)
+    console.log(`\nDa ripristinare: ${scelte.map((c) => c.titolo).join(', ')}`)
     if (!/^s[iì]$/i.test(await chiedi('Scrivi "si" per confermare:'))) return console.log('Non ho cambiato nulla.')
 
-    const nuova = {
-      ...attuale,
-      serie: { ...attuale.serie, ...Object.fromEntries(scelte.flatMap((c) => (c.poi ? [[c.id, c.poi]] : []))) },
+    for (const c of scelte) c.applica()
+    for (const c of m.collezioni.NOMI_COLLEZIONI) {
+      const nuovo = m.collezioni.parte(attuale, c)
+      const qui = join(repo, m.collezioni.COLLEZIONI[c].file)
+      if (m.collezioni.codici(nuovo).length || existsSync(qui)) writeFileSync(qui, m.unione.testo(nuovo) + '\n')
     }
-    writeFileSync(join(repo, FILE), unione.testo(nuova) + '\n')
-    git('commit', '-qam', `Ripristina ${scelte.length} serie`)
+    git('add', '--', ...FILE.filter((f) => existsSync(join(repo, f))))
+    git('commit', '-qm', `Ripristina ${scelte.length === 1 ? 'una voce' : scelte.length + ' voci'}`)
     try {
       git('push', '-q', 'origin', 'HEAD')
     } catch (e) {
@@ -155,7 +212,7 @@ async function ripristina(file?: string) {
       )
     }
     console.log(
-      `\nFatto: ora hai ${serie.elenco(nuova).length} serie. I dispositivi si aggiornano alla prossima sincronizzazione.`,
+      `\nFatto: ora hai ${m.serie.elenco(attuale).length} serie e ${m.oggetti.elencoOggetti(attuale).length} oggetti. I dispositivi si aggiornano alla prossima sincronizzazione.`,
     )
     console.log('Anche questo ripristino è nella cronologia, quindi si può annullare allo stesso modo.')
   } finally {
@@ -165,7 +222,7 @@ async function ripristina(file?: string) {
 
 try {
   const [comando, file] = process.argv.slice(2)
-  if (comando === 'copia') copia()
+  if (comando === 'copia') await copia()
   else if (comando === 'ripristina') await ripristina(file)
   else throw new Ferma('Usa npm run copia oppure npm run ripristina.')
 } catch (e) {

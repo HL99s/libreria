@@ -47,8 +47,8 @@
             "patterns": [
               { "regex": "^(\\.\\./)+app/", "message": "app/ usa le funzioni, non il contrario." },
               {
-                "regex": "^(\\.\\./)+(accesso|acquisti|collezione|impostazioni|riepilogo)/",
-                "message": "Una funzione può usare solo serie/: ciò che serve a più funzioni va in comuni/."
+                "regex": "^(\\.\\./)+(accesso|acquisti|collezione|cronologia|impostazioni|riepilogo)/",
+                "message": "Una funzione può usare solo serie/ e oggetti/: ciò che serve a più funzioni va in comuni/."
               }
             ]
           }

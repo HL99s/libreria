@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Button, Group, Input, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { CampoCopertina, useSceltaCopertina } from '../../comuni/CampoCopertina'
 import { Conferma } from '../../comuni/Conferma'
 import { Finestra, Fondo } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
+import { COLLEZIONI } from '../../dominio/collezioni'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
 import { norm, oggi } from '../../dominio/testi'
 import { conTipo, senzaTipo, tipoDi, type Tipo } from '../../dominio/tipo'
 import { dati } from '../../servizi/archivio'
-import { inviaCopertina } from '../../servizi/copertine'
-import { Errore } from '../../servizi/github'
 import { cambia, nuovoId } from '../../servizi/modifiche'
-import { CampoCopertina, type Scelta } from './CampoCopertina'
 
 const vuoti = (titolo: string): CampiSerie => ({
   titolo,
@@ -26,13 +25,15 @@ interface Props {
   /** null = serie nuova */
   id: string | null
   titoloProposto?: string
+  /** Dove va una serie nuova. */
+  tipoProposto?: Tipo
   chiudi: () => void
   suCreata?: (id: string) => void
   suElimina?: () => void
 }
 
 /** Dati di una serie. Volumi ed extra non sono qui: si segnano dalla pagina della serie. */
-export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimina }: Props) {
+export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', chiudi, suCreata, suElimina }: Props) {
   const voci = useVoci()
   // la serie com'era all'apertura: al salvataggio si applicano solo le differenze
   const [aperta] = useState(() => (id ? dati.get().serie[id] : undefined))
@@ -42,20 +43,11 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
     return { ...c, titolo: senzaTipo(c.titolo) }
   })
   const [campi, setCampi] = useState(iniziali)
-  const tipoIniziale: Tipo = aperta ? tipoDi(aperta) : 'manga'
+  const tipoIniziale: Tipo = aperta ? tipoDi(aperta) : tipoProposto
   const [tipo, setTipo] = useState(tipoIniziale)
   const [errore, setErrore] = useState('')
-  const [scelta, setScelta] = useState<Scelta>()
-  const [guasto, setGuasto] = useState('')
-  const [invio, setInvio] = useState(false)
-  const [lettura, setLettura] = useState(false)
+  const copertina = useSceltaCopertina()
   const [uscita, setUscita] = useState(false)
-  // se durante l'invio della copertina la finestra viene chiusa, non si salva più nulla
-  const montata = useRef(true)
-  useEffect(() => {
-    montata.current = true
-    return () => void (montata.current = false)
-  }, [])
   const editori = [...new Set(voci.flatMap(([, s]) => s.editore || []))].sort()
   const metti = (c: Partial<CampiSerie>) => setCampi((x) => ({ ...x, ...c }))
   const testo = (nome: 'editore' | 'altri' | 'aggiunta') => ({
@@ -66,35 +58,22 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
 
   const cambiato =
     tipo !== tipoIniziale ||
-    scelta !== undefined ||
+    copertina.cambiata ||
     Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiSerie])
   const esci = () => (cambiato ? setUscita(true) : chiudi())
 
   async function salva(e: FormEvent) {
     e.preventDefault()
-    if (invio || lettura) return
+    if (copertina.occupata) return
     if (!campi.titolo.trim()) return setErrore('Scrivi il titolo.')
     const titolo = conTipo(campi.titolo.trim(), tipo, aperta)
     if (voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo)))
       return setErrore('Questa serie è già nella collezione.')
     const codice = id ?? nuovoId()
-    let copertina: string | null | undefined = scelta === null ? null : undefined
-    if (scelta) {
-      setInvio(true)
-      setGuasto('')
-      try {
-        copertina = await inviaCopertina(codice, scelta.blob)
-      } catch (x) {
-        setGuasto(
-          (x instanceof Errore ? x.message : 'Copertina non inviata') + '. Riprova, oppure chiudi senza salvare.',
-        )
-      }
-      if (!montata.current) return
-      setInvio(false)
-      if (!copertina) return
-    }
+    const cop = await copertina.invia(codice)
+    if (cop === false) return
     const puliti = { altri: campi.altri.trim(), editore: campi.editore.trim() }
-    cambia(codice, (s) => salvaSerie(s, { ...campi, ...puliti, titolo, copertina }, aperta))
+    cambia(codice, (s) => salvaSerie(s, { ...campi, ...puliti, titolo, copertina: cop }, aperta))
     chiudi()
     if (!id) suCreata?.(codice)
   }
@@ -115,29 +94,19 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
               setErrore('')
             }}
           />
-          <Input.Wrapper label="Tipo" labelElement="div">
-            <SegmentedControl
-              fullWidth
-              aria-label="Tipo"
-              value={tipo}
-              onChange={setTipo}
-              data={[
-                { value: 'manga', label: 'Manga' },
-                { value: 'novel', label: 'Novel' },
-              ]}
-            />
-          </Input.Wrapper>
-          <CampoCopertina
-            titolo={campi.titolo}
-            serie={aperta}
-            scelta={scelta}
-            lettura={lettura}
-            setLettura={setLettura}
-            setScelta={(s) => {
-              setScelta(s)
-              setGuasto('')
-            }}
-          />
+          {/* una serie nuova va nella collezione aperta */}
+          {id && (
+            <Input.Wrapper label="Collezione" labelElement="div">
+              <SegmentedControl
+                fullWidth
+                aria-label="Collezione"
+                value={tipo}
+                onChange={setTipo}
+                data={(['manga', 'novel'] as const).map((value) => ({ value, label: COLLEZIONI[value].nome }))}
+              />
+            </Input.Wrapper>
+          )}
+          <CampoCopertina titolo={campi.titolo} file={aperta?.cop} originale={aperta?.copOr} copertina={copertina} />
           <TextInput label="Editore" maxLength={60} list="editori" {...testo('editore')} />
           <datalist id="editori">
             {editori.map((e) => (
@@ -152,8 +121,8 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
             {...testo('altri')}
           />
           <TextInput label="In libreria dal" type="date" {...testo('aggiunta')} />
-          <Text role="alert" c="var(--rosso-testo)" hidden={!guasto}>
-            {guasto}
+          <Text role="alert" c="var(--rosso-testo)" hidden={!copertina.guasto}>
+            {copertina.guasto}
           </Text>
           <Fondo>
             <Group justify="space-between">
@@ -164,7 +133,7 @@ export function ModuloSerie({ id, titoloProposto = '', chiudi, suCreata, suElimi
               ) : (
                 <span />
               )}
-              <Button type="submit" loading={invio || lettura}>
+              <Button type="submit" loading={copertina.occupata}>
                 {id ? 'Salva' : 'Aggiungi'}
               </Button>
             </Group>

@@ -1,8 +1,10 @@
 import { Text, Title } from '@mantine/core'
 import { Link } from 'react-router'
-import { useVoci } from '../../comuni/collezione'
+import { useOggetti, useVoci } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { cronologia, type Gruppo } from '../../dominio/cronologia'
+import { COLLEZIONI } from '../../dominio/collezioni'
+import type { VoceOggetto } from '../../dominio/oggetti'
 import { inTesto } from '../../dominio/testi'
 import stile from './PaginaCronologia.module.css'
 
@@ -12,29 +14,38 @@ const scrivi = (giorno: string, come: Intl.DateTimeFormatOptions) =>
 
 /** I volumi posseduti in ordine di arrivo, dal più recente. */
 export function PaginaCronologia() {
-  const { mesi, iniziali } = cronologia(useVoci())
+  const { mesi, iniziali } = cronologia(useVoci(), useOggetti())
   return (
     <div className={stile.pagina}>
       <Title order={1}>Cronologia</Title>
       <Text mt={4} mb="lg" c="var(--tenue)">
-        {mesi.length || iniziali
-          ? 'I volumi che hai, per data di aggiunta.'
-          : 'Qui compariranno i volumi che aggiungi.'}
+        {mesi.length || iniziali ? 'Quello che hai, per data di aggiunta.' : 'Qui comparirà quello che aggiungi.'}
       </Text>
-      {mesi.map(({ mese, copie, giorni }) => (
+      {mesi.map(({ mese, copie, oggetti, giorni }) => (
         <section key={mese} className={stile.mese} aria-labelledby={mese}>
           <div className={stile.testata}>
             <Title order={2} size="h4" id={mese} className={stile.nome}>
               {scrivi(mese + '-01', { month: 'long', year: 'numeric' })}
             </Title>
-            {copie > 0 && <span>{volumi(copie)}</span>}
+            <span>
+              {[
+                copie && volumi(copie),
+                oggetti.funko && `${oggetti.funko} Funko Pop`,
+                oggetti.lego && `${oggetti.lego} LEGO`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
           </div>
-          {giorni.map(({ giorno, serie }) => (
+          {giorni.map(({ giorno, serie, oggetti }) => (
             <div key={giorno} className={stile.giorno}>
               <h3>{scrivi(giorno, { day: 'numeric', month: 'long' })}</h3>
               <ul>
                 {serie.map((g) => (
                   <Riga key={g.id} {...g} />
+                ))}
+                {oggetti.map((v) => (
+                  <RigaOggetto key={v[0]} voce={v} />
                 ))}
               </ul>
             </div>
@@ -53,6 +64,25 @@ export function PaginaCronologia() {
         </section>
       )}
     </div>
+  )
+}
+
+function RigaOggetto({ voce: [, o] }: { voce: VoceOggetto }) {
+  const { a, nome } = COLLEZIONI[o.tipo]
+  return (
+    <li>
+      <Link to={`${a}?${new URLSearchParams({ cerca: o.nome })}`} className={stile.serie}>
+        <span className={stile.copertina}>
+          <Copertina titolo={o.nome} file={o.cop} quadrata />
+        </span>
+        <span className={stile.dati}>
+          <b>{o.nome}</b>
+          <span className={stile.volumi}>
+            {[nome, o.numero && 'n. ' + o.numero, o.variante].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+      </Link>
+    </li>
   )
 }
 

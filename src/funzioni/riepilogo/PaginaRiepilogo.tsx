@@ -1,19 +1,37 @@
 import type { ReactNode } from 'react'
 import { Title } from '@mantine/core'
-import { useVoci } from '../../comuni/collezione'
+import { useOggetti, useVoci } from '../../comuni/collezione'
+import { COLLEZIONI } from '../../dominio/collezioni'
+import { posseduto } from '../../dominio/oggetti'
 import { riepilogo, type Riga } from '../../dominio/riepilogo'
+import { copie } from '../../dominio/serie'
+import { tipoDi, type Tipo } from '../../dominio/tipo'
+import type { TipoOggetto } from '../../dominio/tipi'
 import stile from './PaginaRiepilogo.module.css'
 
 const numero = (n: number) => n.toLocaleString('it-IT')
 
 export function PaginaRiepilogo() {
-  const r = riepilogo(useVoci().map(([, s]) => s))
+  const serie = useVoci().map(([, s]) => s)
+  const oggetti = useOggetti().map(([, o]) => o)
+  const r = riepilogo(serie)
+  const volumi = (t: Tipo) => serie.filter((s) => tipoDi(s) === t).reduce((a, s) => a + copie(s), 0)
+  const pezzi = (t: TipoOggetto) => oggetti.filter((o) => o.tipo === t && posseduto(o)).length
   return (
     <>
       <Title order={1} mb="lg">
         Riepilogo
       </Title>
-      <dl className={stile.dati}>
+      <dl className={`${stile.dati} ${stile.collezioni}`} aria-label="Collezioni">
+        <Dato n={volumi('manga')} testo="volumi manga" />
+        <Dato n={volumi('novel')} testo="volumi light novel" />
+        <Dato n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
+        <Dato n={pezzi('lego')} testo="set LEGO" />
+      </dl>
+      <Title order={2} size="h3" mt="xl" mb="sm">
+        Manga e light novel
+      </Title>
+      <dl className={stile.dati} aria-label="Manga e light novel">
         <Dato n={r.serie} testo="serie" />
         <Dato n={r.volumi} testo="volumi diversi" />
         <Dato n={r.copie} testo="copie in tutto" />

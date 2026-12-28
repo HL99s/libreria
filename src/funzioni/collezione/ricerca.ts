@@ -1,28 +1,24 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { ALTRI_FILTRI, ORDINI, STATI, TIPI, type Filtri, type Ordine } from '../../dominio/ricerca'
+import { useLocation, useSearchParams } from 'react-router'
+import { ORDINI_OGGETTI, type OrdineOggetti } from '../../dominio/oggetti'
+import { ALTRI_FILTRI, ORDINI, STATI, type Filtri, type Ordine } from '../../dominio/ricerca'
 import { deposito } from '../../servizi/deposito'
-import { ordineSalvato } from '../../servizi/dispositivo'
+import { ordineOggettiSalvato, ordineSalvato } from '../../servizi/dispositivo'
 
 const scelta = <T extends object>(voci: T, k: string | null, base: keyof T) =>
   k && Object.hasOwn(voci, k) ? (k as keyof T) : base
 
-/** Ricerca e filtri come stanno nell'indirizzo: restano passando a un'altra pagina e tornando. */
-export const ultimaRicerca = deposito('')
+/** Indirizzo dell'ultima collezione aperta, con ricerca e filtri: ci si torna passando da un'altra pagina. */
+export const ultimaCollezione = deposito('/')
 
-export function useRicerca() {
+function useIndirizzo() {
+  const { pathname } = useLocation()
   const [indirizzo, setIndirizzo] = useSearchParams()
   // l'indirizzo cambia con un attimo di ritardo: se i campi dipendessero da lui, scrivendo in fretta si perderebbero lettere
   const [query, setQuery] = useState(indirizzo)
   const testo = query.toString()
-  useEffect(() => ultimaRicerca.set(testo && '?' + testo), [testo])
+  useEffect(() => ultimaCollezione.set(pathname + (testo && '?' + testo)), [pathname, testo])
 
-  const filtri: Filtri = {
-    cerca: query.get('cerca') || '',
-    stato: scelta(STATI, query.get('stato'), 'tutte'),
-    tipo: scelta(TIPI, query.get('tipo'), 'tutti'),
-    altri: (Object.keys(ALTRI_FILTRI) as Filtri['altri']).filter((k) => query.has(k)),
-  }
   function cambia(q: URLSearchParams) {
     setQuery(q)
     // non aggiunge passi alla cronologia: "Indietro" non deve ripercorrere i filtri
@@ -35,9 +31,26 @@ export function useRicerca() {
     else q.delete(nome)
     cambia(q)
   }
-  const azzera = () => cambia(new URLSearchParams())
-  return { filtri, imposta, azzera }
+  return { query, imposta, azzera: () => cambia(new URLSearchParams()) }
+}
+
+/** Ricerca e filtri di manga e light novel. */
+export function useRicerca() {
+  const { query, ...resto } = useIndirizzo()
+  const filtri: Filtri = {
+    cerca: query.get('cerca') || '',
+    stato: scelta(STATI, query.get('stato'), 'tutte'),
+    altri: (Object.keys(ALTRI_FILTRI) as Filtri['altri']).filter((k) => query.has(k)),
+  }
+  return { filtri, ...resto }
+}
+
+/** Ricerca e filtri di Funko e LEGO. */
+export function useRicercaOggetti() {
+  const { query, ...resto } = useIndirizzo()
+  return { cerca: query.get('cerca') || '', gruppo: query.get('gruppo') || '', ...resto }
 }
 
 /** L'ordine invece si ricorda anche alla riapertura. */
 export const leggiOrdine = () => scelta(ORDINI, ordineSalvato.get(), 'titolo') as Ordine
+export const leggiOrdineOggetti = () => scelta(ORDINI_OGGETTI, ordineOggettiSalvato.get(), 'nome') as OrdineOggetti

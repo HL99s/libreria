@@ -8,6 +8,7 @@ import {
   NumberInput,
   SegmentedControl,
   Switch,
+  Textarea,
   TextInput,
   type MantineColorsTuple,
 } from '@mantine/core'
@@ -39,7 +40,7 @@ export const tema = createTheme({
   components: {
     // abbastanza grandi per le dita
     ...Object.fromEntries(
-      Object.entries({ Button, Checkbox, NativeSelect, NumberInput, Switch, TextInput }).map(([nome, c]) => [
+      Object.entries({ Button, Checkbox, NativeSelect, NumberInput, Switch, Textarea, TextInput }).map(([nome, c]) => [
         nome,
         c.extend({ defaultProps: { size: 'md' } }),
       ]),

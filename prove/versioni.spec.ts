@@ -126,7 +126,7 @@ test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
   await aggiorna.click()
   await expect(page).toHaveTitle('Seconda')
   await expect(aggiorna).toBeHidden()
-  await expect(schede(page)).toHaveCount(5)
+  await expect(schede(page)).toHaveCount(4)
   await expect
     .poll(() => page.evaluate(async () => (await caches.keys()).sort()))
     .toEqual(['copertine', 'libreria-seconda'])
@@ -134,5 +134,5 @@ test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
   server.closeAllConnections()
   server.close()
   await page.reload()
-  await expect(schede(page)).toHaveCount(5)
+  await expect(schede(page)).toHaveCount(4)
 })

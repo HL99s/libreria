@@ -83,11 +83,34 @@ test("senza rete l'avviso non sposta la pagina", async ({ page, context }) => {
 })
 
 test('non sovrascrive un file rovinato', async ({ page, github }) => {
-  github.grezzo = '{rotto'
+  github.scrivi('novel.json', '{rotto')
   await page.addInitScript(() => localStorage.setItem('chiave', 'chiave_buona'))
   await page.goto('/')
   await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
   if (page.viewportSize()!.width < 800)
     await expect(page.getByRole('status').filter({ hasText: 'File dei dati illeggibile' })).toBeVisible()
   expect(github.scritture).toBe(0)
+})
+
+test('le light novel passano nel loro file, anche se un dispositivo vecchio le rimette', async ({ page, github }) => {
+  const tutte = collezione()
+  github.file = {}
+  github.scrivi('collezione.json', tutte)
+  await apri(page)
+  const inFile = (nome: string) => Object.keys(JSON.parse(github.file[nome].testo).serie)
+  const divise = () => {
+    expect(inFile('collezione.json')).not.toContain('cometa')
+    expect(inFile('novel.json')).toEqual(['cometa'])
+    expect(github.dati).toEqual(tutte)
+  }
+  divise()
+  expect(github.scritture).toBe(2)
+
+  // la versione vecchia conosce un file solo, e ci scrive tutto ciò che ha
+  tutte.serie.cometa.vol[2] = [1, Date.now()]
+  github.scrivi('collezione.json', tutte)
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await expect.poll(() => github.scritture).toBe(4)
+  await sincronizzata(page)
+  divise()
 })

@@ -1,0 +1,4 @@
+.anteprima { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+.anteprima li { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--linea); overflow-wrap: anywhere; }
+.anteprima b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.manca { color: var(--comprare); }

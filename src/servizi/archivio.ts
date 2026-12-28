@@ -4,20 +4,26 @@ import { chiave, daInviare, soloQui } from './dispositivo'
 import type { Dati } from '../dominio/tipi'
 import { testo, unisci } from '../dominio/unione'
 
-function leggi(): Dati {
+function voce(nome: string) {
   try {
-    const d = JSON.parse(localStorage.getItem('manga')!)
-    if (d?.serie) return d
+    return JSON.parse(localStorage.getItem(nome)!)
   } catch {
-    // copia locale assente o rovinata: si riparte da vuoto e si riprende da GitHub
+    // copia locale rovinata: si riparte da vuoto e si riprende da GitHub
   }
-  return { versione: 1, serie: {} }
+}
+/** Gli oggetti sono a parte: la versione che conosceva solo le serie riscrive `manga` senza conservare altro. */
+function leggi(): Dati {
+  const d = voce('manga')
+  const oggetti = voce('oggetti')
+  return { ...(d?.serie ? d : { versione: 1, serie: {} }), ...(oggetti && { oggetti }) }
 }
 
 export const dati = deposito<Dati>(leggi())
 
 export function salva(d: Dati) {
-  localStorage.setItem('manga', JSON.stringify(d))
+  const { oggetti, ...serie } = d
+  localStorage.setItem('manga', JSON.stringify(serie))
+  if (oggetti) localStorage.setItem('oggetti', JSON.stringify(oggetti))
   dati.set(d)
 }
 
@@ -28,6 +34,7 @@ export function salva(d: Dati) {
 export async function scollega() {
   chiave.togli()
   localStorage.removeItem('manga')
+  localStorage.removeItem('oggetti')
   daInviare.set(false)
   soloQui.set(false)
   try {
@@ -42,7 +49,7 @@ export function seguiAltreSchede() {
   addEventListener('storage', (e) => {
     // scollegato da un'altra scheda: questa ha ancora la collezione in memoria e potrebbe riscriverla
     if (e.key === 'chiave' && !e.newValue) return location.reload()
-    if (e.key !== 'manga' || !e.newValue) return
+    if ((e.key !== 'manga' && e.key !== 'oggetti') || !e.newValue) return
     const altra = leggi()
     const uniti = unisci(dati.get(), altra)
     if (testo(uniti) === testo(altra)) dati.set(altra)

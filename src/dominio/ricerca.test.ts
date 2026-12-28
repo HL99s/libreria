@@ -29,11 +29,9 @@ describe('ricerca', () => {
       // ha un volume saltato, ma non è seguita
       ['d', serie({ titolo: 'D', ed: { '2|Box': [1, 1] } })],
     ]
-    const trova = (f: Partial<Filtri>) =>
-      filtra(voci, { cerca: '', stato: 'tutte', tipo: 'tutti', altri: [], ...f }).map(([id]) => id)
+    const trova = (f: Partial<Filtri>) => filtra(voci, { cerca: '', stato: 'tutte', altri: [], ...f }).map(([id]) => id)
     expect(trova({})).toEqual(['a', 'b', 'c', 'd'])
     expect(trova({ stato: 'seguite' })).toEqual(['a', 'b'])
-    expect(trova({ stato: 'seguite', tipo: 'novel' })).toEqual(['b'])
     expect(trova({ stato: 'complete' })).toEqual(['c'])
     expect(trova({ altri: ['speciali', 'uno'] })).toEqual(['d'])
     // conta come la copertina: un numero in due edizioni sono due volumi

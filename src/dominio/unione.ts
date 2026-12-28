@@ -1,4 +1,4 @@
-import { MAPPE, type Dati, type Mappa, type Serie } from './tipi'
+import { MAPPE, type Dati, type Mappa, type Oggetto, type Serie } from './tipi'
 
 /** JSON con chiavi ordinate: due copie uguali danno lo stesso testo. */
 export function testo(x: unknown, rientro = ''): string {
@@ -33,13 +33,24 @@ function unisciSerie(x: Serie, y: Serie): Serie {
   return { ...(vinceX ? mx : my), ...uniti } as Serie
 }
 
-/** Unisce due copie: per la scheda e per ogni singolo volume vale la modifica più recente. */
-export function unisci(a: Dati, b: Pick<Dati, 'serie'>): Dati {
-  const serie: Dati['serie'] = {}
-  for (const id of new Set([...Object.keys(a.serie), ...Object.keys(b.serie)])) {
-    const x = a.serie[id]
-    const y = b.serie[id]
-    serie[id] = x && y ? unisciSerie(x, y) : x || y
+/** Un oggetto è una scheda sola: vale quella modificata per ultima. */
+function unisciOggetti(a: Record<string, Oggetto> = {}, b: Record<string, Oggetto> = {}) {
+  const u = { ...b }
+  for (const [id, x] of Object.entries(a)) {
+    const y = u[id]
+    if (!y || (x.t !== y.t ? x.t > y.t : testo(x) >= testo(y))) u[id] = x
   }
-  return { versione: 1, serie }
+  return u
+}
+
+/** Unisce due copie: per la scheda e per ogni singolo volume vale la modifica più recente. */
+export function unisci(a: Dati, b: Partial<Dati>): Dati {
+  const serie: Dati['serie'] = {}
+  for (const id of new Set([...Object.keys(a.serie), ...Object.keys(b.serie || {})])) {
+    const x = a.serie[id]
+    const y = b.serie?.[id]
+    serie[id] = x && y ? unisciSerie(x, y) : (x || y)!
+  }
+  const oggetti = unisciOggetti(a.oggetti, b.oggetti)
+  return { versione: 1, serie, ...(Object.keys(oggetti).length && { oggetti }) }
 }

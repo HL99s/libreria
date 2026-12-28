@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createHashRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { Esci } from '../comuni/accesso'
+import { COLLEZIONI, NOMI_COLLEZIONI } from '../dominio/collezioni'
 import { Accesso } from '../funzioni/accesso/Accesso'
 import { PaginaAcquisti } from '../funzioni/acquisti/PaginaAcquisti'
 import { PaginaCollezione } from '../funzioni/collezione/PaginaCollezione'
@@ -17,7 +18,7 @@ const router = createHashRouter([
   {
     element: <Struttura />,
     children: [
-      { index: true, element: <PaginaCollezione /> },
+      ...NOMI_COLLEZIONI.map((c) => ({ path: COLLEZIONI[c].a, element: <PaginaCollezione quale={c} /> })),
       { path: 'serie/:id', element: <PaginaSerie /> },
       { path: 'comprare', element: <PaginaAcquisti /> },
       { path: 'riepilogo', element: <PaginaRiepilogo /> },

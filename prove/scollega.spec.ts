@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { aggiungiVolume, CHIAVE, collezione, expect, schede, sincronizzata, test, vista } from './base'
+import { aggiungiVolume, CHIAVE, collezione, expect, oggetti, schede, sincronizzata, test, vista } from './base'
 
 // non con `apri`, che rimette la chiave a ogni ricarica
 async function entra(page: Page) {
@@ -17,17 +17,19 @@ async function apriFinestra(page: Page) {
 }
 const rimasto = (page: Page) =>
   page.evaluate(async () => [
-    ...['chiave', 'manga', 'soloQui', 'daInviare'].filter((k) => localStorage.getItem(k) !== null),
+    ...['chiave', 'manga', 'oggetti', 'soloQui', 'daInviare'].filter((k) => localStorage.getItem(k) !== null),
     ...(await caches.keys()),
   ])
 
 test('scollega e toglie tutto dal dispositivo, non da GitHub', async ({ page, github }) => {
+  const tutto = { ...collezione(), oggetti: oggetti() }
+  github.dati = tutto
   await entra(page)
   await expect(schede(page).locator('img')).toHaveCount(2)
   let f = await apriFinestra(page)
   await f.getByRole('button', { name: 'Annulla' }).click()
   await expect(f).toBeHidden()
-  expect(await rimasto(page)).toEqual(expect.arrayContaining(['chiave', 'manga', 'copertine']))
+  expect(await rimasto(page)).toEqual(expect.arrayContaining(['chiave', 'manga', 'oggetti', 'copertine']))
 
   f = await apriFinestra(page)
   await expect(f.getByRole('alert')).toBeEmpty()
@@ -35,14 +37,14 @@ test('scollega e toglie tutto dal dispositivo, non da GitHub', async ({ page, gi
   await expect(page.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
   expect(await rimasto(page)).toEqual([])
   expect(github.scritture).toBe(0)
-  expect(github.dati).toEqual(collezione())
+  expect(github.dati).toEqual(tutto)
 
   // da qui si prova senza dati veri, e il pulsante non c'è: la collezione sarebbe solo qui
   await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await expect(page.getByRole('button', { name: 'Collega GitHub' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Scollega questo dispositivo' })).toHaveCount(0)
   await vista(page, 'Collezione')
-  await expect(page.getByText('La collezione è vuota.')).toBeVisible()
+  await expect(page.getByText('Questa collezione è vuota.')).toBeVisible()
 })
 
 test('avvisa delle modifiche non inviate, finché non partono', async ({ page, github }) => {

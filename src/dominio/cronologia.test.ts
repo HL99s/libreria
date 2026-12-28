@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cronologia } from './cronologia'
 import { serie } from './esempi'
+import type { VoceOggetto } from './oggetti'
 import type { Voce } from './tipi'
 
 const il = (mese: number, g: number, ora = 12) => new Date(2027, mese - 1, g, ora).getTime()
@@ -37,5 +38,19 @@ describe('cronologia', () => {
   it('un volume rimesso con "Annulla" resta nel giorno in cui era entrato', () => {
     const { mesi } = cronologia([['a', serie({ vol: { 1: [1, il(5, 1), il(4, 2)] } })]])
     expect(mesi[0].giorni[0].giorno).toBe('2027-04-02')
+  })
+  it('i Funko e i LEGO stanno nel loro giorno; senza data o da comprare non si vedono', () => {
+    const o = (x: object): VoceOggetto => ['x', { tipo: 'lego', nome: 'Faro', eliminato: false, t: 1, ...x }]
+    const { mesi } = cronologia(voci, [
+      o({ aggiunta: '2027-02-05' }),
+      o({ aggiunta: '2027-02-20' }),
+      o({ aggiunta: '2027-02-21', cercato: true }),
+      o({}),
+    ])
+    expect(mesi[1]).toMatchObject({ mese: '2027-02', copie: 5, oggetti: { funko: 0, lego: 2 } })
+    expect(mesi[1].giorni.map((g) => [g.giorno, g.serie.length, g.oggetti.length])).toEqual([
+      ['2027-02-20', 0, 1],
+      ['2027-02-05', 2, 1],
+    ])
   })
 })

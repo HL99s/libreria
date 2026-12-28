@@ -1,4 +1,4 @@
-import { apri, CHIAVE, expect, schede, test, vista } from './base'
+import { collezione, oggetti, apri, CHIAVE, expect, schede, test, vista } from './base'
 
 test('rifiuta le chiavi sbagliate e ricorda quella buona', async ({ page }) => {
   await page.goto('/')
@@ -12,9 +12,9 @@ test('rifiuta le chiavi sbagliate e ricorda quella buona', async ({ page }) => {
   await expect(errore).toContainText('non valida o scaduta')
   await campo.fill(CHIAVE)
   await page.getByRole('button', { name: 'Collega' }).click()
-  await expect(schede(page)).toHaveCount(5)
+  await expect(schede(page)).toHaveCount(4)
   await page.reload()
-  await expect(schede(page)).toHaveCount(5)
+  await expect(schede(page)).toHaveCount(4)
 })
 
 test('senza chiave funziona solo sul dispositivo', async ({ page, github }) => {
@@ -40,7 +40,7 @@ test('dalle impostazioni si collega GitHub', async ({ page }) => {
   await page.getByRole('button', { name: 'Collega' }).click()
   await expect(page.getByRole('button', { name: 'Sincronizza ora' })).toBeVisible()
   await vista(page, 'Collezione')
-  await expect(schede(page)).toHaveCount(5)
+  await expect(schede(page)).toHaveCount(4)
 })
 
 test('il tema scelto resta alla riapertura', async ({ page }) => {
@@ -61,9 +61,20 @@ test('il tema scelto resta alla riapertura', async ({ page }) => {
   }
 })
 
-test('la pagina non scorre di lato', async ({ page }) => {
+test('la pagina non scorre di lato', async ({ page, github }) => {
+  github.dati = { ...collezione(), oggetti: oggetti() }
   await apri(page)
-  for (const a of ['', 'serie/bosco', 'comprare', 'riepilogo', 'cronologia', 'impostazioni']) {
+  for (const a of [
+    '',
+    'novel',
+    'funko',
+    'lego',
+    'serie/bosco',
+    'comprare',
+    'riepilogo',
+    'cronologia',
+    'impostazioni',
+  ]) {
     await page.goto('/#/' + a)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)

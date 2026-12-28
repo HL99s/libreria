@@ -1,6 +1,6 @@
-import { Button, Checkbox, NativeSelect, Popover, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Checkbox, NativeSelect, Popover, SegmentedControl, Stack, TextInput } from '@mantine/core'
 import { IconAdjustmentsHorizontal, IconSearch } from '@tabler/icons-react'
-import { ALTRI_FILTRI, ORDINI, STATI, TIPI, type Filtri, type Ordine } from '../../dominio/ricerca'
+import { ALTRI_FILTRI, ORDINI, STATI, type Filtri, type Ordine } from '../../dominio/ricerca'
 import stile from './BarraFiltri.module.css'
 
 const opzioni = (voci: Record<string, { nome: string }>) =>
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function BarraFiltri({ filtri: f, imposta, ordine, setOrdine }: Props) {
-  const accesi = +(f.tipo !== 'tutti') + f.altri.length
+  const accesi = f.altri.length
   return (
     <div className={stile.barra}>
       <TextInput
@@ -47,18 +47,6 @@ export function BarraFiltri({ filtri: f, imposta, ordine, setOrdine }: Props) {
               value={ordine}
               onChange={(e) => setOrdine(e.currentTarget.value as Ordine)}
             />
-            <div>
-              <Text fw={500} mb={4}>
-                Tipo
-              </Text>
-              <SegmentedControl
-                fullWidth
-                aria-label="Tipo"
-                data={opzioni(TIPI)}
-                value={f.tipo}
-                onChange={(v) => imposta('tipo', v === 'tutti' ? null : v)}
-              />
-            </div>
             {opzioni(ALTRI_FILTRI).map(({ value, label }) => (
               <Checkbox
                 key={value}

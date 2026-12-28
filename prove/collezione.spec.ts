@@ -4,6 +4,7 @@ import {
   apriSerie,
   cerca,
   collezione,
+  collezioneAperta,
   expect,
   messaggio,
   modificaSerie,
@@ -17,7 +18,7 @@ test.beforeEach(({ page }) => apri(page))
 
 test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   const quante = page.locator('#quante')
-  await expect(quante).toHaveText('5 serie · 13 volumi')
+  await expect(quante).toHaveText('4 serie · 12 volumi')
   await page.getByText('Complete', { exact: true }).click()
   await expect(schede(page)).toHaveText([/completa · 3.*Bosco/])
   await vista(page, 'Da comprare')
@@ -29,29 +30,24 @@ test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   await page.getByText('Tutte', { exact: true }).click()
 
   await page.getByRole('button', { name: 'Filtri' }).click()
-  const tipo = page.getByRole('radiogroup', { name: 'Tipo' })
-  await tipo.getByText('Novel', { exact: true }).click()
-  await expect(schede(page)).toHaveText([/Cometa.*Novel/])
-  await tipo.getByText('Manga', { exact: true }).click()
-  await expect(schede(page)).toHaveCount(4)
   await page.getByLabel('Solo con edizioni speciali').check()
   await expect(schede(page)).toHaveCount(2)
   // Eco ha un numero solo ma in tre edizioni: sulla copertina c'è scritto "3 volumi"
   await page.getByLabel('Solo con un volume').check()
   await expect(schede(page)).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: 'Filtri (3)' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Filtri (2)' })).toBeVisible()
   await cerca(page, 'niente')
   await expect(page.getByText('Nessuna serie trovata.')).toBeVisible()
   await page.getByRole('button', { name: 'Togli ricerca e filtri' }).click()
-  await expect(quante).toHaveText('5 serie · 13 volumi')
+  await expect(quante).toHaveText('4 serie · 12 volumi')
 })
 
 test('ricerca, che resta tornando indietro', async ({ page }) => {
   await cerca(page, 'paper dragon')
   await expect(schede(page)).toHaveText([/Drago di carta/])
   await cerca(page, 'editore due')
-  await expect(schede(page)).toHaveCount(2)
+  await expect(schede(page)).toHaveCount(1)
   await cerca(page, 'natale')
   await expect(schede(page)).toHaveText([/Trovata per: 3 Variant Natale/])
   await schede(page).getByRole('link').click()
@@ -67,13 +63,15 @@ test('la ricerca non perde lettere scrivendo in fretta', async ({ page }) => {
   await expect(schede(page)).toHaveCount(1)
 })
 
-test('ordine, ricordato alla riapertura', async ({ page }) => {
+test('ordine, ricordato alla riapertura', async ({ page, github }) => {
+  github.altroDispositivo((d) => (d.serie.drago = { ...d.serie.drago, aggiunta: '2026-01-01', t: Date.now() }))
+  await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(schede(page).first()).toContainText('Alba')
   await page.getByRole('button', { name: 'Filtri' }).click()
   await page.getByLabel('Ordina').selectOption('per data di aggiunta')
-  await expect(schede(page).last()).toContainText('Cometa')
+  await expect(schede(page).first()).toContainText('Drago')
   await page.reload()
-  await expect(schede(page).last()).toContainText('Cometa')
+  await expect(schede(page).first()).toContainText('Drago')
 })
 
 test('sulla copertina contano ogni edizione e gli extra, tranne il box', async ({ page, github }) => {
@@ -418,7 +416,7 @@ test('completare una serie la mette nel filtro e i saltati da comprare', async (
   await page.getByText('Da finire', { exact: true }).click()
   await expect(page.getByText('Non stai completando nessuna serie.')).toBeVisible()
   await page.getByRole('button', { name: 'Togli ricerca e filtri' }).click()
-  await expect(schede(page)).toHaveCount(5)
+  await expect(schede(page)).toHaveCount(4)
 })
 
 test('segnare completa chiede conferma se ci sono volumi saltati', async ({ page, github }) => {
@@ -443,36 +441,36 @@ test('segnare completa chiede conferma se ci sono volumi saltati', async ({ page
   // togliere la spunta, o segnare una serie senza buchi, non chiede nulla
   await completa.click()
   await expect(segui).toBeChecked()
-  await apriSerie(page, 'cometa')
+  await apriSerie(page, 'cometa', 'Light novel')
   await completa.click()
   await expect(page.getByText('Hai il volume unico')).toBeVisible()
   await expect(f).toBeHidden()
 })
 
 test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {
+  await collezioneAperta(page, 'Light novel')
   await page.getByRole('button', { name: 'Aggiungi serie' }).click()
   let f = page.getByRole('dialog', { name: 'Aggiungi serie' })
   const titolo = f.getByLabel('Titolo', { exact: true })
   const aggiungi = f.getByRole('button', { name: 'Aggiungi', exact: true })
   await aggiungi.click()
   await expect(f).toContainText('Scrivi il titolo.')
-  await titolo.fill('BOSCO')
+  await titolo.fill('COMETA')
   await aggiungi.click()
   await expect(f).toContainText('Questa serie è già nella collezione.')
   await titolo.fill('Zefiro')
-  await f.getByText('Novel', { exact: true }).click()
   await aggiungi.click()
   await expect(f).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Zefiro' })).toBeVisible()
   await expect(page.getByRole('switch', { name: 'Serie completa' })).toBeDisabled()
-  await expect(page.getByText('Novel', { exact: true })).toBeVisible()
+  await expect(page.getByText('Light novel', { exact: true })).toBeVisible()
 
-  f = await modificaSerie(page, 'zefiro')
+  f = await modificaSerie(page, 'zefiro', 'Light novel')
   await f.getByRole('button', { name: 'Elimina serie' }).click()
   await cerca(page, '')
-  await expect(schede(page)).toHaveCount(5)
+  await expect(schede(page)).toHaveCount(1)
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
-  await expect(schede(page)).toHaveCount(6)
+  await expect(schede(page)).toHaveCount(2)
   await sincronizzata(page)
   const { alba, bosco, eco, ...altre } = github.dati!.serie
   expect({ alba, bosco, eco }).toEqual((({ alba, bosco, eco }) => ({ alba, bosco, eco }))(collezione().serie))
@@ -480,7 +478,7 @@ test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {
 })
 
 test('salvare senza cambiare nulla non tocca i dati', async ({ page, github }) => {
-  const f = await modificaSerie(page, 'cometa')
+  const f = await modificaSerie(page, 'cometa', 'Light novel')
   await f.getByRole('button', { name: 'Salva' }).click()
   await expect(f).toBeHidden()
   await expect(page.locator('#stato')).toHaveText('Sincronizzato')
@@ -498,7 +496,13 @@ test('la finestra si chiude con Esc e si riapre', async ({ page }) => {
 test('riepilogo', async ({ page }) => {
   await vista(page, 'Riepilogo')
   const sezione = (t: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: t }) })
-  await expect(page.locator('main dl > div')).toHaveText([
+  await expect(page.locator('main dl').first().locator('> div')).toHaveText([
+    'volumi manga12',
+    'volumi light novel1',
+    'Funko Pop0',
+    'set LEGO0',
+  ])
+  await expect(page.locator('main dl').last().locator('> div')).toHaveText([
     'serie5',
     'volumi diversi11',
     'copie in tutto13',
@@ -581,7 +585,7 @@ test('manga e novel con lo stesso nome si distinguono', async ({ page, github })
     d.serie.cometa.vol = { 1: [1, 1], 3: [1, 1], 4: [1, 1] } // abbastanza per stare tra le serie con più volumi
   })
   await page.evaluate(() => dispatchEvent(new Event('online')))
-  await expect(schede(page)).toHaveCount(6)
+  await expect(schede(page)).toHaveCount(5)
   await vista(page, 'Da comprare')
   const acquisti = page.getByRole('list', { name: 'Da comprare' })
   await expect(acquisti.getByRole('link', { name: 'Cometa', exact: true })).toBeVisible()
@@ -589,4 +593,17 @@ test('manga e novel con lo stesso nome si distinguono', async ({ page, github })
   await vista(page, 'Riepilogo')
   const top = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Serie con più volumi' }) })
   await expect(top).toContainText('Cometa (novel)')
+})
+
+test('una serie si sposta tra manga e light novel, con i suoi volumi', async ({ page, github }) => {
+  const f = await modificaSerie(page, 'cometa', 'Light novel')
+  await f.getByRole('radiogroup', { name: 'Collezione' }).getByText('Manga', { exact: true }).click()
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(page.getByText('Manga · Editore Due')).toBeVisible()
+  await sincronizzata(page)
+  expect(JSON.parse(github.file['novel.json'].testo).serie).toEqual({})
+  expect(JSON.parse(github.file['collezione.json'].testo).serie.cometa).toMatchObject({
+    titolo: 'Cometa',
+    vol: collezione().serie.cometa.vol,
+  })
 })
