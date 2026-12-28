@@ -1,4 +1,4 @@
-import { attive, completa, copie, daComprare, dividi, extraContati, possedute, regolari } from './serie'
+import { attive, completa, copie, daComprare, dividi, entrato, extraContati, possedute, regolari } from './serie'
 import { giorno, norm } from './testi'
 import { REGULAR, type Serie } from './tipi'
 
@@ -23,10 +23,10 @@ function conta(nomi: string[]): Riga[] {
 /** Aggiunte recenti per serie e giorno. Se più serie hanno lo stesso istante è un'importazione e non conta. */
 function ultimiAggiunti(l: Serie[]) {
   const voci = l.flatMap((s) => [
-    ...regolari(s).map((n) => ({ s, n, t: s.vol[n][1] })),
+    ...regolari(s).map((n) => ({ s, n, t: entrato(s.vol[n]) })),
     ...attive(s.ed)
       .filter((k) => k[0] !== '|')
-      .map((k) => ({ s, n: +dividi(k)[0], t: s.ed![k][1] })),
+      .map((k) => ({ s, n: +dividi(k)[0], t: entrato(s.ed![k]) })),
   ])
   const istanti = new Map<number, Set<Serie>>()
   for (const { s, t } of voci) istanti.set(t, (istanti.get(t) || new Set<Serie>()).add(s))

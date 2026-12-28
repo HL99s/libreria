@@ -189,6 +189,29 @@ test('un volume si toglie dalla sua finestra, e si può annullare', async ({ pag
   await expect(page.getByText('Hai tutti e 3 i volumi')).toBeVisible()
 })
 
+test('un volume rimesso con "Annulla" tiene la data in cui era entrato', async ({ page, github }) => {
+  await apriSerie(page, 'alba')
+  const secondo = page.getByRole('button', { name: 'Volume 2: Regular' })
+  const f = page.getByRole('dialog', { name: 'Volume 2' })
+  await secondo.click()
+  await expect(f).toContainText('Dal 14 novembre 2023')
+  await f.getByRole('button', { name: 'Togli Regular dalla collezione' }).click()
+  await expect(page.getByRole('button', { name: 'Volume 2: manca' })).toBeVisible()
+  // la data resta anche se il volume tolto è già arrivato su GitHub
+  await sincronizzata(page)
+  expect(github.dati!.serie.alba.vol[2][0]).toBe(0)
+  await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
+  await expect(secondo).toBeVisible()
+  await expect.poll(() => github.dati!.serie.alba.vol[2][0], { timeout: 10_000 }).toBe(1)
+  await page.reload()
+  await secondo.click()
+  await expect(f).toContainText('Dal 14 novembre 2023')
+  await page.keyboard.press('Escape')
+  await vista(page, 'Riepilogo')
+  await expect(page.getByRole('heading', { name: 'Riepilogo' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ultimi volumi aggiunti' })).toHaveCount(0)
+})
+
 test('volumi nuovi, anche saltandone', async ({ page }) => {
   await apriSerie(page, 'alba')
   await page.getByRole('button', { name: 'Aggiungi il volume 5' }).click()
@@ -293,7 +316,7 @@ test('extra: si aggiungono, si rinominano e si tolgono', async ({ page, github }
   await expect(extra).toHaveText(['Fanbook'])
   await sincronizzata(page)
   expect(github.dati!.serie.alba.ed).toMatchObject({
-    '|Fanbook': [1, expect.any(Number)],
+    '|Fanbook': [1, expect.any(Number), expect.any(Number)],
     '|Artbook': [0, expect.any(Number)],
   })
 })

@@ -81,17 +81,36 @@ describe('serie', () => {
   it('rinominare tiene la data, non tocca il resto e si annulla', () => {
     const s = serie({ conclusa: true, vol: { 1: [1, 1] }, ed: { '2|Variant': [1, 5], '|Fanbok': [1, 6] } })
     const x = rinomina(s, 2, 'Variant', 'Variant Natale')
-    expect(x.ed).toMatchObject({ '2|Variant': [0, expect.any(Number)], '2|Variant Natale': [1, 5] })
+    expect(x.ed).toMatchObject({ '2|Variant': [0, expect.any(Number)], '2|Variant Natale': [1, expect.any(Number), 5] })
     expect([aggiuntoIl(x, 2), completa(x), copie(x)]).toEqual([5, true, 3])
-    expect(edizioni(annullaVolumi(x, s, x), 2)).toEqual(['Variant'])
+    const y = annullaVolumi(x, s, x)
+    expect([edizioni(y, 2), aggiuntoIl(y, 2)]).toEqual([['Variant'], 5])
     expect(etichette(rinomina(s, '', 'Fanbok', 'Fanbook').ed, '')).toEqual(['Fanbook'])
-    expect(rinomina(s, 2, 'Variant', 'Regular').vol[2]).toEqual([1, 5])
+    expect(rinomina(s, 2, 'Variant', 'Regular').vol[2]).toEqual([1, expect.any(Number), 5])
     // non c'è, o nel frattempo è stata tolta
     expect(rinomina(s, 2, 'Limited', 'Box')).toBe(s)
   })
   it('rinominare con un nome tolto in passato vince su quella modifica', () => {
-    const s = serie({ ed: { '1|Variant': [1, 5], '1|Limited': [0, 9] } })
-    expect(rinomina(s, 1, 'Variant', 'Limited').ed!['1|Limited']).toEqual([1, 10])
+    const futuro = Date.now() + 1e6 // l'altro dispositivo ha l'orologio avanti
+    const s = serie({ ed: { '1|Variant': [1, 5], '1|Limited': [0, futuro] } })
+    expect(rinomina(s, 1, 'Variant', 'Limited').ed!['1|Limited']).toEqual([1, futuro + 1, 5])
+  })
+  it('un volume tolto e rimesso con "Annulla" tiene la data, anche più volte', () => {
+    let s = serie({ vol: { 1: [1, 5] }, ed: { '2|Variant': [1, 6] } })
+    for (let i = 0; i < 2; i++)
+      for (const [n, e, data] of [
+        [1, 'Regular', 5],
+        [2, 'Variant', 6],
+      ] as const) {
+        const tolto = togli(s, n, e)
+        expect(aggiuntoIl(tolto, n)).toBe(null)
+        s = annullaVolumi(tolto, s, tolto)
+        expect(aggiuntoIl(s, n)).toBe(data)
+      }
+    // il momento della modifica resta quello vero, altrimenti un altro dispositivo lo toglierebbe di nuovo
+    expect(s.vol[1][1]).toBeGreaterThan(5)
+    // riaggiunto a mano è un volume nuovo
+    expect(aggiuntoIl(compra(togli(s, 1, 'Regular'), 1, 'Regular'), 1)).toBeGreaterThan(6)
   })
   it("rinominare in un'edizione da comprare la toglie da quelle, e si annulla", () => {
     const s = serie({ ed: { '1|Variant': [1, 5] }, cerca: { '1|Variant Natale': [1, 5], '2|Variant Natale': [1, 5] } })

@@ -1,5 +1,15 @@
 import { norm } from './testi'
-import { EDIZIONI_COMUNI, MAPPE, REGULAR, type Dati, type Mappa, type NomeMappa, type Serie, type Voce } from './tipi'
+import {
+  EDIZIONI_COMUNI,
+  MAPPE,
+  REGULAR,
+  type Dati,
+  type Mappa,
+  type NomeMappa,
+  type Segno,
+  type Serie,
+  type Voce,
+} from './tipi'
 
 /** Un momento di sicuro successivo a quello indicato, anche se l'orologio è indietro. */
 export const dopo = (t?: number) => Math.max(Date.now(), (t || 0) + 1)
@@ -86,6 +96,9 @@ export const completa = (s: Serie) => s.conclusa && ultimo(s) > 0
 export const seguita = (s: Serie) => !!s.segui && !completa(s)
 export const haSpeciali = (s: Serie) => attive(s.ed).some((k) => k[0] !== '|')
 
+/** Quando è entrato ciò che si possiede: dopo un "Annulla" non è il momento dell'ultima modifica. */
+export const entrato = (v: Segno) => v[2] ?? v[1]
+
 /** Momento in cui è entrato il volume, in qualsiasi edizione. */
 export function aggiuntoIl(s: Serie, n: number): number | null {
   const t = [
@@ -95,16 +108,19 @@ export function aggiuntoIl(s: Serie, n: number): number | null {
       .map((k) => s.ed![k]),
   ]
     .filter((v) => v?.[0])
-    .map((v) => v[1])
+    .map(entrato)
   return t.length ? Math.min(...t) : null
 }
 
 // ---- modifiche: restituiscono sempre una serie nuova ----
 
-function metti(s: Serie, mappa: NomeMappa, k: string | number, si: boolean): Serie {
+/** `da` = quando era già entrato, per non farlo risultare aggiunto oggi. */
+function metti(s: Serie, mappa: NomeMappa, k: string | number, si: boolean, da?: number): Serie {
   const v = s[mappa]?.[k]
   if (!!v?.[0] === si) return s
-  return { ...s, [mappa]: { ...s[mappa], [k]: [si ? 1 : 0, dopo(v?.[1])] } }
+  const segno: Segno = si ? [1, dopo(v?.[1])] : [0, dopo(v?.[1])]
+  if (si && da !== undefined) segno.push(da)
+  return { ...s, [mappa]: { ...s[mappa], [k]: segno } }
 }
 const possiedi = (s: Serie, n: number, e: string, si: boolean) =>
   e === REGULAR ? metti(s, 'vol', n, si) : metti(s, 'ed', n + '|' + e, si)
@@ -120,8 +136,7 @@ export const nonVoglia = (s: Serie, n: number, e: string) => metti(s, 'cerca', n
 export const segnaExtra = (s: Serie, e: string, si: boolean) => metti(s, 'ed', '|' + e, si)
 
 /**
- * Cambia nome a un'edizione, o a un extra se `n` è ''. Il nome nuovo tiene il momento di quello vecchio:
- * altrimenti il volume risulterebbe aggiunto oggi. Se il nome nuovo era da comprare, ora si ha.
+ * Cambia nome a un'edizione, o a un extra se `n` è ''. Il nome nuovo tiene la data di quello vecchio. Se il nome nuovo era da comprare, ora si ha.
  */
 export function rinomina(s: Serie, n: number | '', da: string, a: string): Serie {
   const vecchio = s.ed?.[n + '|' + da]
@@ -129,9 +144,7 @@ export function rinomina(s: Serie, n: number | '', da: string, a: string): Serie
   const [mappa, k]: [NomeMappa, string] = n && a === REGULAR ? ['vol', String(n)] : ['ed', n + '|' + a]
   let x = metti(s, 'ed', n + '|' + da, false)
   if (n) x = nonVoglia(x, n, a)
-  const c = x[mappa]?.[k]
-  if (c?.[0]) return x
-  return { ...x, [mappa]: { ...x[mappa], [k]: [1, Math.max(vecchio[1], (c?.[1] || 0) + 1)] } }
+  return metti(x, mappa, k, true, entrato(vecchio))
 }
 
 /** Toglie un'edizione. Se era l'unica di quel volume, la serie non è più completa. */
@@ -143,10 +156,13 @@ export function togli(s: Serie, n: number, e: string): Serie {
 /**
  * Annulla la modifica che ha portato i volumi da `prima` a `dopo_`. Tocca solo quelli cambiati e con un momento nuovo:
  * rimettere la serie di prima cancellerebbe ciò che è arrivato nel frattempo, e un altro dispositivo la rifarebbe.
+ * Ciò che torna nella collezione tiene la data che aveva.
  */
 export function annullaVolumi(attuale: Serie, prima: Serie, dopo_: Serie): Serie {
   let x = attuale
-  for (const m of MAPPE) for (const [k, si] of differenze(attive(dopo_[m]), attive(prima[m]))) x = metti(x, m, k, si)
+  for (const m of MAPPE)
+    for (const [k, si] of differenze(attive(dopo_[m]), attive(prima[m])))
+      x = metti(x, m, k, si, si && m !== 'cerca' ? entrato(prima[m]![k]) : undefined)
   if (prima.conclusa !== dopo_.conclusa) x = { ...x, conclusa: prima.conclusa, t: dopo(x.t) }
   return x
 }

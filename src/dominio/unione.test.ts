@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { possedute } from './serie'
+import { aggiuntoIl, annullaVolumi, edizioni, possedute, rinomina, togli } from './serie'
 import type { Dati, Serie } from './tipi'
 import { testo, unisci } from './unione'
 
@@ -16,6 +16,19 @@ describe('unione', () => {
     const b = con(serie({ t: 2, vol: { 1: [0, 6] }, ed: { '1|Variant': [1, 3] } }))
     expect(testo(unisci(a, b))).toBe(testo(unisci(b, a)))
     expect(unisci(a, b).serie.a).toMatchObject({ titolo: 'Nuovo', vol: { 1: [0, 6] }, ed: { '1|Variant': [1, 3] } })
+  })
+  it('un "Annulla" vince sul volume tolto già arrivato altrove, e la data resta', () => {
+    const s = serie({ vol: { 1: [1, 5] } })
+    const tolto = togli(s, 1, 'Regular')
+    const rimesso = annullaVolumi(tolto, s, tolto)
+    for (const u of [unisci(con(tolto), con(rimesso)), unisci(con(rimesso), con(tolto))])
+      expect([possedute(u.serie.a), aggiuntoIl(u.serie.a, 1)]).toEqual([[1], 5])
+  })
+  it('un nome nuovo vince su chi, prima, aveva aggiunto e tolto la stessa edizione', () => {
+    const s = serie({ ed: { '1|Variant': [1, 5] } })
+    const altrove = { ...s, ed: { ...s.ed, '1|Limited': [0, 9] } } as Serie
+    const u = unisci(con(rinomina(s, 1, 'Variant', 'Limited')), con(altrove)).serie.a
+    expect([edizioni(u, 1), aggiuntoIl(u, 1)]).toEqual([['Limited'], 5])
   })
   it('non perde serie e conserva i campi che non conosce', () => {
     const x = { ...serie(), futuro: 1 } as Serie

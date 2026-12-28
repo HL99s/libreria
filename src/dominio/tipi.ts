@@ -1,5 +1,9 @@
-/** [1 = sì, 0 = no; momento della modifica]. Il momento serve a unire le modifiche fatte su dispositivi diversi. */
-export type Segno = [0 | 1, number]
+/**
+ * [1 = sì, 0 = no; momento della modifica; momento in cui è entrato, solo se diverso].
+ * Il secondo serve a unire le modifiche fatte su dispositivi diversi, quindi è sempre quello vero.
+ * Il terzo c'è solo dopo un "Annulla" o un cambio di nome: è la data da mostrare.
+ */
+export type Segno = [0 | 1, number, number?]
 export type Mappa = Record<string, Segno>
 
 export interface Serie {
