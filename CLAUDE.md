@@ -8,7 +8,7 @@ App personale per una collezione di manga, usata da PC e iPhone. React, TypeScri
 - `npm run prove`: compila ed esegue le prove nel browser (Playwright, circa 20 secondi). Una sola: `npx playwright test prove/collezione.spec.ts -g "filtri"`, dopo `npm run build`
 - `npm run stile`: Oxlint e Prettier. `npm run formatta` corregge ciò che può. Niente ESLint: `typescript-eslint` non supporta TypeScript 7
 - `npm run controlla`: stile e tutte le prove
-- `npm run pubblica`: stile, tutte le prove e, se passano, push su `main`. Vuole tutto già in un commit
+- `npm run pubblica`: stile, tutte le prove e, se passano, push su `main`. Vuole tutto già in un commit. Se Smart App Control blocca Oxlint, fa il resto e lascia quel controllo a GitHub, che lo esegue prima di pubblicare
 - `npm run copia`: copia i dati veri in `Documents\Backup\Libreria`. `npm run ripristina`: li riporta a una versione precedente, scrivendo su `libreria-dati`: lo conferma l'utente. Entrambi in `script/salvataggi.ts`; per provarli usare un repository finto con le variabili `LIBRERIA_DATI` e `LIBRERIA_BACKUP`
 
 ## Struttura

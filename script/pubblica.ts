@@ -1,11 +1,20 @@
 // npm run pubblica: esegue tutte le prove e, solo se passano, invia i commit a GitHub, che pubblica l'app.
-import { execSync } from 'node:child_process'
+import { execSync, spawnSync } from 'node:child_process'
 
 const git = (c: string) => execSync('git ' + c, { encoding: 'utf8' }).trim()
 const esegui = (c: string) => execSync(c, { stdio: 'inherit' })
 const ferma = (t: string): never => {
   console.error('\n' + t)
   process.exit(1)
+}
+
+/**
+ * Smart App Control a volte blocca Oxlint, che non ha una firma riconosciuta. Con `--version` non controlla il codice:
+ * se si ferma già qui, con quel messaggio, è Windows e non un errore nostro. Ogni altro guasto ferma la pubblicazione.
+ */
+function oxlintBloccato() {
+  const { status, stderr } = spawnSync('npx --no-install oxlint --version', { shell: true, encoding: 'utf8' })
+  return status !== 0 && /Application Control policy has blocked/i.test(stderr)
 }
 
 if (git('branch --show-current') !== 'main') ferma('Non sei su main: unisci prima il ramo, poi riprova.')
@@ -22,7 +31,10 @@ if (!+git('rev-list --count origin/main..HEAD')) ferma('Niente da pubblicare: è
 
 console.log('Da pubblicare:\n' + git('log --format="  %s" origin/main..HEAD') + '\n')
 try {
-  esegui('npm run controlla')
+  if (oxlintBloccato()) {
+    console.warn('Windows blocca Oxlint: lo esegue GitHub, che non pubblica se trova un errore. Qui faccio il resto.\n')
+    for (const c of ['npx --no-install prettier --check .', 'npm test', 'npm run prove']) esegui(c)
+  } else esegui('npm run controlla')
 } catch {
   ferma('Le prove non passano: non ho pubblicato nulla.')
 }
