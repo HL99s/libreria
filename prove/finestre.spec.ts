@@ -23,7 +23,7 @@ test('"Aggiungi" resta della stessa misura', async ({ page }) => {
   const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
   const m = await misura(f)
   await expect(f.getByRole('button', { name: 'Aggiungi alla collezione' })).toBeInViewport({ ratio: 1 })
-  for (const e of ['Variant', 'Limited', 'Deluxe', 'Box', 'Altra']) {
+  for (const e of ['Variant', 'Limited', 'Deluxe', 'Altra']) {
     await f.getByText(e, { exact: true }).click()
     expect.soft(await misura(f), e).toBe(m)
   }

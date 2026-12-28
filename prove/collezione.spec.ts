@@ -231,6 +231,9 @@ test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, g
   }
   await apriFinestra()
   await expect(f.getByLabel('Numero del volume')).toHaveValue('6')
+  // il box non c'è: è un extra, non un'edizione di un volume
+  await expect(f.getByRole('radiogroup', { name: 'Edizione' }).getByRole('radio')).toHaveCount(5)
+  await expect(f.getByRole('radio', { name: 'Box' })).toHaveCount(0)
   await f.getByRole('radiogroup', { name: 'Dove lo aggiungi?' }).getByText('Da comprare').click()
   await f.getByText('Altra', { exact: true }).click()
   const metti = f.getByRole('button', { name: 'Aggiungi a "Da comprare"' })

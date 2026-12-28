@@ -41,5 +41,5 @@ export type Voce = [string, Serie]
 export type NomeMappa = 'vol' | 'ed' | 'cerca'
 export const MAPPE: NomeMappa[] = ['vol', 'ed', 'cerca']
 export const REGULAR = 'Regular'
-/** Quelle proposte con un tocco; le altre si scrivono. */
-export const EDIZIONI_COMUNI = [REGULAR, 'Variant', 'Limited', 'Deluxe', 'Box']
+/** Quelle proposte con un tocco; le altre si scrivono. Un box non è un'edizione di un volume: è un extra. */
+export const EDIZIONI_COMUNI = [REGULAR, 'Variant', 'Limited', 'Deluxe']
