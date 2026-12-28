@@ -1,3 +1,5 @@
+/* su iPhone, se la pagina è più corta dello schermo, la barra in basso si sposta verso l'alto */
+.struttura { min-height: 100lvh; }
 .barra {
   position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr);
   height: var(--barra-telefono); padding-bottom: env(safe-area-inset-bottom); background: var(--piano); border-top: 1px solid var(--linea);
