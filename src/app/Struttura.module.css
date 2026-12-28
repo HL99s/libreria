@@ -9,7 +9,9 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: var(--tenue); font-size: 12px; font-weight: 550; text-decoration: none; touch-action: manipulation;
 }
-.voce[aria-current] { color: var(--verde-testo); font-weight: 700; }
+.voce[aria-current], .voce[data-attiva] { color: var(--verde-testo); font-weight: 700; }
+.voceMenu { min-height: 48px; font-size: 16px; font-weight: 550; }
+.voceMenu[aria-current] { color: var(--verde-testo); font-weight: 700; }
 .pagina { max-width: 1240px; margin: 0 auto; padding: calc(16px + var(--alto)) 16px calc(var(--barra-telefono) + 32px); }
 
 .stato { display: none; }

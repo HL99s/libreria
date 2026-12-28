@@ -207,9 +207,8 @@ test('un volume rimesso con "Annulla" tiene la data in cui era entrato', async (
   await secondo.click()
   await expect(f).toContainText('Dal 14 novembre 2023')
   await page.keyboard.press('Escape')
-  await vista(page, 'Riepilogo')
-  await expect(page.getByRole('heading', { name: 'Riepilogo' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Ultimi volumi aggiunti' })).toHaveCount(0)
+  await vista(page, 'Cronologia')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Collezione iniziale'])
 })
 
 test('volumi nuovi, anche saltandone', async ({ page }) => {
@@ -219,9 +218,8 @@ test('volumi nuovi, anche saltandone', async ({ page }) => {
   await page.getByRole('button', { name: 'Aggiungi il volume 6' }).click()
   await aggiungiVolume(page, 'alba', '15')
   await expect(page.getByText("Dall'1 al 15 (mancano 7-14)")).toBeVisible()
-  await vista(page, 'Riepilogo')
-  const ultimi = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Ultimi volumi aggiunti' }) })
-  await expect(ultimi).toContainText("Alba d'acciaio 5-6, 15")
+  await vista(page, 'Cronologia')
+  await expect(page.getByRole('main').getByRole('link', { name: /Alba/ })).toContainText('Volumi 5-6, 15')
 })
 
 test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, github }) => {
@@ -507,8 +505,37 @@ test('riepilogo', async ({ page }) => {
   ])
   await expect(sezione('Copie per edizione').getByRole('listitem')).toHaveText(['Regular10', 'Variant2', 'Limited1'])
   await expect(sezione('Serie per editore').getByRole('listitem')).toHaveText(['Editore Due2', 'Editore Uno1'])
-  // le importazioni non contano come aggiunte
-  await expect(sezione('Ultimi volumi aggiunti')).toHaveCount(0)
+})
+
+test('cronologia dei volumi aggiunti', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    const il = (g: number) => new Date(2027, 1, g, 12).getTime()
+    d.serie.alba.vol[5] = [1, il(3)]
+    d.serie.alba.vol[6] = [1, il(3) + 1]
+    d.serie.alba.ed = { '5|Variant': [1, il(3)], '|Fanbook': [1, il(3)] }
+    d.serie.bosco.vol[4] = [1, il(9)]
+    d.serie.drago.vol[2] = [1, new Date(2027, 0, 31, 12).getTime()]
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await vista(page, 'Cronologia')
+  await expect(page.getByRole('heading', { level: 1, name: 'Cronologia' })).toBeVisible()
+  const mese = (name: string) => page.getByRole('region', { name })
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'febbraio 2027',
+    'gennaio 2027',
+    'Collezione iniziale',
+  ])
+  await expect(mese('febbraio 2027')).toContainText('5 volumi')
+  await expect(mese('febbraio 2027').getByRole('heading', { level: 3 })).toHaveText(['9 febbraio', '3 febbraio'])
+  await expect(mese('gennaio 2027')).toContainText('1 volume')
+  await expect(mese('Collezione iniziale')).toContainText('13 volumi')
+  const alba = mese('febbraio 2027').getByRole('link', { name: /Alba/ })
+  for (const testo of ['Volumi 5-6', '5 Variant', 'Fanbook']) await expect(alba).toContainText(testo)
+  // da una serie si torna qui
+  await alba.click()
+  await expect(page.getByRole('heading', { level: 1, name: "Alba d'acciaio" })).toBeVisible()
+  await page.getByRole('button', { name: 'Indietro' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Cronologia' })).toBeVisible()
 })
 
 test('un volume da comprare in edizione speciale si segna in quella edizione', async ({ page, github }) => {

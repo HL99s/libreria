@@ -5,6 +5,7 @@ import { Esci } from '../comuni/accesso'
 import { Accesso } from '../funzioni/accesso/Accesso'
 import { PaginaAcquisti } from '../funzioni/acquisti/PaginaAcquisti'
 import { PaginaCollezione } from '../funzioni/collezione/PaginaCollezione'
+import { PaginaCronologia } from '../funzioni/cronologia/PaginaCronologia'
 import { PaginaImpostazioni } from '../funzioni/impostazioni/PaginaImpostazioni'
 import { PaginaRiepilogo } from '../funzioni/riepilogo/PaginaRiepilogo'
 import { PaginaSerie } from '../funzioni/serie/PaginaSerie'
@@ -20,6 +21,7 @@ const router = createHashRouter([
       { path: 'serie/:id', element: <PaginaSerie /> },
       { path: 'comprare', element: <PaginaAcquisti /> },
       { path: 'riepilogo', element: <PaginaRiepilogo /> },
+      { path: 'cronologia', element: <PaginaCronologia /> },
       { path: 'impostazioni', element: <PaginaImpostazioni /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

@@ -56,7 +56,7 @@ export const possedute = (s: Serie) =>
   ].sort((a, b) => a - b)
 
 /** Un box tra gli extra è solo un contenitore: i suoi volumi sono già segnati uno per uno. */
-const contenitore = (extra: string) => /\b(box|cofanetto)\b/i.test(extra)
+export const contenitore = (extra: string) => /\b(box|cofanetto)\b/i.test(extra)
 /** Gli extra che valgono come una copia. */
 export const extraContati = (s: Serie) => etichette(s.ed, '').filter((e) => !contenitore(e))
 /** Quante copie si hanno: lo stesso volume in due edizioni vale due. Contano anche gli extra, tranne i box. */

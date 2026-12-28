@@ -63,7 +63,7 @@ test('il tema scelto resta alla riapertura', async ({ page }) => {
 
 test('la pagina non scorre di lato', async ({ page }) => {
   await apri(page)
-  for (const a of ['', 'serie/bosco', 'comprare', 'riepilogo', 'impostazioni']) {
+  for (const a of ['', 'serie/bosco', 'comprare', 'riepilogo', 'cronologia', 'impostazioni']) {
     await page.goto('/#/' + a)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)

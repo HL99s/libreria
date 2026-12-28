@@ -4,7 +4,7 @@ import { riepilogo } from './riepilogo'
 
 describe('riepilogo', () => {
   const s = serie({ titolo: 'Città', editore: 'J-POP', vol: { 1: [1, 7] }, ed: { '1|Variant Funside': [1, 8] } })
-  it('conta copie e ignora le importazioni', () => {
+  it('conta serie, volumi e copie', () => {
     const r = riepilogo([s, serie({ titolo: 'B', vol: { 1: [1, 7] } })])
     expect(r).toMatchObject({
       serie: 2,
@@ -16,7 +16,6 @@ describe('riepilogo', () => {
         ['Variant', 1],
       ],
     })
-    expect(r.recenti).toMatchObject([{ titolo: 'Città', volumi: [1] }])
   })
   it('gli extra entrano nelle copie, tranne i box, e hanno la loro riga', () => {
     const r = riepilogo([{ ...s, ed: { ...s.ed, '|Fanbook': [1, 7], '|Box': [1, 7] } }])

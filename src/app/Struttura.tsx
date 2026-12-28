@@ -1,11 +1,13 @@
 import { Button } from '@mantine/core'
-import { IconBooks, IconChartBar, IconSettings, IconShoppingBag } from '@tabler/icons-react'
+import { IconBooks, IconChartBar, IconHistory, IconSettings, IconShoppingBag } from '@tabler/icons-react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useIndietro } from '../comuni/indietro'
+import { usePc } from '../comuni/schermo'
 import { ultimaRicerca } from '../funzioni/collezione/ricerca'
 import { dati } from '../servizi/archivio'
 import { useDeposito } from '../servizi/deposito'
 import { problema, SENZA_RETE, stato } from '../servizi/sincronizza'
+import { Altro } from './Altro'
 import { Messaggi } from './Messaggi'
 import { NuovaVersione } from './NuovaVersione'
 import stile from './Struttura.module.css'
@@ -15,8 +17,11 @@ const VOCI = [
   { a: '/', nome: 'Collezione', Icona: IconBooks },
   { a: '/comprare', nome: 'Da comprare', Icona: IconShoppingBag },
   { a: '/riepilogo', nome: 'Riepilogo', Icona: IconChartBar },
+  { a: '/cronologia', nome: 'Cronologia', Icona: IconHistory },
   { a: '/impostazioni', nome: 'Impostazioni', Icona: IconSettings },
 ]
+/** Quante stanno nella barra del telefono; le altre sono in "Altro". */
+const SUL_TELEFONO = 3
 
 /** Navigazione, in basso su telefono e a sinistra su PC, intorno alla pagina aperta. */
 export function Struttura() {
@@ -27,17 +32,19 @@ export function Struttura() {
   const { pathname } = useLocation()
   useSincronizzazione(useDeposito(dati), scritta, pathname)
   useIndietro()
+  const pc = usePc()
 
   return (
     <div className={stile.struttura} data-senza-rete={senzaRete || undefined}>
       <nav className={stile.barra} aria-label="Principale">
         <span className={stile.nome}>Libreria</span>
-        {VOCI.map(({ a, nome, Icona }) => (
+        {VOCI.slice(0, pc ? undefined : SUL_TELEFONO).map(({ a, nome, Icona }) => (
           <NavLink key={a} to={a === '/' ? { pathname: a, search: ricerca } : a} end className={stile.voce}>
             <Icona size={22} stroke={1.8} aria-hidden="true" />
             {nome}
           </NavLink>
         ))}
+        {!pc && <Altro voci={VOCI.slice(SUL_TELEFONO)} />}
         <Link to="/impostazioni" className={stile.stato}>
           <span id="stato">{scritta}</span>
         </Link>

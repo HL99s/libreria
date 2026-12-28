@@ -134,8 +134,14 @@ export const sincronizzata = (page: Page) =>
 /** Le serie nell'elenco della collezione. */
 export const schede = (page: Page) => page.getByRole('list', { name: 'Serie' }).getByRole('listitem')
 export const cerca = (page: Page, t: string) => page.getByRole('searchbox').fill(t)
-export const vista = (page: Page, nome: string) =>
-  page.getByRole('navigation').getByRole('link', { name: nome, exact: true }).click()
+/** Apre una pagina dalla barra; sul telefono alcune sono nel menù "Altro". */
+export async function vista(page: Page, nome: string) {
+  const barra = page.getByRole('navigation')
+  if (page.viewportSize()!.width < 800 && ['Cronologia', 'Impostazioni'].includes(nome)) {
+    await barra.getByRole('button', { name: 'Altro' }).click()
+    await page.getByRole('menuitem', { name: nome }).click()
+  } else await barra.getByRole('link', { name: nome, exact: true }).click()
+}
 export const messaggio = (page: Page) => page.getByRole('status').filter({ hasText: 'Annulla' })
 
 /** Apre la pagina di una serie. */
