@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Text, Title } from '@mantine/core'
-import { IconArrowLeft, IconPencil } from '@tabler/icons-react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { IconPencil } from '@tabler/icons-react'
+import { Link, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
+import { useTorna } from '../../comuni/indietro'
+import { PulsanteIndietro } from '../../comuni/PulsanteIndietro'
 import { COLLEZIONI } from '../../dominio/collezioni'
 import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
@@ -27,8 +29,7 @@ export function PaginaSerie() {
   const [nuovo, setNuovo] = useState<number | boolean>(false)
   /** Edizione speciale o extra (`n` = '') da cambiare. */
   const [etichetta, setEtichetta] = useState<{ n: number | ''; nome: string } | null>(null)
-  const vai = useNavigate()
-  const { key } = useLocation()
+  const indietro = useTorna(s ? COLLEZIONI[tipoDi(s)].a : '/')
 
   if (!s)
     return (
@@ -40,22 +41,9 @@ export function PaginaSerie() {
       </>
     )
 
-  // con un indirizzo aperto direttamente non c'è una pagina precedente a cui tornare
-  const indietro = () => (key === 'default' ? vai(COLLEZIONI[tipoDi(s)].a) : vai(-1))
-
   return (
     <>
-      <Button
-        variant="subtle"
-        color="gray"
-        ml={-12}
-        mb="xs"
-        c="var(--inchiostro)"
-        leftSection={<IconArrowLeft size={18} aria-hidden="true" />}
-        onClick={indietro}
-      >
-        Indietro
-      </Button>
+      <PulsanteIndietro torna={indietro} />
       <div className={stile.pagina}>
         <div className={stile.copertina}>
           <Copertina titolo={s.titolo} file={s.cop} />

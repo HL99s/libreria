@@ -8,6 +8,7 @@ import { PaginaAcquisti } from '../funzioni/acquisti/PaginaAcquisti'
 import { PaginaCollezione } from '../funzioni/collezione/PaginaCollezione'
 import { PaginaCronologia } from '../funzioni/cronologia/PaginaCronologia'
 import { PaginaImpostazioni } from '../funzioni/impostazioni/PaginaImpostazioni'
+import { PaginaOggetto } from '../funzioni/oggetti/PaginaOggetto'
 import { PaginaRiepilogo } from '../funzioni/riepilogo/PaginaRiepilogo'
 import { PaginaSerie } from '../funzioni/serie/PaginaSerie'
 import { collegato, soloQui } from '../servizi/dispositivo'
@@ -20,6 +21,7 @@ const router = createHashRouter([
     children: [
       ...NOMI_COLLEZIONI.map((c) => ({ path: COLLEZIONI[c].a, element: <PaginaCollezione quale={c} /> })),
       { path: 'serie/:id', element: <PaginaSerie /> },
+      { path: 'oggetto/:id', element: <PaginaOggetto /> },
       { path: 'comprare', element: <PaginaAcquisti /> },
       { path: 'riepilogo', element: <PaginaRiepilogo /> },
       { path: 'cronologia', element: <PaginaCronologia /> },

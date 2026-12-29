@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { useBlocker } from 'react-router'
+import { useBlocker, useLocation, useNavigate } from 'react-router'
 import { deposito } from '../servizi/deposito'
 
 /** Le finestre aperte, l'ultima è quella sopra. */
@@ -22,6 +22,13 @@ export function useChiudiConIndietro(chiudi: () => void) {
       finestreAperte.set(aperte.length)
     }
   }, [])
+}
+
+/** Torna alla pagina precedente; con un indirizzo aperto direttamente non ce n'è una, e si va a `base`. */
+export function useTorna(base: string) {
+  const vai = useNavigate()
+  const { key } = useLocation()
+  return () => void (key === 'default' ? vai(base) : vai(-1))
 }
 
 /** Da usare una volta sola, intorno alle pagine: React Router accetta un solo blocco alla volta. */

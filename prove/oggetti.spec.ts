@@ -50,6 +50,32 @@ test.describe('con una collezione', () => {
     }
   })
 
+  test('toccando un pezzo si apre la sua pagina, non il modulo', async ({ page, github }) => {
+    await collezioneAperta(page, 'Funko Pop')
+    await cerca(page, 'bardo')
+    await voci(page).getByRole('link').click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Bardo' })).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // solo i dati che ha
+    await expect(page.locator('main dl > div')).toHaveText([
+      'Numero105',
+      'SerieFiabe',
+      'Nella collezione dal9 febbraio 2027',
+    ])
+    await page.getByRole('button', { name: 'Modifica' }).click()
+    const f = page.getByRole('dialog', { name: 'Bardo' })
+    await expect(f).toBeVisible()
+    await page.goBack() // chiude solo la finestra
+    await expect(f).toBeHidden()
+    await expect(page.getByRole('heading', { level: 1, name: 'Bardo' })).toBeVisible()
+    await page.getByRole('button', { name: 'Indietro' }).click()
+    await expect(page.getByRole('searchbox')).toHaveValue('bardo')
+    await vista(page, 'Da comprare')
+    await page.getByRole('link', { name: 'Cuoco' }).click()
+    await expect(page.locator('main header')).toContainText('Funko Pop · Da comprare')
+    expect(github.scritture).toBe(0)
+  })
+
   test('si aggiunge, si modifica e si elimina', async ({ page, github }) => {
     await collezioneAperta(page, 'LEGO')
     await page.getByRole('button', { name: 'Aggiungi set' }).click()
@@ -66,15 +92,19 @@ test.describe('con una collezione', () => {
     await expect(f).toBeHidden()
     await expect(voci(page)).toHaveCount(3)
 
-    await voci(page).filter({ hasText: 'Molo' }).getByRole('button').click()
+    await voci(page).filter({ hasText: 'Molo' }).getByRole('link').click()
+    await page.getByRole('button', { name: 'Modifica' }).click()
     f = page.getByRole('dialog', { name: 'Molo' })
     await f.getByLabel('Note').fill('In vetrina')
     await f.locator('input[type=file]').setInputFiles('public/icona-512.png')
     await f.getByRole('button', { name: 'Salva' }).click()
     await expect(f).toBeHidden()
+    await expect(page.locator('main dl')).toContainText('NoteIn vetrina')
+    await page.getByRole('button', { name: 'Indietro' }).click()
     await expect(voci(page).filter({ hasText: 'Molo' }).locator('img')).toHaveCount(1)
 
-    await voci(page).filter({ hasText: 'Gru' }).getByRole('button').click()
+    await voci(page).filter({ hasText: 'Gru' }).getByRole('link').click()
+    await page.getByRole('button', { name: 'Modifica' }).click()
     await page.getByRole('dialog', { name: 'Gru' }).getByRole('button', { name: 'Elimina' }).click()
     await expect(voci(page)).toHaveCount(2)
     await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
@@ -116,18 +146,39 @@ test.describe('con una collezione', () => {
     const mese = page.getByRole('region', { name: 'febbraio 2027' })
     await expect(mese).toContainText('1 Funko Pop · 1 LEGO')
     await mese.getByRole('link', { name: /Gru/ }).click()
-    await expect(page.getByRole('radio', { name: 'LEGO' })).toBeChecked()
-    await expect(voci(page)).toHaveText([/Gru/])
+    await expect(page.getByRole('heading', { level: 1, name: 'Gru' })).toBeVisible()
+    await page.getByRole('button', { name: 'Indietro' }).click()
+    await expect(mese).toBeVisible()
+  })
+
+  test('ciò che si ha già non si può spostare tra le cose da comprare', async ({ page }) => {
+    const dove = page.getByRole('dialog').getByRole('radiogroup', { name: 'Dove' })
+    for (const [collezione, nome] of [
+      ['Funko Pop', 'Bardo'],
+      ['LEGO', 'Gru'],
+    ]) {
+      await collezioneAperta(page, collezione)
+      await page.getByRole('link', { name: nome }).click()
+      await page.getByRole('button', { name: 'Modifica' }).click()
+      await expect(page.getByRole('dialog').getByLabel('Nella collezione dal')).toBeEnabled()
+      await expect(dove, nome).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Indietro' }).click()
+    }
+    // aggiungendone uno si sceglie ancora
+    await page.getByRole('button', { name: 'Aggiungi set' }).click()
+    await expect(dove).toBeVisible()
   })
 
   test('la scheda resta della stessa misura', async ({ page }) => {
-    await collezioneAperta(page, 'Funko Pop')
-    await voci(page).first().getByRole('button').click()
-    const f = page.getByRole('dialog', { name: 'Astronauta' })
+    await vista(page, 'Da comprare')
+    await page.getByRole('link', { name: 'Cuoco' }).click()
+    await page.getByRole('button', { name: 'Modifica' }).click()
+    const f = page.getByRole('dialog', { name: 'Cuoco' })
     await expect(f.getByRole('button', { name: 'Salva' })).toBeInViewport({ ratio: 1 })
     await page.waitForTimeout(400) // la fine dell'apertura
     const prima = await f.boundingBox()
-    await f.getByText('Da comprare', { exact: true }).click()
+    await f.getByText('Nella collezione', { exact: true }).click()
     await f.getByLabel('Nome').fill('')
     await f.getByRole('button', { name: 'Salva' }).click()
     await expect(f).toContainText('Scrivi il nome.')

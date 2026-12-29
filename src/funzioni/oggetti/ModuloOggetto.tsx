@@ -10,17 +10,18 @@ import { oggi } from '../../dominio/testi'
 import type { TipoOggetto } from '../../dominio/tipi'
 import { dati } from '../../servizi/archivio'
 import { nuovoId } from '../../servizi/modifiche'
-import { cambiaOggetto, eliminaConAvviso } from './azioni'
+import { cambiaOggetto } from './azioni'
 
 interface Props {
   /** null = nuovo */
   id: string | null
   tipo: TipoOggetto
   chiudi: () => void
+  suElimina?: () => void
 }
 
-/** Scheda di un Funko Pop o di un set LEGO, per vederla e cambiarla. */
-export function ModuloOggetto({ id, tipo, chiudi }: Props) {
+/** Dati di un Funko Pop o di un set LEGO, nuovo o da cambiare. */
+export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
   const parole = PAROLE[tipo]
   const voci = useOggetti(tipo)
   // su iPhone il fuoco all'apertura fa scorrere il modulo e nasconde il nome del campo
@@ -90,7 +91,7 @@ export function ModuloOggetto({ id, tipo, chiudi }: Props) {
                 onChange={(e) => metti({ pezzi: e.currentTarget.value.replace(/\D/g, '').slice(0, 6) })}
               />
             ) : (
-              <TextInput label="Variante" placeholder="es. Chase" maxLength={60} {...testo('variante')} />
+              <TextInput label="Edizione" placeholder="es. Chase" maxLength={60} {...testo('variante')} />
             )}
           </Group>
           <TextInput
@@ -106,22 +107,25 @@ export function ModuloOggetto({ id, tipo, chiudi }: Props) {
             ))}
           </datalist>
           <CampoCopertina titolo={campi.nome} file={aperto?.cop} nome="foto" copertina={copertina} />
-          <Input.Wrapper label="Dove" labelElement="div">
-            <SegmentedControl
-              fullWidth
-              aria-label="Dove"
-              value={campi.cercato ? 'cercato' : 'mio'}
-              onChange={(v) => {
-                const cercato = v === 'cercato'
-                // era da comprare: entra oggi, salvo scrivere un'altra data
-                metti({ cercato, ...(!cercato && iniziali.cercato && !campi.aggiunta && { aggiunta: oggi() }) })
-              }}
-              data={[
-                { value: 'mio', label: 'Nella collezione' },
-                { value: 'cercato', label: 'Da comprare' },
-              ]}
-            />
-          </Input.Wrapper>
+          {/* ciò che si ha già non torna tra le cose da comprare */}
+          {(!id || iniziali.cercato) && (
+            <Input.Wrapper label="Dove" labelElement="div">
+              <SegmentedControl
+                fullWidth
+                aria-label="Dove"
+                value={campi.cercato ? 'cercato' : 'mio'}
+                onChange={(v) => {
+                  const cercato = v === 'cercato'
+                  // era da comprare: entra oggi, salvo scrivere un'altra data
+                  metti({ cercato, ...(!cercato && iniziali.cercato && !campi.aggiunta && { aggiunta: oggi() }) })
+                }}
+                data={[
+                  { value: 'mio', label: 'Nella collezione' },
+                  { value: 'cercato', label: 'Da comprare' },
+                ]}
+              />
+            </Input.Wrapper>
+          )}
           <TextInput label="Nella collezione dal" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
           <Textarea label="Note" rows={2} maxLength={500} {...testo('note')} />
           <Text role="alert" c="var(--rosso-testo)" hidden={!copertina.guasto}>
@@ -130,15 +134,7 @@ export function ModuloOggetto({ id, tipo, chiudi }: Props) {
           <Fondo>
             <Group justify="space-between">
               {id ? (
-                <Button
-                  variant="subtle"
-                  color="red"
-                  c="var(--rosso-testo)"
-                  onClick={() => {
-                    chiudi()
-                    eliminaConAvviso(id)
-                  }}
-                >
+                <Button variant="subtle" color="red" c="var(--rosso-testo)" onClick={suElimina}>
                   Elimina
                 </Button>
               ) : (

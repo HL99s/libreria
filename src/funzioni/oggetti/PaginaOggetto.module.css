@@ -1,0 +1,12 @@
+.pagina { display: grid; gap: 20px; }
+.foto { width: 100%; max-width: 420px; margin-inline: auto; }
+.testata { display: grid; gap: 8px; justify-items: start; }
+.titolo { font-size: clamp(24px, 7vw, 38px); line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.cercato { color: var(--comprare); font-weight: 600; }
+.dati { margin: 20px 0 0; }
+.dati > div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.dati dt { color: var(--tenue); }
+.dati dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; white-space: pre-line; }
+@media (min-width: 800px) {
+  .pagina { grid-template-columns: 380px minmax(0, 560px); gap: 40px; align-items: start; }
+}

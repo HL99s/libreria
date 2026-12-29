@@ -1,19 +1,18 @@
 import { useRef, useState } from 'react'
 import { Button, Title } from '@mantine/core'
 import { IconCheck } from '@tabler/icons-react'
+import { Link } from 'react-router'
 import { useOggetti } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { chiudiMessaggio } from '../../comuni/messaggio'
 import { COLLEZIONI } from '../../dominio/collezioni'
 import type { TipoOggetto } from '../../dominio/tipi'
 import { segnaOggettoComprato } from '../oggetti/azioni'
-import { ModuloOggetto } from '../oggetti/ModuloOggetto'
 import stile from './PaginaAcquisti.module.css'
 
 /** Come i volumi, un pezzo comprato resta al suo posto finché non si lascia la pagina. */
 export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
   const [comprati, setComprati] = useState<Record<string, () => void>>({})
-  const [aperto, setAperto] = useState<string | null>(null)
   const ultimoTocco = useRef({ id: '', quando: 0 })
   const voci = useOggetti(tipo).filter(([id, o]) => o.cercato || comprati[id])
 
@@ -42,9 +41,9 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
                   <Copertina titolo={o.nome} file={o.cop} quadrata />
                 </div>
                 <div>
-                  <button type="button" className={`${stile.titolo} ${stile.apri}`} onClick={() => setAperto(id)}>
+                  <Link to={'/oggetto/' + id} className={stile.titolo}>
                     {o.nome}
-                  </button>
+                  </Link>
                   <p className={stile.nota}>
                     {[o.numero && 'n. ' + o.numero, o.gruppo, o.variante].filter(Boolean).join(' · ')}
                   </p>
@@ -63,7 +62,6 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
           </ul>
         </section>
       )}
-      {aperto && <ModuloOggetto id={aperto} tipo={tipo} chiudi={() => setAperto(null)} />}
     </>
   )
 }

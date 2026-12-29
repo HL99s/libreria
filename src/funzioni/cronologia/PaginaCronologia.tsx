@@ -67,18 +67,17 @@ export function PaginaCronologia() {
   )
 }
 
-function RigaOggetto({ voce: [, o] }: { voce: VoceOggetto }) {
-  const { a, nome } = COLLEZIONI[o.tipo]
+function RigaOggetto({ voce: [id, o] }: { voce: VoceOggetto }) {
   return (
     <li>
-      <Link to={`${a}?${new URLSearchParams({ cerca: o.nome })}`} className={stile.serie}>
+      <Link to={'/oggetto/' + id} className={stile.serie}>
         <span className={stile.copertina}>
           <Copertina titolo={o.nome} file={o.cop} quadrata />
         </span>
         <span className={stile.dati}>
           <b>{o.nome}</b>
           <span className={stile.volumi}>
-            {[nome, o.numero && 'n. ' + o.numero, o.variante].filter(Boolean).join(' · ')}
+            {[COLLEZIONI[o.tipo].nome, o.numero && 'n. ' + o.numero, o.variante].filter(Boolean).join(' · ')}
           </span>
         </span>
       </Link>

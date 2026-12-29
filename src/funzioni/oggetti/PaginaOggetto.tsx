@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Button, Text, Title } from '@mantine/core'
+import { IconPencil } from '@tabler/icons-react'
+import { Link, useParams } from 'react-router'
+import { useOggetto } from '../../comuni/collezione'
+import { Copertina } from '../../comuni/Copertina'
+import { useTorna } from '../../comuni/indietro'
+import { PulsanteIndietro } from '../../comuni/PulsanteIndietro'
+import { COLLEZIONI } from '../../dominio/collezioni'
+import { PAROLE } from '../../dominio/oggetti'
+import { dataEstesa } from '../../dominio/testi'
+import { eliminaConAvviso } from './azioni'
+import { ModuloOggetto } from './ModuloOggetto'
+import stile from './PaginaOggetto.module.css'
+
+/** Un Funko Pop o un set LEGO, da guardare. Si cambia da "Modifica". */
+export function PaginaOggetto() {
+  const { id = '' } = useParams()
+  const o = useOggetto(id)
+  const [modifica, setModifica] = useState(false)
+  const torna = useTorna(o ? COLLEZIONI[o.tipo].a : '/')
+
+  if (!o)
+    return (
+      <>
+        <Title order={1}>Non trovato</Title>
+        <Button component={Link} to="/" mt="md">
+          Vai alla collezione
+        </Button>
+      </>
+    )
+
+  const dati: [string, string | undefined][] = [
+    ['Numero', o.numero],
+    [PAROLE[o.tipo].gruppo, o.gruppo],
+    ['Edizione', o.variante],
+    ['Pezzi', o.pezzi?.toLocaleString('it-IT')],
+    ['Nella collezione dal', o.aggiunta && !o.cercato ? dataEstesa(o.aggiunta) : undefined],
+    ['Note', o.note],
+  ]
+  const presenti = dati.filter(([, valore]) => valore)
+
+  return (
+    <>
+      <PulsanteIndietro torna={torna} />
+      <div className={stile.pagina}>
+        <div className={stile.foto}>
+          <Copertina titolo={o.nome} file={o.cop} quadrata />
+        </div>
+        <div>
+          <header className={stile.testata}>
+            <Title order={1} className={stile.titolo}>
+              {o.nome}
+            </Title>
+            <Text c="var(--tenue)">
+              {COLLEZIONI[o.tipo].nome}
+              {o.cercato && <span className={stile.cercato}> · Da comprare</span>}
+            </Text>
+            <Button
+              variant="default"
+              leftSection={<IconPencil size={18} aria-hidden="true" />}
+              onClick={() => setModifica(true)}
+            >
+              Modifica
+            </Button>
+          </header>
+          {presenti.length > 0 && (
+            <dl className={stile.dati}>
+              {presenti.map(([nome, valore]) => (
+                <div key={nome}>
+                  <dt>{nome}</dt>
+                  <dd>{valore}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </div>
+      {modifica && (
+        <ModuloOggetto
+          id={id}
+          tipo={o.tipo}
+          chiudi={() => setModifica(false)}
+          suElimina={() => {
+            // la finestra va chiusa prima: finché è aperta "Indietro" chiuderebbe solo quella
+            flushSync(() => setModifica(false))
+            torna()
+            eliminaConAvviso(id)
+          }}
+        />
+      )}
+    </>
+  )
+}

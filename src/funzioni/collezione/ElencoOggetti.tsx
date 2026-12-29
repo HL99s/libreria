@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, NativeSelect, Popover, Stack, Text, TextInput } from '@mantine/core'
 import { IconAdjustmentsHorizontal, IconSearch } from '@tabler/icons-react'
+import { Link } from 'react-router'
 import { useOggetti } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { filtraOggetti, gruppi, ORDINI_OGGETTI, PAROLE, posseduto, type OrdineOggetti } from '../../dominio/oggetti'
@@ -22,7 +23,6 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
   const tutti = useOggetti(tipo).filter(([, o]) => posseduto(o))
   const { cerca, gruppo, imposta, azzera } = useRicercaOggetti()
   const [ordine, setOrdine] = useState(leggiOrdineOggetti)
-  const [aperto, setAperto] = useState<string | null>(null)
   const voci = filtraOggetti(tutti, cerca, gruppo, ordine)
   const pezzi = voci.reduce((a, [, o]) => a + (o.pezzi || 0), 0)
   const elencoGruppi = gruppi(tutti)
@@ -83,14 +83,14 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
         <ul className={stile.griglia} aria-label="Oggetti">
           {voci.map(([id, o]) => (
             <li key={id}>
-              <button type="button" className={`${stile.serie} ${stile.oggetto}`} onClick={() => setAperto(id)}>
+              <Link to={'/oggetto/' + id} className={stile.serie}>
                 <Copertina titolo={o.nome} file={o.cop} quadrata />
                 <span className={stile.titolo}>{o.nome}</span>
                 {/* non sopra la foto, come per i manga: coprirebbe il personaggio */}
                 <span className={stile.nota}>
                   {[o.numero && 'n. ' + o.numero, o.gruppo, o.variante].filter(Boolean).join(' · ')}
                 </span>
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
@@ -107,7 +107,6 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
         </div>
       )}
       {nuova && <ModuloOggetto id={null} tipo={tipo} chiudi={chiudiNuova} />}
-      {aperto && <ModuloOggetto id={aperto} tipo={tipo} chiudi={() => setAperto(null)} />}
     </>
   )
 }

@@ -12,3 +12,7 @@ export const useSerie = (id: string) => {
   const s = useDeposito(dati).serie[id]
   return s && !s.eliminata ? s : undefined
 }
+export const useOggetto = (id: string) => {
+  const o = useDeposito(dati).oggetti?.[id]
+  return o && !o.eliminato ? o : undefined
+}
