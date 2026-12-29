@@ -118,6 +118,24 @@ function daCopia(m: Moduli, percorso: string): File {
   return leggiTutti(m, daCartella(dirname(dirname(resolve(percorso)))), 'copia')
 }
 
+/** Il percorso della foto nel repository; assente se non c'è o se la voce viene eliminata. */
+const fotoDi = (c: Collezione, x?: { cop?: string; eliminata?: boolean; eliminato?: boolean }) =>
+  x?.cop && !x.eliminata && !x.eliminato ? `copertine/${c}/${x.cop}` : undefined
+
+/**
+ * Rimette una foto che non c'è più: dalla cronologia, com'era prima di essere tolta, o dalla copia indicata.
+ * Un nome non si riusa mai, quindi è sempre quella giusta. `false` se non si trova.
+ */
+function recupera(foto: string, copia?: string) {
+  const tolta = git('log', '-1', '--no-renames', '--diff-filter=D', '--format=%H', '--', foto)
+  if (tolta) git('checkout', tolta + '^', '--', foto)
+  else if (copia && existsSync(join(copia, foto))) {
+    cpSync(join(copia, foto), join(repo, foto))
+    git('add', '--', foto)
+  } else return false
+  return true
+}
+
 async function ripristina(percorso?: string) {
   const m = await moduli()
   const FILE = Object.values(m.collezioni.COLLEZIONI).map((c) => c.file)
@@ -163,7 +181,12 @@ async function ripristina(percorso?: string) {
         const ora = attuale.serie[id]
         const poi = m.ripristino.ripristinaSerie(ora, allora.serie[id])
         const righe = m.ripristino.differenzeInParole(ora, poi)
-        return { titolo: (ora || poi)?.titolo ?? '', righe, applica: () => poi && (attuale.serie[id] = poi) }
+        return {
+          titolo: (ora || poi)?.titolo ?? '',
+          righe,
+          foto: poi && fotoDi(m.tipo.tipoDi(poi), poi),
+          applica: () => poi && (attuale.serie[id] = poi),
+        }
       })
     const oggettiOra = attuale.oggetti || {}
     const oggettiAllora = allora.oggetti || {}
@@ -175,7 +198,12 @@ async function ripristina(percorso?: string) {
         const { tipo, nome: n } = (ora || poi)!
         const righe = m.ripristino.differenzeOggetto(ora, poi)
         const titolo = `${n} (${m.collezioni.COLLEZIONI[tipo].nome})`
-        return { titolo, righe, applica: () => poi && (attuale.oggetti = { ...attuale.oggetti, [id]: poi }) }
+        return {
+          titolo,
+          righe,
+          foto: fotoDi(tipo, poi),
+          applica: () => poi && (attuale.oggetti = { ...attuale.oggetti, [id]: poi }),
+        }
       })
     const cambi = [...serie, ...oggetti]
       .filter((c) => c.righe.length)
@@ -202,6 +230,9 @@ async function ripristina(percorso?: string) {
       if (m.collezioni.codici(nuovo).length || existsSync(qui)) writeFileSync(qui, m.unione.testo(nuovo) + '\n')
     }
     git('add', '--', ...FILE.filter((f) => existsSync(join(repo, f))))
+    const copia = percorso && dirname(dirname(resolve(percorso)))
+    const mancanti = scelte.filter((c) => c.foto && !existsSync(join(repo, c.foto)))
+    const perse = mancanti.filter((c) => !recupera(c.foto!, copia))
     git('commit', '-qm', `Ripristina ${scelte.length === 1 ? 'una voce' : scelte.length + ' voci'}`)
     try {
       git('push', '-q', 'origin', 'HEAD')
@@ -214,6 +245,8 @@ async function ripristina(percorso?: string) {
     console.log(
       `\nFatto: ora hai ${m.serie.elenco(attuale).length} serie e ${m.oggetti.elencoOggetti(attuale).length} oggetti. I dispositivi si aggiornano alla prossima sincronizzazione.`,
     )
+    if (mancanti.length > perse.length) console.log(`Foto recuperate: ${mancanti.length - perse.length}.`)
+    if (perse.length) console.log(`Foto non trovate, da rimettere a mano: ${perse.map((c) => c.titolo).join(', ')}.`)
     console.log('Anche questo ripristino è nella cronologia, quindi si può annullare allo stesso modo.')
   } finally {
     rl.close()
