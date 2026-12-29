@@ -6,6 +6,13 @@ export const norm = (t: string) =>
     // l'iPhone scrive l'apostrofo curvo
     .replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g, "'")
 
+/** "L'attacco 7" -> "l-attacco-7": solo lettere, cifre e trattini, per i nomi dei file. */
+export const perFile = (t: string) =>
+  norm(t)
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 60)
+    .replace(/^-|-$/g, '') || 'foto'
+
 /** AAAA-MM-GG nel fuso del dispositivo. */
 export const giorno = (t: number | Date = Date.now()) => new Date(t).toLocaleDateString('sv')
 export const oggi = () => giorno()

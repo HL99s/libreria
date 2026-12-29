@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daElenco, daTesto, inTesto, alNumero } from './testi'
+import { daElenco, daTesto, inTesto, alNumero, perFile } from './testi'
 
 describe('testi', () => {
   it('legge e scrive gli intervalli', () => {
@@ -11,6 +11,11 @@ describe('testi', () => {
   })
   it('pulisce le etichette', () => {
     expect(daElenco('variant,  box |x, Variant,')).toEqual(['Variant', 'Box x'])
+  })
+  it('nomi dei file', () => {
+    expect(perFile('Übel: l’asso n. 7!')).toBe('ubel-l-asso-n-7')
+    expect(perFile('進撃')).toBe('foto')
+    expect(perFile('a'.repeat(59) + ' bc')).toBe('a'.repeat(59))
   })
   it("l'articolo davanti ai numeri", () => {
     expect([1, 5, 8, 11, 18, 80, 88, 108].map(alNumero)).toEqual([

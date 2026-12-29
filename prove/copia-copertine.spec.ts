@@ -30,3 +30,19 @@ test('le copertine si scaricano una volta sola', async ({ page, github }) => {
   // senza copertina resta il disegno con il titolo
   await expect(schede(page).filter({ hasText: 'Bosco' }).locator('svg')).toHaveCount(1)
 })
+
+test('quelle che non si usano più si tolgono dal dispositivo', async ({ page, github }) => {
+  const sulDispositivo = () =>
+    page.evaluate(async () => {
+      const c = await caches.open('copertine')
+      return (await c.keys()).map((r) => r.url.split('/').at(-1)).sort()
+    })
+  await apri(page)
+  await expect.poll(sulDispositivo).toEqual(['alba-a.jpg', 'eco-a.jpg'])
+  github.altroDispositivo((d) => {
+    d.serie.eco = { ...d.serie.eco, cop: 'eco-b.jpg', t: Date.now() }
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await expect.poll(sulDispositivo).toEqual(['alba-a.jpg', 'eco-b.jpg'])
+  await expect(schede(page).locator('img')).toHaveCount(2)
+})

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { chiave } from './dispositivo'
 import type { Collezione } from '../dominio/collezioni'
+import { perFile } from '../dominio/testi'
 import { API, chiama, Errore, inBase64 } from './github'
 
 const immagini = new Map<string, string>()
@@ -62,6 +63,14 @@ export async function caricaCopertine(copertine: (readonly [Collezione, string |
   )
 }
 
+/** Toglie dal dispositivo quelle che non sono tra `usate`. */
+export async function pulisciCopertine(usate: (string | undefined)[]) {
+  const c = await caches.open('copertine')
+  const tenere = new Set(usate)
+  for (const r of await c.keys())
+    if (!tenere.has(decodeURIComponent(new URL(r.url).pathname.split('/').at(-1)!))) await c.delete(r)
+}
+
 /** Riduce la foto scelta a 400 pixel di larghezza. */
 export async function riduci(file: File): Promise<Blob> {
   const b = await createImageBitmap(file)
@@ -72,9 +81,9 @@ export async function riduci(file: File): Promise<Blob> {
   return new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error('immagine'))), 'image/jpeg', 0.85))
 }
 
-/** Invia una copertina nuova e restituisce il nome del file. */
-export async function inviaCopertina(collezione: Collezione, id: string, blob: Blob) {
-  const nome = id + '-' + Date.now().toString(36) + '.jpg'
+/** Invia una copertina nuova e restituisce il nome del file: il titolo e una sigla, perché non sia mai uno già usato. */
+export async function inviaCopertina(collezione: Collezione, titolo: string, blob: Blob) {
+  const nome = perFile(titolo) + '-' + Date.now().toString(36) + '.jpg'
   const content = inBase64(new Uint8Array(await blob.arrayBuffer()))
   const r = await chiama(url(collezione, nome), {
     method: 'PUT',

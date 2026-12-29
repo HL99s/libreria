@@ -116,6 +116,7 @@ test.describe('con una collezione', () => {
       note: 'In vetrina',
       cop: github.copertine[0].replace('lego/', ''),
     })
+    expect(github.copertine[0]).toMatch(/^lego\/molo-10001-\w+\.jpg$/)
     expect(inFile(github.file['dati/funko.json'].testo)).toHaveLength(3)
   })
 
