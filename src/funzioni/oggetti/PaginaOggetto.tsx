@@ -6,6 +6,7 @@ import { BarraPagina } from '../../comuni/BarraPagina'
 import { useOggetto } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { useTorna } from '../../comuni/indietro'
+import { Ingrandibile } from '../../comuni/Ingrandibile'
 import { COLLEZIONI } from '../../dominio/collezioni'
 import { PAROLE } from '../../dominio/oggetti'
 import { dataEstesa } from '../../dominio/testi'
@@ -45,7 +46,9 @@ export function PaginaOggetto() {
       <BarraPagina torna={torna} modifica={() => setModifica(true)} larghezza={980} />
       <div className={stile.pagina}>
         <div className={stile.foto}>
-          <Copertina titolo={o.nome} file={o.cop} quadrata />
+          <Ingrandibile titolo={o.nome} file={o.cop}>
+            <Copertina titolo={o.nome} file={o.cop} quadrata />
+          </Ingrandibile>
         </div>
         <div>
           <header className={stile.testata}>

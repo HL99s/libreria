@@ -1,4 +1,15 @@
-import { apri, expect, modificaSerie, schede, sincronizzata, test, vista } from './base'
+import {
+  apri,
+  apriSerie,
+  collezioneAperta,
+  expect,
+  modificaSerie,
+  oggetti,
+  schede,
+  sincronizzata,
+  test,
+  vista,
+} from './base'
 
 test.beforeEach(({ page }) => apri(page))
 
@@ -10,7 +21,14 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
   await expect(f).toContainText("È quella dell'edizione originale")
   await file.setInputFiles({ name: 'rotta.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') })
   await expect(f.getByRole('alert')).toHaveText('Non riesco a leggere questa immagine.')
-  await file.setInputFiles('public/icona-512.png')
+  const grande = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 1000
+    c.height = 1500
+    c.getContext('2d')!.fillRect(0, 0, 500, 500)
+    return c.toDataURL('image/png').split(',')[1]
+  })
+  await file.setInputFiles({ name: 'grande.png', mimeType: 'image/png', buffer: Buffer.from(grande, 'base64') })
   await expect(f).not.toContainText("È quella dell'edizione originale")
 
   github.guastoCopertine = 500
@@ -20,8 +38,8 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
   await salva.click()
   await expect(f).toBeHidden()
   await vista(page, 'Collezione')
-  // ridotta a 400 pixel
-  await expect.poll(() => eco.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(400)
+  // ridotta a 800 pixel
+  await expect.poll(() => eco.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(800)
   await sincronizzata(page)
   expect(github.copertine).toEqual(['manga/' + github.dati!.serie.eco.cop])
   expect(github.copertine[0]).toMatch(/^manga\/eco-\w+\.jpg$/)
@@ -61,4 +79,53 @@ test('non si salva mentre la foto è ancora in lettura', async ({ page, github }
   await f.getByRole('button', { name: 'Salva' }).click()
   await expect(f).toBeHidden()
   expect(github.copertine).toHaveLength(1)
+})
+
+test('toccando la foto si apre a tutto schermo', async ({ page }) => {
+  await apriSerie(page, 'alba')
+  const apre = page.getByRole('button', { name: "Ingrandisci la foto di Alba d'acciaio" })
+  const grande = page.getByRole('dialog', { name: "Foto di Alba d'acciaio" })
+  const piccola = (await apre.locator('img').boundingBox())!
+  const apri = async () => {
+    await apre.click()
+    await expect(grande.locator('img')).toBeInViewport({ ratio: 1 })
+  }
+  await apri()
+  await expect.poll(async () => (await grande.locator('img').boundingBox())!.width).toBeGreaterThan(piccola.width * 1.5)
+  // si chiude toccando la foto, con Esc e con "Indietro", restando nella pagina
+  await grande.locator('img').click()
+  await expect(grande).toBeHidden()
+  await apri()
+  await page.keyboard.press('Escape')
+  await expect(grande).toBeHidden()
+  await apri()
+  await page.goBack()
+  await expect(grande).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: "Alba d'acciaio" })).toBeVisible()
+})
+
+test('il disegno di chi non ha una foto non si ingrandisce', async ({ page }) => {
+  await apriSerie(page, 'bosco')
+  await expect(page.getByRole('button', { name: /^Ingrandisci/ })).toHaveCount(0)
+})
+
+test('si ingrandiscono anche Funko e LEGO', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    const { bardo, gru } = oggetti()
+    d.oggetti = { bardo: { ...bardo, cop: 'bardo-a.jpg' }, gru: { ...gru, cop: 'gru-a.jpg' } }
+  })
+  await page.reload()
+  await sincronizzata(page)
+  for (const [collezione, nome] of [
+    ['Funko Pop', 'Bardo'],
+    ['LEGO', 'Gru'],
+  ]) {
+    await collezioneAperta(page, collezione)
+    await page.getByRole('link', { name: nome }).click()
+    await page.getByRole('button', { name: `Ingrandisci la foto di ${nome}` }).click()
+    const grande = page.getByRole('dialog', { name: `Foto di ${nome}` })
+    await expect(grande.locator('img')).toBeInViewport({ ratio: 1 })
+    await grande.getByRole('button', { name: 'Chiudi' }).click()
+    await expect(grande).toBeHidden()
+  }
 })

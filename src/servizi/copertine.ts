@@ -71,11 +71,11 @@ export async function pulisciCopertine(usate: (string | undefined)[]) {
     if (!tenere.has(decodeURIComponent(new URL(r.url).pathname.split('/').at(-1)!))) await c.delete(r)
 }
 
-/** Riduce la foto scelta a 400 pixel di larghezza. */
+/** Riduce la foto scelta a 800 pixel di larghezza: bastano anche quando si ingrandisce. */
 export async function riduci(file: File): Promise<Blob> {
   const b = await createImageBitmap(file)
   const c = document.createElement('canvas')
-  c.width = Math.min(400, b.width)
+  c.width = Math.min(800, b.width)
   c.height = Math.round((b.height * c.width) / b.width)
   c.getContext('2d')!.drawImage(b, 0, 0, c.width, c.height)
   return new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error('immagine'))), 'image/jpeg', 0.85))

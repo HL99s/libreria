@@ -6,6 +6,7 @@ import { useSerie } from '../../comuni/collezione'
 import { BarraPagina } from '../../comuni/BarraPagina'
 import { Copertina } from '../../comuni/Copertina'
 import { useTorna } from '../../comuni/indietro'
+import { Ingrandibile } from '../../comuni/Ingrandibile'
 import { COLLEZIONI } from '../../dominio/collezioni'
 import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
@@ -45,7 +46,9 @@ export function PaginaSerie() {
       <BarraPagina torna={indietro} modifica={() => setModifica(true)} larghezza={976} />
       <div className={stile.pagina}>
         <div className={stile.copertina}>
-          <Copertina titolo={s.titolo} file={s.cop} />
+          <Ingrandibile titolo={senzaTipo(s.titolo)} file={s.cop}>
+            <Copertina titolo={s.titolo} file={s.cop} />
+          </Ingrandibile>
         </div>
         <header className={stile.testata}>
           <Title order={1} className={stile.titolo}>
