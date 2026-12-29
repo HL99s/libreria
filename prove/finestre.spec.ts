@@ -118,3 +118,28 @@ test('un campo portato in vista mostra anche il suo nome', async ({ page }) => {
     expect.soft(etichetta.y + etichetta.height, nome).toBeLessThan(pulsante.y)
   }
 })
+
+// Nell'app installata sull'iPhone la pagina arriva sotto ora e batteria: nel browser quello spazio è zero.
+test("nell'app installata l'intestazione non copre il primo campo", async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'solo sul telefono il modulo occupa tutto lo schermo')
+  const alto = 59
+  await page.evaluate((n) => document.documentElement.style.setProperty('--alto', `${n}px`), alto)
+  const controlla = async (finestra: string, campo: string) => {
+    await page.getByRole('button', { name: finestra }).click()
+    const f = page.getByRole('dialog', { name: finestra })
+    await misura(f)
+    const testa = (await f.locator('header').boundingBox())!
+    const titolo = (await f.getByRole('heading', { name: finestra }).boundingBox())!
+    const etichetta = (await f.getByText(campo, { exact: true }).boundingBox())!
+    expect.soft(titolo.y, `${finestra}: titolo sotto l'ora`).toBeGreaterThanOrEqual(alto)
+    expect.soft(etichetta.y, `${finestra}: nome del campo`).toBeGreaterThanOrEqual(testa.y + testa.height)
+    // scorrendo l'intestazione resta ferma
+    await f.evaluate((e) => e.scrollBy(0, 200))
+    expect.soft((await f.locator('header').boundingBox())!.y, `${finestra}: scorrendo`).toBe(testa.y)
+    await page.keyboard.press('Escape')
+    await expect(f).toBeHidden()
+  }
+  await controlla('Aggiungi serie', 'Titolo')
+  await collezioneAperta(page, 'Funko Pop')
+  await controlla('Aggiungi Funko', 'Nome')
+})

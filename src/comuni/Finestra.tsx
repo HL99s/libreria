@@ -37,10 +37,11 @@ export function Finestra({ titolo, chiudi, modulo = false, coperta = false, ferm
         title: { fontWeight: 750, fontSize: 20 },
         // misura fissa: ciò che compare mentre si compila scorre dentro, senza spostare la finestra
         ...(modulo && !piena && { content: { height: 'min(760px, 90dvh)' } }),
-        // la parte alta è coperta da ora e batteria
+        // la parte alta è coperta da ora e batteria: lo spazio sta nell'intestazione, che resta ferma in cima.
+        // Come margine del contenuto si sommerebbe alla sua posizione, coprendo il primo campo
         ...(piena && {
-          header: { top: 'var(--alto)' },
-          content: { paddingTop: 'var(--alto)', '--sotto': 'env(safe-area-inset-bottom)' },
+          header: { paddingTop: 'calc(var(--alto) + var(--mb-padding, var(--mantine-spacing-md)))' },
+          content: { '--sotto': 'env(safe-area-inset-bottom)' },
         }),
       }}
     >
