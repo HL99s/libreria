@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Text, Title } from '@mantine/core'
-import { IconPencil } from '@tabler/icons-react'
 import { Link, useParams } from 'react-router'
+import { BarraPagina } from '../../comuni/BarraPagina'
 import { useOggetto } from '../../comuni/collezione'
 import { Copertina } from '../../comuni/Copertina'
 import { useTorna } from '../../comuni/indietro'
-import { PulsanteIndietro } from '../../comuni/PulsanteIndietro'
 import { COLLEZIONI } from '../../dominio/collezioni'
 import { PAROLE } from '../../dominio/oggetti'
 import { dataEstesa } from '../../dominio/testi'
@@ -43,7 +42,7 @@ export function PaginaOggetto() {
 
   return (
     <>
-      <PulsanteIndietro torna={torna} />
+      <BarraPagina torna={torna} modifica={() => setModifica(true)} larghezza={980} />
       <div className={stile.pagina}>
         <div className={stile.foto}>
           <Copertina titolo={o.nome} file={o.cop} quadrata />
@@ -57,13 +56,6 @@ export function PaginaOggetto() {
               {COLLEZIONI[o.tipo].nome}
               {o.cercato && <span className={stile.cercato}> · Da comprare</span>}
             </Text>
-            <Button
-              variant="default"
-              leftSection={<IconPencil size={18} aria-hidden="true" />}
-              onClick={() => setModifica(true)}
-            >
-              Modifica
-            </Button>
           </header>
           {presenti.length > 0 && (
             <dl className={stile.dati}>

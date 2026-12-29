@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Text, Title } from '@mantine/core'
-import { IconPencil } from '@tabler/icons-react'
 import { Link, useParams } from 'react-router'
 import { useSerie } from '../../comuni/collezione'
+import { BarraPagina } from '../../comuni/BarraPagina'
 import { Copertina } from '../../comuni/Copertina'
 import { useTorna } from '../../comuni/indietro'
-import { PulsanteIndietro } from '../../comuni/PulsanteIndietro'
 import { COLLEZIONI } from '../../dominio/collezioni'
 import { dataEstesa } from '../../dominio/testi'
 import { senzaTipo, tipoDi } from '../../dominio/tipo'
@@ -43,7 +42,7 @@ export function PaginaSerie() {
 
   return (
     <>
-      <PulsanteIndietro torna={indietro} />
+      <BarraPagina torna={indietro} modifica={() => setModifica(true)} larghezza={976} />
       <div className={stile.pagina}>
         <div className={stile.copertina}>
           <Copertina titolo={s.titolo} file={s.cop} />
@@ -53,13 +52,6 @@ export function PaginaSerie() {
             {senzaTipo(s.titolo)}
           </Title>
           <Text c="var(--tenue)">{[COLLEZIONI[tipoDi(s)].nome, s.editore].filter(Boolean).join(' · ')}</Text>
-          <Button
-            variant="default"
-            leftSection={<IconPencil size={18} aria-hidden="true" />}
-            onClick={() => setModifica(true)}
-          >
-            Modifica
-          </Button>
         </header>
         <div className={stile.sezioni}>
           <GrigliaVolumi
