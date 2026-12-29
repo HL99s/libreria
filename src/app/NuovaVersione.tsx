@@ -5,27 +5,21 @@ import { finestreAperte } from '../comuni/indietro'
 import { aggiorna, nuovaVersione } from '../servizi/aggiornamento'
 import { useDeposito } from '../servizi/deposito'
 
-/** Propone la versione nuova. Con "Più tardi" non torna fino alla prossima apertura; resta nelle Impostazioni. */
+/** Versione nuova pronta: l'app non si usa finché non si tocca "Aggiorna". */
 export function NuovaVersione() {
   const pronta = useDeposito(nuovaVersione)
   const occupato = useDeposito(finestreAperte) > 0
-  const [fase, setFase] = useState<'attesa' | 'aperta' | 'rimandata'>('attesa')
-  // non sopra un'altra finestra: si starebbe scrivendo o scegliendo qualcosa
-  if (fase === 'attesa' && pronta && !occupato) setFase('aperta')
-  if (fase !== 'aperta') return null
-  const rimanda = () => setFase('rimandata')
+  const [aperta, setAperta] = useState(false)
+  // non sopra un'altra finestra: si perderebbe ciò che si sta scrivendo. Compare appena si chiude
+  if (!aperta && pronta && !occupato) setAperta(true)
+  if (!aperta) return null
   return (
-    <Finestra titolo="Nuova versione" chiudi={rimanda} ferma>
+    <Finestra titolo="Nuova versione" chiudi={() => {}} obbligatoria>
       <Stack>
-        <p>È pronta una nuova versione di Libreria. Aggiornare richiede un attimo e la collezione resta com'è.</p>
-        <Stack gap="xs">
-          <Button data-autofocus onClick={aggiorna}>
-            Aggiorna
-          </Button>
-          <Button variant="default" onClick={rimanda}>
-            Più tardi
-          </Button>
-        </Stack>
+        <p>Per continuare serve la nuova versione di Libreria. Ci vuole un attimo e la collezione resta com'è.</p>
+        <Button data-autofocus onClick={aggiorna}>
+          Aggiorna
+        </Button>
       </Stack>
     </Finestra>
   )

@@ -1,3 +1,4 @@
+import { daAggiornare } from './aggiornamento'
 import { dati, salva } from './archivio'
 import { deposito } from './deposito'
 import { chiave, daInviare } from './dispositivo'
@@ -121,7 +122,8 @@ export async function sincronizza() {
   clearTimeout(timer)
   stato.set('Sincronizzo…')
   try {
-    await scambia()
+    if (await daAggiornare()) stato.set('In attesa della nuova versione')
+    else await scambia()
     problema.set('')
   } catch (e) {
     const messaggio = e instanceof Errore ? e.message : 'Errore imprevisto'

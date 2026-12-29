@@ -11,8 +11,8 @@ interface Props {
   modulo?: boolean
   /** Ha un'altra finestra sopra: Esc deve chiudere solo quella. */
   coperta?: boolean
-  /** Compare da sola: un tocco fuori, dato alla pagina un attimo prima, non deve chiuderla. */
-  ferma?: boolean
+  /** Non si chiude in nessun modo: né con la X, né con Esc, né con un tocco fuori o "Indietro". */
+  obbligatoria?: boolean
   children: ReactNode
 }
 
@@ -20,7 +20,7 @@ interface Props {
 export const Fondo = ({ children }: { children: ReactNode }) => <div className={stile.fondo}>{children}</div>
 
 /** Finestra sopra la pagina: è aperta finché esiste. */
-export function Finestra({ titolo, chiudi, modulo = false, coperta = false, ferma = false, children }: Props) {
+export function Finestra({ titolo, chiudi, modulo = false, coperta = false, obbligatoria = false, children }: Props) {
   useChiudiConIndietro(chiudi)
   const piena = !usePc() && modulo
   return (
@@ -28,8 +28,9 @@ export function Finestra({ titolo, chiudi, modulo = false, coperta = false, ferm
       opened
       onClose={chiudi}
       centered
-      closeOnClickOutside={!modulo && !ferma}
-      closeOnEscape={!coperta}
+      closeOnClickOutside={!modulo && !obbligatoria}
+      closeOnEscape={!coperta && !obbligatoria}
+      withCloseButton={!obbligatoria}
       fullScreen={piena}
       title={titolo}
       classNames={{ content: stile.contenuto }}

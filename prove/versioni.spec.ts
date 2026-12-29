@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { apriSerie, collezione, expect, schede, test, vista } from './base'
+import { apriSerie, collezione, expect, schede, test } from './base'
 
 const TIPI: Record<string, string> = {
   '.html': 'text/html',
@@ -81,7 +81,7 @@ test('non installa una pagina rimasta alla versione precedente', async ({ page }
   await expect(page.getByRole('button', { name: 'Aggiorna' })).toBeVisible()
 })
 
-test('la nuova versione aspetta che si chiudano le altre finestre e si può rimandare', async ({ page }) => {
+test('la nuova versione aspetta che si chiudano le altre finestre, poi è obbligatoria', async ({ page }) => {
   await apriVersioneUno(page)
   await apriSerie(page, 'alba')
   const popup = page.getByRole('dialog', { name: 'Nuova versione' })
@@ -96,22 +96,20 @@ test('la nuova versione aspetta che si chiudano le altre finestre e si può rima
   await altra.getByLabel('Numero del volume').press('Escape')
   await expect(altra).toBeHidden()
   await expect(popup).toBeVisible()
-  // un tocco fuori non la chiude
+  // non si chiude in nessun modo, nemmeno riaprendo l'app
+  await expect(popup.getByRole('button')).toHaveText(['Aggiorna'])
   await page.mouse.click(5, 5)
+  await page.keyboard.press('Escape')
+  await page.goBack()
   await page.waitForTimeout(300)
   await expect(popup).toBeVisible()
-
-  await popup.getByRole('button', { name: 'Più tardi' }).click()
-  await expect(popup).toBeHidden()
-  await vista(page, 'Impostazioni')
-  await expect(page.getByRole('button', { name: 'Aggiorna' })).toBeVisible()
-  await expect(popup).toBeHidden()
-  // alla prossima apertura si ripropone
+  await expect(page.getByText("Alba d'acciaio").first()).toBeAttached()
   await page.reload()
   await expect(popup).toBeVisible()
-  await popup.getByRole('button', { name: 'Più tardi' }).click()
-  await page.getByRole('button', { name: 'Aggiorna' }).click()
+  await expect(page).toHaveTitle('Libreria')
+  await popup.getByRole('button', { name: 'Aggiorna' }).click()
   await expect(page).toHaveTitle('Seconda')
+  await expect(popup).toBeHidden()
 })
 
 test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
@@ -135,4 +133,56 @@ test('avviso, un tocco su Aggiorna e apertura senza rete', async ({ page }) => {
   server.close()
   await page.reload()
   await expect(schede(page)).toHaveCount(4)
+})
+
+test('con una versione nuova si sincronizza solo dopo averla installata', async ({ page }) => {
+  // GitHub finto dentro la pagina: con il service worker attivo le richieste non passano da quello delle altre prove
+  await page.addInitScript(() => {
+    localStorage.setItem('chiave', 'chiave_buona')
+    const vera = window.fetch
+    const richieste: string[] = []
+    Object.assign(window, { richieste })
+    window.fetch = async (url, o) => {
+      if (!String(url).startsWith('https://api.github.com/')) return vera(url, o)
+      richieste.push((o?.method || 'GET') + ' ' + String(url).split('/contents/')[1])
+      return new Response('{}', { status: o?.method === 'PUT' ? 200 : 404 })
+    }
+  })
+  // solo i dati: le copertine si leggono e basta
+  const richieste = async () =>
+    (await page.evaluate(() => (window as unknown as { richieste: string[] }).richieste)).filter((r) =>
+      r.includes(' dati/'),
+    )
+  const stato = page.locator('#stato')
+  await apriVersioneUno(page)
+  await expect(stato).toHaveText('Sincronizzato')
+  expect(await richieste()).toContain('PUT dati/manga.json')
+
+  versione = 2
+  await page.reload()
+  const popup = page.getByRole('dialog', { name: 'Nuova versione' })
+  await expect(popup).toBeVisible()
+  await expect(stato).toHaveText('In attesa della nuova versione')
+  expect(await richieste()).toEqual([])
+  await popup.getByRole('button', { name: 'Aggiorna' }).click()
+  await expect(page).toHaveTitle('Seconda')
+  await expect(stato).toHaveText('Sincronizzato')
+  expect(await richieste()).toContain('PUT dati/manga.json')
+})
+
+test('se la versione nuova non si installa si sincronizza lo stesso', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('chiave', 'chiave_buona')
+    const vera = window.fetch
+    window.fetch = async (url, o) =>
+      String(url).startsWith('https://api.github.com/')
+        ? new Response('{}', { status: o?.method === 'PUT' ? 200 : 404 })
+        : vera(url, o)
+  })
+  await apriVersioneUno(page)
+  versione = 2
+  paginaVecchia = true
+  await page.reload()
+  await expect(page.locator('#stato')).toHaveText('Sincronizzato')
+  await expect(page.getByRole('dialog', { name: 'Nuova versione' })).toBeHidden()
 })
