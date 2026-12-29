@@ -11,7 +11,7 @@ App personale per le collezioni di manga, light novel, Funko Pop e LEGO. React, 
 - `npm run controlla`: stile e tutte le prove
 - `npm run pubblica`: stile, tutte le prove e, se passano, push su `main`, che mette online l'app
 - `npm run copia`: copia collezioni, copertine e cronologia in `Documents\Backup\Libreria`
-- `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutto o solo alcune voci, con le loro foto anche se erano state tolte. Da una copia: `npm run ripristina -- "percorso\dati\manga.json"`
+- `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutto o solo alcune voci, con le loro foto anche se erano state tolte. Da una copia: `npm run ripristina -- "percorso\dati\manga.json"`, che confronta tutte e quattro le collezioni di quella copia
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
 Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Continua senza GitHub". Se la chiave è già collegata: Impostazioni, "Scollega questo dispositivo".
@@ -19,7 +19,7 @@ Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per prov
 ## Dove mettere le mani
 - `src/app/tema.css`: colori e misure, chiari e scuri. `src/app/tema.ts`: verde, carattere e componenti di Mantine
 - `src/app/`: avvio, navigazione e indirizzi delle pagine
-- `src/funzioni/`: una cartella per funzionalità (collezione, serie, oggetti, acquisti, riepilogo, impostazioni, accesso), con pagine e stili `.module.css`
+- `src/funzioni/`: una cartella per funzionalità (collezione, serie, oggetti, acquisti, riepilogo, cronologia, impostazioni, accesso), con pagine e stili `.module.css`
 - `src/comuni/`: i pezzi usati da più parti
 - `src/dominio/`: le regole sulla collezione (conteggi, ricerca, unione tra dispositivi), con le loro prove. Dopo una modifica qui eseguire `npm test`
 - `src/servizi/`: salvataggio nel browser, sincronizzazione con GitHub, copertine, aggiornamenti
@@ -30,4 +30,4 @@ Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per prov
 ## Pubblicazione
 A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Se passano e il ramo è `main`, pubblica su GitHub Pages.
 
-Regole e dettagli per chi modifica il codice: `CLAUDE.md`.
+Regole per chi modifica il codice: `CLAUDE.md`.

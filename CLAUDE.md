@@ -48,7 +48,8 @@ Qui ci sono solo le regole. La documentazione è nel vault Obsidian, in `Documen
   - Una finestra aperta può avere dati superati: al salvataggio applicare solo le differenze rispetto all'apertura (`salvaSerie`, `salvaOggetto`).
   - "Annulla" sui volumi usa `annullaVolumi`, non rimette mai la serie di prima.
   - Il nome di una copertina non si riusa mai.
-- **Compatibilità.** Non rinominare le voci di `localStorage`, la cache `copertine` né i file dei dati e i loro campi: ci sono dispositivi e dati esistenti. Se l'utente lo chiede, si convertono i dati veri insieme alla pubblicazione, senza lasciare nel codice la lettura del formato vecchio.
+- **Backup.** Prima di modificare i dati veri eseguire sempre `npm run copia`.
+- **Compatibilità.** Non rinominare le voci di `localStorage`, la cache `copertine` né i file dei dati e i loro campi: ci sono dispositivi e dati esistenti. Se l'utente lo chiede, si convertono i dati veri insieme alla pubblicazione, senza lasciare nel codice la lettura del formato vecchio: prima controllare con lui che ogni dispositivo sia aggiornato, perché una versione vecchia può ancora sincronizzare.
 - **Aggiornamenti.** La versione nuova aspetta che si tocchi "Aggiorna", in una finestra che non si può chiudere né rimandare; fino ad allora non si sincronizza (`daAggiornare()`). Non far attivare il service worker da solo e non cambiargli nome o posizione: i dispositivi resterebbero bloccati sulla versione vecchia.
 - **Sviluppo.** Con la chiave vera si modificano i dati veri, anche solo salvando un file. Prima di toccare `src/dominio/` o `src/servizi/` controllare se qualcosa risponde sulla porta 5173 e, se sì, avvisare. Per provare: "Continua senza GitHub"; se la chiave è già collegata, prima "Scollega questo dispositivo" nelle Impostazioni.
 

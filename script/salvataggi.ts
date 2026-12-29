@@ -115,7 +115,11 @@ const moduli = async () => ({
 function daCopia(m: Moduli, percorso: string): File {
   const nomi = Object.values(m.collezioni.COLLEZIONI).map((c) => basename(c.file))
   if (!nomi.includes(basename(percorso))) throw new Ferma('Indica uno di questi file: ' + nomi.join(', '))
-  return leggiTutti(m, daCartella(dirname(dirname(resolve(percorso)))), 'copia')
+  const file = leggiTutti(m, daCartella(dirname(dirname(resolve(percorso)))), 'copia')
+  // senza questo controllo una copia con la disposizione vecchia sembrerebbe uguale alla collezione di adesso
+  if (!Object.values(file).some(Boolean))
+    throw new Ferma('In questa copia non c\'è la cartella "dati": non si può ripristinare con questo comando.')
+  return file
 }
 
 /** Il percorso della foto nel repository; assente se non c'è o se la voce viene eliminata. */
