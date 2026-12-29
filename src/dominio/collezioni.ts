@@ -1,4 +1,5 @@
 // Le quattro collezioni e i file in cui stanno su GitHub. Sul dispositivo i dati sono insieme.
+import { conEdizione } from './oggetti'
 import type { Dati, Oggetto, Serie, TipoOggetto } from './tipi'
 import { tipoDi, type Tipo } from './tipo'
 
@@ -32,5 +33,6 @@ export const codici = (a?: Archivio) => Object.keys(a?.serie || a?.oggetti || {}
 export function daFile(x: unknown, c: Collezione): Archivio | undefined {
   const a = x as Archivio | null
   const voci = diSerie(c) ? a?.serie : a?.oggetti
-  return voci && typeof voci === 'object' ? { versione: 1, [diSerie(c) ? 'serie' : 'oggetti']: voci } : undefined
+  if (!voci || typeof voci !== 'object') return
+  return diSerie(c) ? { versione: 1, serie: a!.serie } : { versione: 1, oggetti: conEdizione(a!.oggetti!) }
 }

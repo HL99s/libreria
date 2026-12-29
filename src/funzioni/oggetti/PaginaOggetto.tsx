@@ -34,7 +34,7 @@ export function PaginaOggetto() {
   const dati: [string, string | undefined][] = [
     ['Numero', o.numero],
     [PAROLE[o.tipo].gruppo, o.gruppo],
-    ['Edizione', o.variante],
+    ['Edizione', o.edizione],
     ['Pezzi', o.pezzi?.toLocaleString('it-IT')],
     ['Nella collezione dal', o.aggiunta && !o.cercato ? dataEstesa(o.aggiunta) : undefined],
     ['Note', o.note],

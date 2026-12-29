@@ -18,6 +18,18 @@ export const PAROLE = {
   lego: { uno: 'set', tanti: 'set', aggiungi: 'Aggiungi set', gruppo: 'Tema', esempio: 'es. Star Wars' },
 }
 
+/**
+ * Fino al 29/12/2026 l'edizione si chiamava `variante`: si trova ancora nelle copie vecchie e in ciò che scrive un
+ * dispositivo non aggiornato, che conosce solo quel nome. Per questo, se ci sono entrambi, vale `variante`.
+ */
+export const conEdizione = (l: Oggetti): Oggetti =>
+  Object.fromEntries(
+    Object.entries(l).map(([id, o]) => {
+      const { variante, ...x } = o as Oggetto & { variante?: string }
+      return [id, variante ? { ...x, edizione: variante } : x]
+    }),
+  )
+
 const perNome = (a: Oggetto, b: Oggetto) =>
   a.nome.localeCompare(b.nome, 'it', { numeric: true }) ||
   (a.numero || '').localeCompare(b.numero || '', 'it', { numeric: true })
@@ -49,7 +61,7 @@ export function filtraOggetti(l: VoceOggetto[], cerca: string, gruppo: string, o
   const p = norm(cerca).split(/\s+/).filter(Boolean)
   const f = ORDINI_OGGETTI[ordine].confronta
   const trovati = l.filter(([, o]) => {
-    const t = norm([o.nome, o.numero && '#' + o.numero, o.gruppo, o.variante, o.note].filter(Boolean).join(' '))
+    const t = norm([o.nome, o.numero && '#' + o.numero, o.gruppo, o.edizione, o.note].filter(Boolean).join(' '))
     return (!gruppo || o.gruppo === gruppo) && p.every((x) => t.includes(x))
   })
   return f ? trovati.toSorted((a, b) => f(a[1], b[1])) : trovati
@@ -57,10 +69,10 @@ export function filtraOggetti(l: VoceOggetto[], cerca: string, gruppo: string, o
 export const gruppi = (l: VoceOggetto[]) =>
   [...new Set(l.flatMap(([, o]) => o.gruppo || []))].sort((a, b) => a.localeCompare(b, 'it'))
 
-const impronta = (o: Pick<Oggetto, 'nome' | 'numero' | 'variante'>) =>
-  [o.nome, (o.numero || '').replace(/^0+(?=\d)/, ''), o.variante || ''].map(norm).join('|')
+const impronta = (o: Pick<Oggetto, 'nome' | 'numero' | 'edizione'>) =>
+  [o.nome, (o.numero || '').replace(/^0+(?=\d)/, ''), o.edizione || ''].map(norm).join('|')
 /** Lo stesso pezzo, già nella collezione o da comprare. */
-export const uguale = (l: VoceOggetto[], o: Pick<Oggetto, 'nome' | 'numero' | 'variante'>) =>
+export const uguale = (l: VoceOggetto[], o: Pick<Oggetto, 'nome' | 'numero' | 'edizione'>) =>
   l.find(([, x]) => impronta(x) === impronta(o))
 
 // ---- modifiche: restituiscono sempre un oggetto nuovo ----
@@ -69,7 +81,7 @@ export interface CampiOggetto {
   nome: string
   numero: string
   gruppo: string
-  variante: string
+  edizione: string
   /** Solo cifre. */
   pezzi: string
   note: string
@@ -80,7 +92,7 @@ export const campiOggetto = (o?: Oggetto): CampiOggetto => ({
   nome: o?.nome || '',
   numero: o?.numero || '',
   gruppo: o?.gruppo || '',
-  variante: o?.variante || '',
+  edizione: o?.edizione || '',
   pezzi: o?.pezzi ? String(o.pezzi) : '',
   note: o?.note || '',
   aggiunta: o?.aggiunta || '',
@@ -103,7 +115,7 @@ export function salvaOggetto(
     if (v) x[k] = v
     else delete x[k]
   }
-  for (const k of ['nome', 'numero', 'gruppo', 'variante', 'note', 'aggiunta'] as const) {
+  for (const k of ['nome', 'numero', 'gruppo', 'edizione', 'note', 'aggiunta'] as const) {
     const v = campi[k].trim()
     if (v !== prima[k]) metti(k, v)
   }

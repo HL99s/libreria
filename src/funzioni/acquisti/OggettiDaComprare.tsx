@@ -45,7 +45,7 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
                     {o.nome}
                   </Link>
                   <p className={stile.nota}>
-                    {[o.numero && 'n. ' + o.numero, o.gruppo, o.variante].filter(Boolean).join(' · ')}
+                    {[o.numero && 'n. ' + o.numero, o.gruppo, o.edizione].filter(Boolean).join(' · ')}
                   </p>
                   <Button
                     mt={8}

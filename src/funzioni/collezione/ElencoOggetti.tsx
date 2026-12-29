@@ -88,7 +88,7 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
                 <span className={stile.titolo}>{o.nome}</span>
                 {/* non sopra la foto, come per i manga: coprirebbe il personaggio */}
                 <span className={stile.nota}>
-                  {[o.numero && 'n. ' + o.numero, o.gruppo, o.variante].filter(Boolean).join(' · ')}
+                  {[o.numero && 'n. ' + o.numero, o.gruppo, o.edizione].filter(Boolean).join(' · ')}
                 </span>
               </Link>
             </li>

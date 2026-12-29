@@ -77,7 +77,7 @@ function RigaOggetto({ voce: [id, o] }: { voce: VoceOggetto }) {
         <span className={stile.dati}>
           <b>{o.nome}</b>
           <span className={stile.volumi}>
-            {[COLLEZIONI[o.tipo].nome, o.numero && 'n. ' + o.numero, o.variante].filter(Boolean).join(' · ')}
+            {[COLLEZIONI[o.tipo].nome, o.numero && 'n. ' + o.numero, o.edizione].filter(Boolean).join(' · ')}
           </span>
         </span>
       </Link>

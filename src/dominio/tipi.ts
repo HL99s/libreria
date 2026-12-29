@@ -41,7 +41,7 @@ export interface Oggetto {
   /** Serie o film del Funko, tema del set LEGO. */
   gruppo?: string
   /** Solo Funko: Chase, Glow in the dark... */
-  variante?: string
+  edizione?: string
   /** Solo LEGO. */
   pezzi?: number
   note?: string

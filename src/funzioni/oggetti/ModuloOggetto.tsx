@@ -52,7 +52,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
     if (!puliti.nome) return setErrore('Scrivi il nome.')
     const gia = uguale(
       voci.filter(([k]) => k !== id),
-      { ...puliti, variante: puliti.variante.trim() },
+      { ...puliti, edizione: puliti.edizione.trim() },
     )
     if (gia) return setErrore(gia[1].cercato ? 'È già tra quelli da comprare.' : 'È già nella collezione.')
     const codice = id ?? nuovoId()
@@ -91,7 +91,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
                 onChange={(e) => metti({ pezzi: e.currentTarget.value.replace(/\D/g, '').slice(0, 6) })}
               />
             ) : (
-              <TextInput label="Edizione" placeholder="es. Chase" maxLength={60} {...testo('variante')} />
+              <TextInput label="Edizione" placeholder="es. Chase" maxLength={60} {...testo('edizione')} />
             )}
           </Group>
           <TextInput

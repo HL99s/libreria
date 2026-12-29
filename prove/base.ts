@@ -24,7 +24,7 @@ const serie = (x: Partial<Serie>): Serie => ({
 const oggetto = (x: Partial<Oggetto> & Pick<Oggetto, 'tipo' | 'nome'>): Oggetto => ({ eliminato: false, t: T, ...x })
 /** 3 Funko, di cui uno da comprare, e 2 set. */
 export const oggetti = (): Record<string, Oggetto> => ({
-  astro: oggetto({ tipo: 'funko', nome: 'Astronauta', numero: '12', gruppo: 'Spazio', variante: 'Chase' }),
+  astro: oggetto({ tipo: 'funko', nome: 'Astronauta', numero: '12', gruppo: 'Spazio', edizione: 'Chase' }),
   bardo: oggetto({ tipo: 'funko', nome: 'Bardo', numero: '105', gruppo: 'Fiabe', aggiunta: '2027-02-09' }),
   cuoco: oggetto({ tipo: 'funko', nome: 'Cuoco', numero: '7', gruppo: 'Fiabe', cercato: true }),
   faro: oggetto({ tipo: 'lego', nome: 'Faro', numero: '10001', gruppo: 'Mare', pezzi: 1200 }),

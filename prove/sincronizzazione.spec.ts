@@ -82,6 +82,22 @@ test("senza rete l'avviso non sposta la pagina", async ({ page, context }) => {
   expect(await titolo.boundingBox()).toEqual(prima)
 })
 
+test("l'edizione salvata col nome di prima si vede ancora, da GitHub e dal dispositivo", async ({ page, github }) => {
+  const vecchio = (nome: string, variante: string) => ({ tipo: 'funko', nome, variante, eliminato: false, t: 5 })
+  github.scrivi('funko.json', { versione: 1, oggetti: { astro: vecchio('Astronauta', 'Chase') } })
+  await apri(page)
+  await page.goto('/#/funko')
+  await expect(page.getByText('Chase')).toBeVisible()
+  expect(github.scritture).toBe(0) // la sola conversione non riscrive il file
+
+  await page.evaluate((o) => localStorage.setItem('oggetti', JSON.stringify({ bardo: o })), vecchio('Bardo', 'Deluxe'))
+  await page.reload()
+  await expect(page.getByText('Deluxe')).toBeVisible()
+  await sincronizzata(page)
+  const { oggetti } = JSON.parse(github.file['funko.json'].testo)
+  expect(oggetti.bardo).toEqual({ tipo: 'funko', nome: 'Bardo', edizione: 'Deluxe', eliminato: false, t: 5 })
+})
+
 test('non sovrascrive un file rovinato', async ({ page, github }) => {
   github.scrivi('novel.json', '{rotto')
   await page.addInitScript(() => localStorage.setItem('chiave', 'chiave_buona'))
