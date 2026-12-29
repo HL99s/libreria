@@ -124,6 +124,10 @@ test("nell'app installata l'intestazione non copre il primo campo", async ({ pag
   test.skip(info.project.name === 'pc', 'solo sul telefono il modulo occupa tutto lo schermo')
   const alto = 59
   await page.evaluate((n) => document.documentElement.style.setProperty('--alto', `${n}px`), alto)
+  // iOS sfuma anche un po' sotto l'ora: i titoli stanno più in basso
+  const libero = alto + 30
+  const pagina = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+  expect.soft(pagina.y, 'titolo della pagina').toBeGreaterThanOrEqual(libero)
   const controlla = async (finestra: string, campo: string) => {
     await page.getByRole('button', { name: finestra }).click()
     const f = page.getByRole('dialog', { name: finestra })
@@ -131,7 +135,7 @@ test("nell'app installata l'intestazione non copre il primo campo", async ({ pag
     const testa = (await f.locator('header').boundingBox())!
     const titolo = (await f.getByRole('heading', { name: finestra }).boundingBox())!
     const etichetta = (await f.getByText(campo, { exact: true }).boundingBox())!
-    expect.soft(titolo.y, `${finestra}: titolo sotto l'ora`).toBeGreaterThanOrEqual(alto)
+    expect.soft(titolo.y, `${finestra}: titolo sotto l'ora`).toBeGreaterThanOrEqual(libero)
     expect.soft(etichetta.y, `${finestra}: nome del campo`).toBeGreaterThanOrEqual(testa.y + testa.height)
     // scorrendo l'intestazione resta ferma
     await f.evaluate((e) => e.scrollBy(0, 200))

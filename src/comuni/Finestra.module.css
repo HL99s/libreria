@@ -1,4 +1,4 @@
 /* un campo portato in vista non finisce, con il suo nome, sotto l'intestazione o sotto i pulsanti */
-.contenuto { scroll-padding: calc(var(--alto, 0px) + 120px) 0 90px; }
+.contenuto { scroll-padding: calc(var(--sopra, 0px) + 120px) 0 90px; }
 /* i pulsanti restano in vista anche se il contenuto scorre */
 .fondo { position: sticky; z-index: 1; bottom: 0; margin-bottom: -16px; padding: 6px 0 calc(16px + var(--sotto, 0px)); background: var(--piano); }

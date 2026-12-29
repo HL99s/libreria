@@ -40,7 +40,7 @@ export function Finestra({ titolo, chiudi, modulo = false, coperta = false, ferm
         // la parte alta è coperta da ora e batteria: lo spazio sta nell'intestazione, che resta ferma in cima.
         // Come margine del contenuto si sommerebbe alla sua posizione, coprendo il primo campo
         ...(piena && {
-          header: { paddingTop: 'calc(var(--alto) + var(--mb-padding, var(--mantine-spacing-md)))' },
+          header: { paddingTop: 'calc(var(--sopra) + var(--mb-padding, var(--mantine-spacing-md)))' },
           content: { '--sotto': 'env(safe-area-inset-bottom)' },
         }),
       }}

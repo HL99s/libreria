@@ -25,6 +25,8 @@
   --fascetta: #fbfbf8; --su-fascetta: #14171c; /* la fascetta di carta è chiara anche col tema scuro */
   --speciale: #7443d1; /* edizioni speciali; il verde è la regular */
   --alto: env(safe-area-inset-top);
+  /* da qui iniziano i titoli: nell'app installata iOS sfuma anche un po' sotto l'ora; nel browser è zero */
+  --sopra: calc(var(--alto) + min(var(--alto), 16px));
   --barra-telefono: calc(60px + env(safe-area-inset-bottom));
   --barra-pc: 208px;
   --filtro: 11px; /* sul telefono i filtri sono alti 44px, sul PC quanto i campi accanto */
