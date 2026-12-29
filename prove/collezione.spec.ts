@@ -603,6 +603,6 @@ test('una serie resta nella sua collezione, anche scrivendo "(novel)" nel titolo
   await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible()
   await expect(page.getByText(/^Manga/)).toBeVisible()
   await sincronizzata(page)
-  expect(JSON.parse(github.file['collezione.json'].testo).serie.alba.titolo).toBe('Aurora')
-  expect(Object.keys(JSON.parse(github.file['novel.json'].testo).serie)).toEqual(['cometa'])
+  expect(JSON.parse(github.file['dati/manga.json'].testo).serie.alba.titolo).toBe('Aurora')
+  expect(Object.keys(JSON.parse(github.file['dati/novel.json'].testo).serie)).toEqual(['cometa'])
 })

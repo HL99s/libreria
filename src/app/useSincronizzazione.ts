@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { elencoOggetti } from '../dominio/oggetti'
 import { elenco } from '../dominio/serie'
 import type { Dati } from '../dominio/tipi'
+import { tipoDi } from '../dominio/tipo'
 import { caricaCopertine } from '../servizi/copertine'
 import { daInviare } from '../servizi/dispositivo'
 import { sincronizza } from '../servizi/sincronizza'
@@ -23,6 +24,9 @@ export function useSincronizzazione(d: Dati, stato: string, vista: string) {
 
   // anche a ogni cambio di stato o di vista: così si ritenta con quelle non arrivate
   useEffect(() => {
-    caricaCopertine([...elenco(d), ...elencoOggetti(d)].map(([, x]) => x.cop))
+    caricaCopertine([
+      ...elenco(d).map(([, s]) => [tipoDi(s), s.cop] as const),
+      ...elencoOggetti(d).map(([, o]) => [o.tipo, o.cop] as const),
+    ])
   }, [d, stato, vista])
 }

@@ -18,18 +18,6 @@ export const PAROLE = {
   lego: { uno: 'set', tanti: 'set', aggiungi: 'Aggiungi set', gruppo: 'Tema', esempio: 'es. Star Wars' },
 }
 
-/**
- * Fino al 29/12/2026 l'edizione si chiamava `variante`: si trova ancora nelle copie vecchie e in ciò che scrive un
- * dispositivo non aggiornato, che conosce solo quel nome. Per questo, se ci sono entrambi, vale `variante`.
- */
-export const conEdizione = (l: Oggetti): Oggetti =>
-  Object.fromEntries(
-    Object.entries(l).map(([id, o]) => {
-      const { variante, ...x } = o as Oggetto & { variante?: string }
-      return [id, variante ? { ...x, edizione: variante } : x]
-    }),
-  )
-
 const perNome = (a: Oggetto, b: Oggetto) =>
   a.nome.localeCompare(b.nome, 'it', { numeric: true }) ||
   (a.numero || '').localeCompare(b.numero || '', 'it', { numeric: true })

@@ -110,13 +110,13 @@ test.describe('con una collezione', () => {
     await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
     await expect(voci(page)).toHaveCount(3)
     await sincronizzata(page)
-    expect(inFile(github.file['lego.json'].testo).find((o) => o.nome === 'Molo')).toMatchObject({
+    expect(inFile(github.file['dati/lego.json'].testo).find((o) => o.nome === 'Molo')).toMatchObject({
       numero: '10001',
       pezzi: 250,
       note: 'In vetrina',
-      cop: github.copertine[0],
+      cop: github.copertine[0].replace('lego/', ''),
     })
-    expect(inFile(github.file['funko.json'].testo)).toHaveLength(3)
+    expect(inFile(github.file['dati/funko.json'].testo)).toHaveLength(3)
   })
 
   test('da comprare: resta al suo posto e un doppio tocco vale uno', async ({ page, github }) => {

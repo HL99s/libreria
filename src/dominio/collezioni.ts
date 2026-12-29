@@ -1,17 +1,15 @@
 // Le quattro collezioni e i file in cui stanno su GitHub. Sul dispositivo i dati sono insieme.
-import { conEdizione } from './oggetti'
 import type { Dati, Oggetto, Serie, TipoOggetto } from './tipi'
 import { tipoDi, type Tipo } from './tipo'
 
 export type Collezione = Tipo | TipoOggetto
 
-/** `a` è l'indirizzo della pagina. */
+/** `a` è l'indirizzo della pagina. Le copertine di ognuna stanno in `copertine/` più il suo codice. */
 export const COLLEZIONI: Record<Collezione, { nome: string; a: string; file: string }> = {
-  // il nome del file è quello di quando c'era una collezione sola: i dispositivi non aggiornati leggono solo questo
-  manga: { nome: 'Manga', a: '/', file: 'collezione.json' },
-  novel: { nome: 'Light novel', a: '/novel', file: 'novel.json' },
-  funko: { nome: 'Funko Pop', a: '/funko', file: 'funko.json' },
-  lego: { nome: 'LEGO', a: '/lego', file: 'lego.json' },
+  manga: { nome: 'Manga', a: '/', file: 'dati/manga.json' },
+  novel: { nome: 'Light novel', a: '/novel', file: 'dati/novel.json' },
+  funko: { nome: 'Funko Pop', a: '/funko', file: 'dati/funko.json' },
+  lego: { nome: 'LEGO', a: '/lego', file: 'dati/lego.json' },
 }
 export const NOMI_COLLEZIONI = Object.keys(COLLEZIONI) as Collezione[]
 export const diSerie = (c: Collezione): c is Tipo => c === 'manga' || c === 'novel'
@@ -33,6 +31,5 @@ export const codici = (a?: Archivio) => Object.keys(a?.serie || a?.oggetti || {}
 export function daFile(x: unknown, c: Collezione): Archivio | undefined {
   const a = x as Archivio | null
   const voci = diSerie(c) ? a?.serie : a?.oggetti
-  if (!voci || typeof voci !== 'object') return
-  return diSerie(c) ? { versione: 1, serie: a!.serie } : { versione: 1, oggetti: conEdizione(a!.oggetti!) }
+  return voci && typeof voci === 'object' ? { versione: 1, [diSerie(c) ? 'serie' : 'oggetti']: voci } : undefined
 }

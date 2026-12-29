@@ -56,7 +56,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
     )
     if (gia) return setErrore(gia[1].cercato ? 'È già tra quelli da comprare.' : 'È già nella collezione.')
     const codice = id ?? nuovoId()
-    const cop = await copertina.invia(codice)
+    const cop = await copertina.invia(tipo, codice)
     if (cop === false) return
     // ciò che è da comprare non è ancora entrato
     if (puliti.cercato) puliti.aggiunta = ''

@@ -23,7 +23,7 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
   // ridotta a 400 pixel
   await expect.poll(() => eco.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(400)
   await sincronizzata(page)
-  expect(github.copertine).toEqual([github.dati!.serie.eco.cop])
+  expect(github.copertine).toEqual(['manga/' + github.dati!.serie.eco.cop])
   expect(github.dati!.serie.eco).not.toHaveProperty('copOr')
 
   f = await modificaSerie(page, 'eco')

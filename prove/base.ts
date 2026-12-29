@@ -62,6 +62,7 @@ const immagine = readFileSync('public/icona-192.png')
 export class GitHubFinto {
   /** I file di `libreria-dati`, per nome. */
   file: Record<string, { testo: string; sha: number }> = {}
+  /** Quelle inviate, con la cartella della collezione. */
   copertine: string[] = []
   scaricate = 0
   scritture = 0
@@ -108,17 +109,18 @@ export class GitHubFinto {
       if (r.headers().authorization !== 'Bearer ' + CHIAVE) return rispondi(401)
       const percorso = new URL(r.url()).pathname
       if (percorso.includes('/copertine/')) {
-        const nome = percorso.split('/').at(-1)!
+        const nome = percorso.split('/copertine/')[1]
         if (r.method() === 'PUT') {
           if (this.guastoCopertine) return rispondi(this.guastoCopertine)
           this.copertine.push(nome)
           return rispondi(201)
         }
+        if (!/^(manga|novel|funko|lego)\/[^/]+$/.test(nome)) return rispondi(404)
         this.scaricate++
         return route.fulfill({ headers, contentType: 'image/jpeg', body: immagine })
       }
-      const nome = percorso.split('/').at(-1)!
-      if (!nome.endsWith('.json')) return rispondi(200)
+      const nome = percorso.split('/contents/')[1]
+      if (!nome) return rispondi(200)
       if (r.method() === 'PUT') {
         this.primaDiScrivere?.()
         this.primaDiScrivere = null

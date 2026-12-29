@@ -23,8 +23,6 @@ self.addEventListener('install', (e) =>
           await c.put(f, r)
         }),
       )
-      // la primissima versione (copia 'manga-app') non sa proporre l'aggiornamento: la si sostituisce subito
-      if (await caches.has('manga-app')) self.skipWaiting()
     })(),
   ),
 )
@@ -36,8 +34,7 @@ self.addEventListener('message', (e) => {
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys())
-        if (k === 'manga-app' || (k.startsWith('libreria-') && k !== COPIA)) await caches.delete(k)
+      for (const k of await caches.keys()) if (k.startsWith('libreria-') && k !== COPIA) await caches.delete(k)
       await self.clients.claim()
     })(),
   ),

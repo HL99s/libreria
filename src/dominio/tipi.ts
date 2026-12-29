@@ -13,7 +13,7 @@ export interface Serie {
   editore?: string
   /** AAAA-MM-GG */
   aggiunta?: string
-  /** Nome del file in copertine/ nel repository dei dati. */
+  /** Nome del file, nella cartella delle copertine della sua collezione. */
   cop?: string
   /** La copertina è quella dell'edizione originale, da sostituire. */
   copOr?: boolean
@@ -47,7 +47,7 @@ export interface Oggetto {
   note?: string
   /** AAAA-MM-GG; manca se non si sa. */
   aggiunta?: string
-  /** Nome del file in copertine/ nel repository dei dati. */
+  /** Nome del file, nella cartella delle copertine della sua collezione. */
   cop?: string
   /** Da comprare: non si possiede ancora. */
   cercato?: boolean

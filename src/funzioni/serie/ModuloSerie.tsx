@@ -69,7 +69,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
     if (voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo)))
       return setErrore('Questa serie è già nella collezione.')
     const codice = id ?? nuovoId()
-    const cop = await copertina.invia(codice)
+    const cop = await copertina.invia(tipo, codice)
     if (cop === false) return
     const puliti = { altri: campi.altri.trim(), editore: campi.editore.trim() }
     cambia(codice, (s) => salvaSerie(s, { ...campi, ...puliti, titolo, copertina: cop }, aperta))

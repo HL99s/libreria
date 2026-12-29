@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { runnerImport } from 'vite'
 import type { Archivio, Collezione } from '../src/dominio/collezioni'
@@ -111,11 +111,11 @@ const moduli = async () => ({
   unione: await modulo<typeof import('../src/dominio/unione')>('./src/dominio/unione.ts'),
 })
 
-/** Da una copia si leggono anche i file accanto a quello indicato. */
+/** Da una copia si leggono tutti i file nella cartella di quello indicato. */
 function daCopia(m: Moduli, percorso: string): File {
-  const nomi = Object.values(m.collezioni.COLLEZIONI).map((c) => c.file)
-  if (nomi.includes(basename(percorso))) return leggiTutti(m, daCartella(dirname(percorso)), 'copia')
-  return { manga: leggi(m.collezioni, 'manga', readFileSync(percorso, 'utf8'), percorso) }
+  const nomi = Object.values(m.collezioni.COLLEZIONI).map((c) => basename(c.file))
+  if (!nomi.includes(basename(percorso))) throw new Ferma('Indica uno di questi file: ' + nomi.join(', '))
+  return leggiTutti(m, daCartella(dirname(dirname(resolve(percorso)))), 'copia')
 }
 
 async function ripristina(percorso?: string) {
@@ -152,7 +152,7 @@ async function ripristina(percorso?: string) {
       const v = /^\d+$/.test(n) && versioni[+n - 1]
       if (!v) throw new Ferma('Numero non valido: non ho cambiato nulla.')
       nome = `versione del ${new Date(v[1]).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}`
-      const presenti = git('ls-tree', '--name-only', v[0]).split('\n')
+      const presenti = git('ls-tree', '-r', '--name-only', v[0]).split('\n')
       file = leggiTutti(m, (f) => (presenti.includes(f) ? git('show', `${v[0]}:${f}`) : undefined), 'quella versione')
     }
 

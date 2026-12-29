@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, FileButton, Group, Stack, Text } from '@mantine/core'
+import type { Collezione } from '../dominio/collezioni'
 import { inviaCopertina, riduci, useCopertina } from '../servizi/copertine'
 import { collegato } from '../servizi/dispositivo'
 import { Errore } from '../servizi/github'
@@ -24,13 +25,13 @@ export function useSceltaCopertina() {
   }, [])
 
   /** Il nome del file nuovo, `null` se è stata tolta, `undefined` se è invariata; `false` = non salvare. */
-  async function invia(codice: string): Promise<string | null | undefined | false> {
+  async function invia(collezione: Collezione, codice: string): Promise<string | null | undefined | false> {
     if (!scelta) return scelta
     setInvio(true)
     setGuasto('')
     let nome: string | false = false
     try {
-      nome = await inviaCopertina(codice, scelta.blob)
+      nome = await inviaCopertina(collezione, codice, scelta.blob)
     } catch (x) {
       setGuasto((x instanceof Errore ? x.message : 'Copertina non inviata') + '. Riprova, oppure chiudi senza salvare.')
     }

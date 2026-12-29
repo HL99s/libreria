@@ -2,13 +2,14 @@
 // Un file non cambia mai: una copertina nuova ha un nome nuovo.
 import { useSyncExternalStore } from 'react'
 import { chiave } from './dispositivo'
+import type { Collezione } from '../dominio/collezioni'
 import { API, chiama, Errore, inBase64 } from './github'
 
 const immagini = new Map<string, string>()
 const inArrivo = new Set<string>()
 const ascoltatori = new Set<() => void>()
 
-const url = (nome: string) => API + '/contents/copertine/' + nome
+const url = (c: Collezione, nome: string) => `${API}/contents/copertine/${c}/${nome}`
 const copia = (nome: string) => 'copertina/' + nome
 const comeJpeg = (b: Blob) => new Response(b, { headers: { 'Content-Type': 'image/jpeg' } })
 
@@ -25,12 +26,12 @@ function ascolta(f: () => void) {
 export const useCopertina = (nome?: string) =>
   useSyncExternalStore(ascolta, () => (nome ? immagini.get(nome) : undefined))
 
-async function prendi(nome: string) {
+async function prendi(collezione: Collezione, nome: string) {
   const c = await caches.open('copertine')
   let r = await c.match(copia(nome))
   if (!r) {
     if (!chiave.get()) return
-    const w = await fetch(url(nome), {
+    const w = await fetch(url(collezione, nome), {
       signal: AbortSignal.timeout(60_000),
       headers: { Authorization: 'Bearer ' + chiave.get(), Accept: 'application/vnd.github.raw+json' },
     })
@@ -42,18 +43,20 @@ async function prendi(nome: string) {
 }
 
 /** Scarica quelle che mancano, quattro alla volta. */
-export async function caricaCopertine(nomi: (string | undefined)[]) {
-  const coda = nomi.filter((n): n is string => !!n && !immagini.has(n) && !inArrivo.has(n))
-  for (const n of coda) inArrivo.add(n)
+export async function caricaCopertine(copertine: (readonly [Collezione, string | undefined])[]) {
+  const coda = copertine.filter(
+    (x): x is readonly [Collezione, string] => !!x[1] && !immagini.has(x[1]) && !inArrivo.has(x[1]),
+  )
+  for (const [, n] of coda) inArrivo.add(n)
   await Promise.all(
     [0, 1, 2, 3].map(async () => {
-      for (let n = coda.shift(); n; n = coda.shift()) {
+      for (let x = coda.shift(); x; x = coda.shift()) {
         try {
-          await prendi(n)
+          await prendi(...x)
         } catch {
           // senza rete: si riprova alla prossima occasione
         }
-        inArrivo.delete(n)
+        inArrivo.delete(x[1])
       }
     }),
   )
@@ -70,10 +73,10 @@ export async function riduci(file: File): Promise<Blob> {
 }
 
 /** Invia una copertina nuova e restituisce il nome del file. */
-export async function inviaCopertina(id: string, blob: Blob) {
+export async function inviaCopertina(collezione: Collezione, id: string, blob: Blob) {
   const nome = id + '-' + Date.now().toString(36) + '.jpg'
   const content = inBase64(new Uint8Array(await blob.arrayBuffer()))
-  const r = await chiama(url(nome), {
+  const r = await chiama(url(collezione, nome), {
     method: 'PUT',
     signal: AbortSignal.timeout(60_000),
     body: JSON.stringify({ message: 'Aggiunge una copertina', content }),

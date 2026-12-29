@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Dati, Oggetto, Serie } from '../dominio/tipi'
 
-// GitHub finto, con lo sha che cambia a ogni scrittura. `file` è collezione.json, gli altri sono a parte
+// GitHub finto, con lo sha che cambia a ogni scrittura. `file` è dati/manga.json, gli altri sono a parte
 let file: string | null
 let altri: Record<string, { content: string; sha: string }>
 /** File scritti, in ordine. */
@@ -46,9 +46,9 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (url: string, o: RequestInit = {}) => {
     if (appesa) return new Promise((_, no) => o.signal?.addEventListener('abort', () => no(o.signal!.reason)))
     if (codice) return new Response('{}', { status: codice, headers: intestazioni })
-    const nome = url.split('/').at(-1)!
+    const nome = url.split('/contents/')[1]
     if (o.method === 'PUT') scritti.push(nome)
-    if (nome !== 'collezione.json') {
+    if (nome !== 'dati/manga.json') {
       if (o.method !== 'PUT') return altri[nome] ? risposta(200, altri[nome]) : risposta(404)
       const d = JSON.parse(String(o.body))
       if (d.sha !== altri[nome]?.sha) return risposta(409)
@@ -97,18 +97,18 @@ describe('sincronizzazione', () => {
     expect(remoto().serie.a.vol).toEqual({ 1: [1, 8], 2: [1, 9] })
     expect(dati.get()).toEqual(remoto())
   })
-  it('ogni collezione va nel suo file, e una serie che si sposta non manca mai da entrambi', async () => {
+  it('ogni collezione va nel suo file', async () => {
     const cometa = { ...serie({ 1: [1, 1] }), titolo: 'Cometa (novel)' }
     file = inFile({ versione: 1, serie: { a: serie({}), cometa } })
     const faro: Oggetto = { tipo: 'lego', nome: 'Faro', eliminato: false, t: 1 }
     memoria.set('oggetti', JSON.stringify({ faro }))
     const { dati, stato } = await avvia()
     expect(stato).toBe('Sincronizzato')
-    expect(scritti).toEqual(['novel.json', 'lego.json', 'collezione.json'])
+    expect(scritti).toEqual(['dati/manga.json', 'dati/novel.json', 'dati/lego.json'])
     const leggi = (nome: string) => JSON.parse(Buffer.from(altri[nome].content, 'base64').toString())
     expect(Object.keys(remoto().serie)).toEqual(['a'])
-    expect(leggi('novel.json')).toEqual({ versione: 1, serie: { cometa } })
-    expect(leggi('lego.json')).toEqual({ versione: 1, oggetti: { faro } })
+    expect(leggi('dati/novel.json')).toEqual({ versione: 1, serie: { cometa } })
+    expect(leggi('dati/lego.json')).toEqual({ versione: 1, oggetti: { faro } })
     expect(dati.get()).toEqual({ versione: 1, serie: { a: serie({}), cometa }, oggetti: { faro } })
     // la volta dopo non c'è più niente da scrivere
     scritti = []
@@ -116,7 +116,7 @@ describe('sincronizzazione', () => {
   })
   it('un file illeggibile ferma anche gli altri', async () => {
     file = inFile(d({}))
-    altri['funko.json'] = { content: inFile('{"versione":1}'), sha: 'x' }
+    altri['dati/funko.json'] = { content: inFile('{"versione":1}'), sha: 'x' }
     expect((await avvia(d({ 1: [1, 1] }))).stato).toBe('File dei dati illeggibile')
     expect(scritti).toEqual([])
   })

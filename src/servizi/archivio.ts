@@ -1,7 +1,6 @@
 // La collezione su questo dispositivo. Per modificarla si passa da `modifiche.ts`, che la invia anche a GitHub.
 import { deposito } from './deposito'
 import { chiave, daInviare, soloQui } from './dispositivo'
-import { conEdizione } from '../dominio/oggetti'
 import type { Dati } from '../dominio/tipi'
 import { testo, unisci } from '../dominio/unione'
 
@@ -16,7 +15,7 @@ function voce(nome: string) {
 function leggi(): Dati {
   const d = voce('manga')
   const oggetti = voce('oggetti')
-  return { ...(d?.serie ? d : { versione: 1, serie: {} }), ...(oggetti && { oggetti: conEdizione(oggetti) }) }
+  return { ...(d?.serie ? d : { versione: 1, serie: {} }), ...(oggetti && { oggetti }) }
 }
 
 export const dati = deposito<Dati>(leggi())

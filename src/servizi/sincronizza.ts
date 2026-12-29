@@ -62,20 +62,11 @@ async function leggiRemoto(c: Collezione): Promise<Remoto> {
   throw new Errore('File dei dati illeggibile')
 }
 
-/**
- * I file da scrivere. Le light novel rimesse tra i manga da un dispositivo non aggiornato tornano nel loro file:
- * quello che le perde si scrive per ultimo, così non mancano mai da entrambi.
- */
-function daScrivere(d: Dati, remoti: Remoto[]) {
-  const perde = ({ nuovo, archivio }: { nuovo: Archivio; archivio?: Archivio }) => {
-    const restano = new Set(codici(nuovo))
-    return codici(archivio).some((id) => !restano.has(id))
-  }
-  return remoti
+/** I file cambiati, da scrivere. */
+const daScrivere = (d: Dati, remoti: Remoto[]) =>
+  remoti
     .map((r) => ({ ...r, nuovo: parte(d, r.c) }))
     .filter(({ nuovo, archivio }) => (archivio ? testo(nuovo) !== testo(archivio) : codici(nuovo).length > 0))
-    .sort((a, b) => +perde(a) - +perde(b))
-}
 
 function fatto(inviato: string) {
   if (testo(dati.get()) !== inviato) {
