@@ -24,7 +24,7 @@ Qui ci sono solo le regole. La documentazione è nel vault Obsidian, in `Documen
 - **In sospeso:** le note descrivono ciò che è in `main`, anche se non è ancora online. Pubblicazioni in coda, controlli da fare sull'iPhone e misure mancanti si scrivono solo in *Da fare* di `Libreria`, con la data, mai nelle altre note.
 - **Scrivere** ogni cosa in una nota sola e collegarla dalle altre. Una nota nuova solo per un argomento che non rientra in quelle esistenti: nome `Libreria - Argomento`, `area: "[[Libreria]]"`, e una riga nell'indice di `Libreria` e nella tabella qui sopra.
 - **Decisioni:** aggiungere una voce con data, scelta, motivo e alternative scartate. Una decisione superata non si cancella: si segna "Superata il ..." con il rimando a quella nuova.
-- **Diario:** ciò che si è fatto va in `Libreria - Diario`; nel diario del giorno solo una riga di riassunto.
+- **Diario:** ciò che si è fatto va in `Libreria - Diario`; nel diario del giorno solo che ci si è lavorato, con il rimando.
 - **Eliminare:** le frasi superate si tolgono dalle note di documentazione. Una nota intera, o testo scritto dall'utente, solo dopo averlo chiesto. Le attività fatte si spuntano; si possono togliere quando sono in `Libreria - Diario`.
 - **Non scriverci** chiavi, storico dei commit o copie di codice che si leggono meglio nel file.
 - In questo file si aggiunge solo una regola da rispettare in ogni sessione; spiegazioni e dettagli vanno nel vault.
