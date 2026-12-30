@@ -1,5 +1,6 @@
 // npm run pubblica: esegue tutte le prove e, solo se passano, invia i commit a GitHub, che pubblica l'app.
 import { execSync, spawnSync } from 'node:child_process'
+import { percorsoDiAdesso } from './percorso.ts'
 
 const git = (c: string) => execSync('git ' + c, { encoding: 'utf8' }).trim()
 const esegui = (c: string) => execSync(c, { stdio: 'inherit' })
@@ -29,9 +30,13 @@ if (+git('rev-list --count HEAD..origin/main'))
   ferma('Su GitHub ci sono modifiche che qui mancano: fai prima git pull.')
 if (!+git('rev-list --count origin/main..HEAD')) ferma('Niente da pubblicare: è già tutto su GitHub.')
 
+const { scelta, file, motivo } = await percorsoDiAdesso()
+const soloTesti = file.length > 0 && file.every((f) => /^[^/]+\.md$/.test(f))
 console.log('Da pubblicare:\n' + git('log --format="  %s" origin/main..HEAD') + '\n')
+if (motivo) console.log(motivo + '\n')
 try {
-  if (oxlintBloccato()) {
+  if (soloTesti) esegui('npx --no-install prettier --check .')
+  else if (oxlintBloccato()) {
     console.warn('Windows blocca Oxlint: lo esegue GitHub, che non pubblica se trova un errore. Qui faccio il resto.\n')
     for (const c of ['npx --no-install prettier --check .', 'npm test', 'npm run prove']) esegui(c)
   } else esegui('npm run controlla')
@@ -43,5 +48,12 @@ try {
 } catch {
   ferma('Prove superate, ma il push non è riuscito.')
 }
-console.log('\nInviato. Tra circa 2 minuti è online: https://hl99s.github.io/libreria/')
+const ATTESA = {
+  niente: "L'app non cambia: non c'è nulla da pubblicare.",
+  rapida:
+    'Tra circa 1 minuto è online: https://hl99s.github.io/libreria/\n' +
+    'Le prove con il motore di Safari finiscono dopo: se falliscono va corretto e pubblicato di nuovo.',
+  completa: 'È online quando passano tutte le prove, tra 2-3 minuti: https://hl99s.github.io/libreria/',
+}
+console.log('\nInviato. ' + ATTESA[scelta])
 console.log('Andamento: https://github.com/HL99s/libreria/actions')

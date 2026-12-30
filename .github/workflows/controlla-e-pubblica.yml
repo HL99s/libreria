@@ -1,4 +1,5 @@
-# A ogni push: prove e compilazione. Solo su main, se tutto passa, pubblica su GitHub Pages.
+# A ogni push: controlli veloci e prove nel browser. Solo su main pubblica su GitHub Pages: subito dopo i controlli
+# veloci, dopo tutte le prove o per niente, come decide script/percorso.ts dai file cambiati.
 name: Controlla e pubblica
 on:
   push:
@@ -7,17 +8,29 @@ permissions:
   contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # un push nuovo comprende quelli prima, e si confronta con ciò che è davvero online
+  cancel-in-progress: true
 jobs:
   controlla:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      percorso: ${{ steps.percorso.outputs.scelta }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
+      - id: percorso
+        run: node script/percorso.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm ci
       - run: npm run stile
       - run: npm test
@@ -55,9 +68,22 @@ jobs:
           name: prove-fallite-${{ matrix.progetto }}-${{ matrix.parte }}
           path: test-results
           retention-days: 7
+  pubblica-subito:
+    needs: controlla
+    if: github.ref == 'refs/heads/main' && needs.controlla.outputs.percorso == 'rapida'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - id: pagina
+        uses: actions/deploy-pages@v5
   pubblica:
     needs: [controlla, prove]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.controlla.outputs.percorso == 'completa'
     runs-on: ubuntu-latest
     permissions:
       pages: write

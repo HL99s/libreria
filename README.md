@@ -24,10 +24,10 @@ Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per prov
 - `src/dominio/`: le regole sulla collezione (conteggi, ricerca, unione tra dispositivi), con le loro prove. Dopo una modifica qui eseguire `npm test`
 - `src/servizi/`: salvataggio nel browser, sincronizzazione con GitHub, copertine, aggiornamenti
 - `src/sw.js`: copia dell'app per aprirla senza rete; versione ed elenco dei file li scrive `vite.config.ts`
-- `script/`: i comandi `pubblica`, `copia` e `ripristina`
+- `script/`: i comandi `pubblica`, `copia` e `ripristina`, e `percorso.ts`, che decide quanto controllare prima di pubblicare
 - `prove/`: prove nel browser
 
 ## Pubblicazione
-A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Se passano e il ramo è `main`, pubblica su GitHub Pages.
+A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Dal ramo `main` pubblica su GitHub Pages, in base a cosa è cambiato rispetto alla versione online (`script/percorso.ts`): niente se l'app è identica; subito dopo i controlli veloci se cambiano solo aspetto e pagine; dopo tutte le prove se cambia il resto, a partire dai dati.
 
 Regole per chi modifica il codice: `CLAUDE.md`.
