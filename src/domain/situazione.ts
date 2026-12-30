@@ -25,7 +25,7 @@ export interface Situazione {
   totale: string
   /** Da cosa è composto; vuoto se sono tutti regular. */
   diCui: string
-  /** Quali numeri; vuoto se non aggiunge nulla. */
+  /** Quali numeri, e quanti sono se il totale conta anche doppioni o extra; vuoto se non aggiunge nulla. */
   numeri: string
 }
 
@@ -49,5 +49,10 @@ export function situazione(s: Serie): Situazione {
   const totale = `Hai ${quanti(n, 'volume', 'volumi')}`
   if (!primo) return da(totale)
   if (numeri.length === 1) return da(totale, tutti ? 'Volume unico' : `Volume ${primo}`)
-  return da(totale, `${tutti ? 'Tutti, d' : 'D'}${alNumero(primo)} ${alNumero(numeri.at(-1)!)}${mancano(saltati)}`)
+  const quali = `${alNumero(primo)} ${alNumero(numeri.at(-1)!)}${mancano(saltati)}`
+  // qui, se sono tutti, il totale è sempre più alto dei numeri
+  return da(
+    totale,
+    n === numeri.length ? `D${quali}` : `${numeri.length} volumi diversi, ${tutti ? 'tutti ' : ''}d${quali}`,
+  )
 }

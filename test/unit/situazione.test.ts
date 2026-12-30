@@ -12,10 +12,13 @@ const di = (vol: number[], ed: string[] = [], x: Partial<Serie> = {}) => {
 describe('situazione', () => {
   it('dice il totale e da cosa è composto', () => {
     expect(di([1, 2, 3, 4])).toEqual(['Hai 4 volumi', "Dall'1 al 4"])
-    expect(di([1, 2, 3, 4], ['1|Variant'])).toEqual(['Hai 5 volumi (di cui 1 edizione speciale)', "Dall'1 al 4"])
+    expect(di([1, 2, 3, 4], ['1|Variant'])).toEqual([
+      'Hai 5 volumi (di cui 1 edizione speciale)',
+      "4 volumi diversi, dall'1 al 4",
+    ])
     expect(di([1, 2], ['1|Variant', '2|Limited', '|Fanbook', '|Box'])).toEqual([
       'Hai 5 volumi (di cui 2 edizioni speciali e 1 extra)',
-      "Dall'1 al 2",
+      "2 volumi diversi, dall'1 al 2",
     ])
     expect(di([1], ['|Fanbook'])[0]).toBe('Hai 2 volumi (di cui 1 extra)')
   })
@@ -23,6 +26,11 @@ describe('situazione', () => {
     expect(di([1, 2], ['3|Variant'])).toEqual(['Hai 3 volumi (di cui 1 edizione speciale)', "Dall'1 al 3"])
     expect(di([], ['1|Variant'])).toEqual(['Hai 1 volume (in edizione speciale)', ''])
     expect(di([], ['1|Variant', '2|Variant'])).toEqual(['Hai 2 volumi (tutti in edizione speciale)', "Dall'1 al 2"])
+  })
+  it('dice quanti sono i volumi diversi, solo se il totale conta altro', () => {
+    expect(di([1, 2, 4], ['1|Variant', '4|Limited'])[1]).toBe("3 volumi diversi, dall'1 al 4 (manca il 3)")
+    expect(di([1, 2], ['|Fanbook'])[1]).toBe("2 volumi diversi, dall'1 al 2")
+    expect(di([1, 2], ['|Box'])[1]).toBe("Dall'1 al 2")
   })
   it('dice i numeri che mancano, o quanti se sono sparsi', () => {
     expect(di([1, 2, 4])[1]).toBe("Dall'1 al 4 (manca il 3)")
@@ -47,7 +55,7 @@ describe('situazione', () => {
     expect(di([1, 2], ['3|Variant'], conclusa)).toEqual(['Hai tutti e 3 i volumi (di cui 1 edizione speciale)', ''])
     expect(di([1, 2], ['1|Variant'], conclusa)).toEqual([
       'Hai 3 volumi (di cui 1 edizione speciale)',
-      "Tutti, dall'1 al 2",
+      "2 volumi diversi, tutti dall'1 al 2",
     ])
     // segnata completa con volumi saltati: "tutti" non sarebbe vero
     expect(di([1, 3], [], conclusa)).toEqual(['Hai 2 volumi', "Dall'1 al 3 (manca il 2)"])
