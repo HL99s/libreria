@@ -18,5 +18,5 @@
     "types": ["vite/client", "node"],
     "tsBuildInfoFile": "node_modules/.tmp/node.tsbuildinfo"
   },
-  "include": ["script", "prove", "src/**/*.test.ts", "*.config.ts", "vite.tema.ts"]
+  "include": ["scripts", "test", "*.config.ts", "vite.tema.ts"]
 }

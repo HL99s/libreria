@@ -1,4 +1,4 @@
-// Codice che gira nel browser: senza i tipi di Node, che lì non esiste.
+// Codice che gira nel browser: senza i tipi di Node, che lÃ¬ non esiste.
 {
   "compilerOptions": {
     "target": "ES2022",
@@ -17,6 +17,5 @@
     "types": ["vite/client"],
     "tsBuildInfoFile": "node_modules/.tmp/app.tsbuildinfo"
   },
-  "include": ["src"],
-  "exclude": ["src/**/*.test.ts"]
+  "include": ["src"]
 }

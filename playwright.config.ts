@@ -6,7 +6,7 @@ const ci = !!process.env.CI
 const iphone = devices['iPhone 15']
 
 export default defineConfig({
-  testDir: 'prove',
+  testDir: 'test/browser',
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,

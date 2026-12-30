@@ -1,5 +1,5 @@
 # A ogni push: controlli veloci e prove nel browser. Solo su main pubblica su GitHub Pages: subito dopo i controlli
-# veloci, dopo tutte le prove o per niente, come decide script/percorso.ts dai file cambiati.
+# veloci, dopo tutte le prove o per niente, come decide scripts/percorso.ts dai file cambiati.
 name: Controlla e pubblica
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - id: percorso
-        run: node script/percorso.ts
+        run: node scripts/percorso.ts
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm ci

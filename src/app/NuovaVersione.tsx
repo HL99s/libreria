@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Button, Stack } from '@mantine/core'
-import { Finestra } from '../comuni/Finestra'
-import { finestreAperte } from '../comuni/indietro'
-import { aggiorna, nuovaVersione } from '../servizi/aggiornamento'
-import { useDeposito } from '../servizi/deposito'
+import { Finestra } from '../shared/Finestra'
+import { finestreAperte } from '../shared/indietro'
+import { aggiorna, nuovaVersione } from '../services/aggiornamento'
+import { useDeposito } from '../services/deposito'
 
 /** Versione nuova pronta: l'app non si usa finché non si tocca "Aggiorna". */
 export function NuovaVersione() {

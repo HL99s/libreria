@@ -10,7 +10,7 @@
   "ignorePatterns": ["dist", "test-results", "playwright-report"],
   "overrides": [
     {
-      "files": ["src/dominio/**"],
+      "files": ["src/domain/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -18,7 +18,7 @@
             "patterns": [
               {
                 "regex": "^(\\.\\./|react)",
-                "message": "dominio/ contiene solo regole pure: niente rete, browser o interfaccia."
+                "message": "domain/ contiene solo regole pure: niente rete, browser o interfaccia."
               }
             ]
           }
@@ -26,20 +26,20 @@
       }
     },
     {
-      "files": ["src/comuni/**"],
+      "files": ["src/shared/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
-              { "regex": "^(\\.\\./)+(app|funzioni)/", "message": "comuni/ non conosce le pagine che lo usano." }
+              { "regex": "^(\\.\\./)+(app|features)/", "message": "shared/ non conosce le pagine che lo usano." }
             ]
           }
         ]
       }
     },
     {
-      "files": ["src/funzioni/**"],
+      "files": ["src/features/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -48,7 +48,7 @@
               { "regex": "^(\\.\\./)+app/", "message": "app/ usa le funzioni, non il contrario." },
               {
                 "regex": "^(\\.\\./)+(accesso|acquisti|collezione|cronologia|impostazioni|riepilogo)/",
-                "message": "Una funzione può usare solo serie/ e oggetti/: ciò che serve a più funzioni va in comuni/."
+                "message": "Una funzione può usare solo serie/ e oggetti/: ciò che serve a più funzioni va in shared/."
               }
             ]
           }
@@ -56,15 +56,15 @@
       }
     },
     {
-      "files": ["src/servizi/**"],
+      "files": ["src/services/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": ["../app/*", "../funzioni/*", "../comuni/*"],
-                "message": "servizi/ non conosce l'interfaccia."
+                "group": ["../app/*", "../features/*", "../shared/*"],
+                "message": "services/ non conosce l'interfaccia."
               }
             ]
           }

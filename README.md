@@ -19,15 +19,15 @@ Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per prov
 ## Dove mettere le mani
 - `src/app/tema.css`: colori e misure, chiari e scuri. `src/app/tema.ts`: verde, carattere e componenti di Mantine
 - `src/app/`: avvio, navigazione e indirizzi delle pagine
-- `src/funzioni/`: una cartella per funzionalità (collezione, serie, oggetti, acquisti, riepilogo, cronologia, impostazioni, accesso), con pagine e stili `.module.css`
-- `src/comuni/`: i pezzi usati da più parti
-- `src/dominio/`: le regole sulla collezione (conteggi, ricerca, unione tra dispositivi), con le loro prove. Dopo una modifica qui eseguire `npm test`
-- `src/servizi/`: salvataggio nel browser, sincronizzazione con GitHub, copertine, aggiornamenti
+- `src/features/`: una cartella per funzionalità (collezione, serie, oggetti, acquisti, riepilogo, cronologia, impostazioni, accesso), con pagine e stili `.module.css`
+- `src/shared/`: i pezzi usati da più parti
+- `src/domain/`: le regole sulla collezione (conteggi, ricerca, unione tra dispositivi). Dopo una modifica qui eseguire `npm test`
+- `src/services/`: salvataggio nel browser, sincronizzazione con GitHub, copertine, aggiornamenti
 - `src/sw.js`: copia dell'app per aprirla senza rete; versione ed elenco dei file li scrive `vite.config.ts`
-- `script/`: i comandi `pubblica`, `copia` e `ripristina`, e `percorso.ts`, che decide quanto controllare prima di pubblicare
-- `prove/`: prove nel browser
+- `scripts/`: i comandi `pubblica`, `copia` e `ripristina`, e `percorso.ts`, che decide quanto controllare prima di pubblicare
+- `test/`: tutte le prove. `unit/` per i dati, la sincronizzazione e la scelta del percorso di pubblicazione (`npm test`), `browser/` per l'app compilata e i backup (`npm run prove`)
 
 ## Pubblicazione
-A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Dal ramo `main` pubblica su GitHub Pages, in base a cosa è cambiato rispetto alla versione online (`script/percorso.ts`): niente se l'app è identica; subito dopo i controlli veloci se cambiano solo aspetto e pagine; dopo tutte le prove se cambia il resto, a partire dai dati.
+A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Dal ramo `main` pubblica su GitHub Pages, in base a cosa è cambiato rispetto alla versione online (`scripts/percorso.ts`): niente se l'app è identica; subito dopo i controlli veloci se cambiano solo aspetto e pagine; dopo tutte le prove se cambia il resto, a partire dai dati.
 
 Regole per chi modifica il codice: `CLAUDE.md`.

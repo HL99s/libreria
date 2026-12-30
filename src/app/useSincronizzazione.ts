@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
-import { elencoOggetti } from '../dominio/oggetti'
-import { elenco } from '../dominio/serie'
-import type { Dati } from '../dominio/tipi'
-import { tipoDi } from '../dominio/tipo'
-import { caricaCopertine, pulisciCopertine } from '../servizi/copertine'
-import { daInviare } from '../servizi/dispositivo'
-import { sincronizza } from '../servizi/sincronizza'
+import { elencoOggetti } from '../domain/oggetti'
+import { elenco } from '../domain/serie'
+import type { Dati } from '../domain/tipi'
+import { tipoDi } from '../domain/tipoSerie'
+import { caricaCopertine, pulisciCopertine } from '../services/copertine'
+import { daInviare } from '../services/dispositivo'
+import { sincronizza } from '../services/sincronizza'
 
 /** Sincronizza all'apertura, quando torna la rete o si riapre l'app, e scarica le copertine che mancano. */
 export function useSincronizzazione(d: Dati, stato: string, vista: string) {

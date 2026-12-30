@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Menu, UnstyledButton } from '@mantine/core'
 import { IconDots, type Icon } from '@tabler/icons-react'
 import { Link, useLocation } from 'react-router'
-import { useChiudiConIndietro } from '../comuni/indietro'
+import { useChiudiConIndietro } from '../shared/indietro'
 import stile from './Struttura.module.css'
 
 interface Props {

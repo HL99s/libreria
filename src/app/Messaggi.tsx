@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Button } from '@mantine/core'
-import { chiudiMessaggio, useMessaggio } from '../comuni/messaggio'
+import { chiudiMessaggio, useMessaggio } from '../shared/messaggio'
 import stile from './Messaggi.module.css'
 
 /** Conferma dell'ultima modifica, con "Annulla". Sparisce dopo 6 secondi. */
