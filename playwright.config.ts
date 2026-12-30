@@ -10,7 +10,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
-  workers: ci ? 2 : 4,
+  workers: ci ? 2 : 8,
   reporter: ci ? [['github'], ['list']] : 'list',
   use: { baseURL: 'http://localhost:4180', locale: 'it-IT', timezoneId: 'Europe/Rome', trace: 'retain-on-failure' },
   projects: [
