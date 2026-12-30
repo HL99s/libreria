@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Chip, Group, Input, NativeSelect, Stack, Text, TextInput } from '@mantine/core'
 import { CampoCopertina, useSceltaCopertina } from '../../comuni/CampoCopertina'
 import { Conferma } from '../../comuni/Conferma'
 import { Finestra, Fondo } from '../../comuni/Finestra'
 import { useVoci } from '../../comuni/collezione'
 import { usePc } from '../../comuni/schermo'
+import { GENERI, inOrdine, MASSIMO_GENERI, TARGET } from '../../dominio/generi'
 import { campiDi, salvaSerie, type CampiSerie } from '../../dominio/serie'
 import { norm, oggi } from '../../dominio/testi'
 import { conTipo, senzaTipo, tipoDi, type Tipo } from '../../dominio/tipo'
+import { testo as inJson } from '../../dominio/unione'
 import { dati } from '../../servizi/archivio'
 import { cambia, nuovoId } from '../../servizi/modifiche'
 
@@ -15,6 +17,8 @@ const vuoti = (titolo: string): CampiSerie => ({
   titolo,
   altri: '',
   editore: '',
+  target: '',
+  generi: [],
   aggiunta: oggi(),
   posseduti: new Set(),
   conclusa: false,
@@ -58,7 +62,8 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
     autoComplete: 'off',
   })
 
-  const cambiato = copertina.cambiata || Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiSerie])
+  const cambiato =
+    copertina.cambiata || Object.entries(campi).some(([k, v]) => inJson(v) !== inJson(iniziali[k as keyof CampiSerie]))
   const esci = () => (cambiato ? setUscita(true) : chiudi())
 
   async function salva(e: FormEvent) {
@@ -100,6 +105,24 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
               <option key={e} value={e} />
             ))}
           </datalist>
+          <NativeSelect
+            label="Target"
+            data={[{ value: '', label: 'Non indicato' }, ...TARGET]}
+            value={campi.target}
+            onChange={(e) => metti({ target: e.currentTarget.value })}
+          />
+          <Input.Wrapper label="Generi" labelElement="div" description={`Al massimo ${MASSIMO_GENERI}.`}>
+            <Chip.Group multiple value={campi.generi} onChange={(v) => metti({ generi: inOrdine(v) })}>
+              <Group gap="xs" mt="xs" role="group" aria-label="Generi">
+                {/* anche quelli fuori dall'elenco, altrimenti non si potrebbero togliere */}
+                {inOrdine([...GENERI, ...iniziali.generi]).map((g) => (
+                  <Chip key={g} value={g} disabled={campi.generi.length >= MASSIMO_GENERI && !campi.generi.includes(g)}>
+                    {g}
+                  </Chip>
+                ))}
+              </Group>
+            </Chip.Group>
+          </Input.Wrapper>
           <TextInput
             label="Altri titoli"
             description="Servono solo a trovarla con la ricerca."

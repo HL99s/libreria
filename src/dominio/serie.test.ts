@@ -166,6 +166,15 @@ describe('modifiche arrivate mentre una scheda è aperta', () => {
     expect(possedute(x)).toEqual([1, 3, 8])
     expect(x.ed).toMatchObject({ '|Artbook': [1, 5], '|Box': [1, 1] })
   })
+  it('generi e target arrivati nel frattempo restano, e gli stessi generi non sono una modifica', () => {
+    const conGeneri = { ...arrivata, target: 'Josei', generi: ['Sport'] }
+    expect(salvaSerie(conGeneri, { ...comeAperta, altri: 'Nome' }, aperta)).toMatchObject({
+      target: 'Josei',
+      generi: ['Sport'],
+    })
+    const uguali = { ...comeAperta, editore: 'Due', target: 'Josei', generi: ['Sport'] }
+    expect(salvaSerie(conGeneri, { ...uguali, posseduti: new Set([1, 2, 8]) })).toEqual(conGeneri)
+  })
   it('salvare senza cambiare nulla non tocca la serie', () => {
     expect(salvaSerie(arrivata, comeAperta, aperta)).toEqual(arrivata)
   })

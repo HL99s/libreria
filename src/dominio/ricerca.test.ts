@@ -29,7 +29,8 @@ describe('ricerca', () => {
       // ha un volume saltato, ma non è seguita
       ['d', serie({ titolo: 'D', ed: { '2|Box': [1, 1] } })],
     ]
-    const trova = (f: Partial<Filtri>) => filtra(voci, { cerca: '', stato: 'tutte', altri: [], ...f }).map(([id]) => id)
+    const trova = (f: Partial<Filtri>) =>
+      filtra(voci, { cerca: '', stato: 'tutte', altri: [], genere: '', target: '', ...f }).map(([id]) => id)
     expect(trova({})).toEqual(['a', 'b', 'c', 'd'])
     expect(trova({ stato: 'seguite' })).toEqual(['a', 'b'])
     expect(trova({ stato: 'complete' })).toEqual(['c'])
@@ -38,5 +39,10 @@ describe('ricerca', () => {
     voci.push(['e', serie({ titolo: 'E', vol: { 1: [1, 1] }, ed: { '1|Variant': [1, 1] } })])
     expect(trova({ altri: ['uno'] })).toEqual(['b', 'd'])
     expect(trova({ cerca: 'box' })).toEqual(['d'])
+    voci.push(['f', serie({ titolo: 'F', target: 'Shonen', generi: ['Azione', 'Sport'] })])
+    voci.push(['g', serie({ titolo: 'G', target: 'Josei', generi: ['Sport'] })])
+    expect(trova({ genere: 'Sport' })).toEqual(['f', 'g'])
+    expect(trova({ genere: 'Sport', target: 'Josei' })).toEqual(['g'])
+    expect(trova({ cerca: 'azione shonen' })).toEqual(['f'])
   })
 })

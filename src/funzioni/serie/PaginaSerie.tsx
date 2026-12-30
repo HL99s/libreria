@@ -54,7 +54,8 @@ export function PaginaSerie() {
           <Title order={1} className={stile.titolo}>
             {senzaTipo(s.titolo)}
           </Title>
-          <Text c="var(--tenue)">{[COLLEZIONI[tipoDi(s)].nome, s.editore].filter(Boolean).join(' · ')}</Text>
+          <Text c="var(--tenue)">{[COLLEZIONI[tipoDi(s)].nome, s.target, s.editore].filter(Boolean).join(' · ')}</Text>
+          {!!s.generi?.length && <Text c="var(--tenue)">{s.generi.join(', ')}</Text>}
         </header>
         <div className={stile.sezioni}>
           <GrigliaVolumi

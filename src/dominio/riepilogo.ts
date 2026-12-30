@@ -14,6 +14,8 @@ const GRUPPI: [string, RegExp][] = [
 export type Riga = [string, number]
 
 const perValore = (a: Riga, b: Riga) => b[1] - a[1]
+/** A parità di numero in ordine alfabetico, non in quello in cui si incontrano. */
+const perNome = (a: Riga, b: Riga) => perValore(a, b) || a[0].localeCompare(b[0], 'it')
 function conta(nomi: string[]): Riga[] {
   const m = new Map<string, number>()
   for (const n of nomi) m.set(n, (m.get(n) || 0) + 1)
@@ -40,6 +42,8 @@ export function riepilogo(l: Serie[]) {
       .sort((a, b) => ordineGruppi.indexOf(a[0]) - ordineGruppi.indexOf(b[0]))
       .sort((a, b) => +(a[0] === ALTRE) - +(b[0] === ALTRE) || perValore(a, b)),
     editori: conta(l.flatMap((s) => s.editore || [])).sort(perValore),
+    generi: conta(l.flatMap((s) => s.generi || [])).sort(perNome),
+    target: conta(l.flatMap((s) => s.target || [])).sort(perNome),
     top: l
       .map((s): Riga => [s.titolo, copie(s)])
       .filter((x) => x[1])

@@ -66,7 +66,12 @@ const NOMI: Record<string, string> = {
   cercato: 'da comprare',
   gruppo: 'serie o tema',
 }
-const mostra = (v: unknown) => (v === true ? 'sì' : v === undefined || v === '' || v === false ? 'niente' : String(v))
+const mostra = (v: unknown) =>
+  v === true
+    ? 'sì'
+    : v === undefined || v === false
+      ? 'niente'
+      : (Array.isArray(v) ? v.join(', ') : String(v)) || 'niente'
 const voce = (k: string) => {
   const [n, e] = dividi(k)
   return n ? `${e} del volume ${n}` : e

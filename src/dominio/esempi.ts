@@ -15,6 +15,8 @@ export const campi = {
   titolo: 'Prova',
   altri: '',
   editore: '',
+  target: '',
+  generi: [],
   aggiunta: '',
   posseduti: new Set<number>(),
   conclusa: false,

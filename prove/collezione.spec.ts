@@ -606,3 +606,47 @@ test('una serie resta nella sua collezione, anche scrivendo "(novel)" nel titolo
   expect(JSON.parse(github.file['dati/manga.json'].testo).serie.alba.titolo).toBe('Aurora')
   expect(Object.keys(JSON.parse(github.file['dati/novel.json'].testo).serie)).toEqual(['cometa'])
 })
+
+test('genere e target: si scelgono, si filtrano e si contano', async ({ page, github }) => {
+  // senza serie che li hanno i filtri non compaiono
+  await page.getByRole('button', { name: 'Filtri' }).click()
+  await expect(page.getByLabel('Ordina')).toBeVisible()
+  await expect(page.getByLabel('Genere')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+
+  let f = await modificaSerie(page, 'alba')
+  const genere = (nome: string) => f.getByRole('group', { name: 'Generi' }).getByText(nome, { exact: true })
+  await f.getByLabel('Target').selectOption('Seinen')
+  for (const g of ['Sport', 'Azione', 'Fantasy', 'Commedia', 'Isekai']) await genere(g).click()
+  await expect(f.getByRole('checkbox', { name: 'Horror' })).toBeDisabled() // al massimo cinque
+  for (const g of ['Fantasy', 'Commedia', 'Isekai']) await genere(g).click()
+  await expect(f.getByRole('checkbox', { name: 'Horror' })).toBeEnabled()
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(f).toBeHidden()
+  await expect(page.getByText('Manga · Seinen · Editore Uno')).toBeVisible()
+  await expect(page.getByText('Azione, Sport', { exact: true })).toBeVisible()
+  await sincronizzata(page)
+  expect(github.dati!.serie.alba).toMatchObject({ target: 'Seinen', generi: ['Azione', 'Sport'] })
+
+  // rimettere tutto com'era non è una modifica
+  f = await modificaSerie(page, 'alba')
+  await genere('Sport').click()
+  await genere('Sport').click()
+  await page.keyboard.press('Escape')
+  await expect(f).toBeHidden()
+
+  await vista(page, 'Collezione')
+  await cerca(page, '')
+  await page.getByRole('button', { name: 'Filtri' }).click()
+  await expect(page.getByLabel('Genere').locator('option')).toHaveText(['Tutti', 'Azione', 'Sport'])
+  await page.getByLabel('Genere').selectOption('Sport')
+  await page.getByLabel('Target').selectOption('Seinen')
+  await expect(schede(page)).toHaveText([/Alba/])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Filtri (2)' })).toBeVisible()
+
+  await vista(page, 'Riepilogo')
+  const sezione = (t: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: t }) })
+  await expect(sezione('Serie per genere').getByRole('listitem')).toHaveText(['Azione1', 'Sport1'])
+  await expect(sezione('Serie per target').getByRole('listitem')).toHaveText(['Seinen1'])
+})

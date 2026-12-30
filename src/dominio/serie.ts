@@ -1,3 +1,4 @@
+import { inOrdine } from './generi'
 import { norm } from './testi'
 import {
   EDIZIONI_COMUNI,
@@ -10,6 +11,7 @@ import {
   type Serie,
   type Voce,
 } from './tipi'
+import { testo } from './unione'
 
 /** Un momento di sicuro successivo a quello indicato, anche se l'orologio è indietro. */
 export const dopo = (t?: number) => Math.max(Date.now(), (t || 0) + 1)
@@ -180,6 +182,8 @@ export interface CampiSerie {
   titolo: string
   altri: string
   editore: string
+  target: string
+  generi: string[]
   aggiunta: string
   posseduti: Set<number>
   conclusa: boolean
@@ -193,6 +197,8 @@ export function campiDi(s: Serie): CampiSerie {
     titolo: s.titolo,
     altri: s.altri || '',
     editore: s.editore || '',
+    target: s.target || '',
+    generi: inOrdine(s.generi || []),
     aggiunta: s.aggiunta || '',
     posseduti: new Set(regolari(s)),
     conclusa: s.conclusa,
@@ -208,7 +214,7 @@ export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta
   const { posseduti, copertina, ...scheda } = campi
   const prima = aperta && campiDi(aperta)
   const nuovi: Partial<Serie> = prima
-    ? Object.fromEntries(Object.entries(scheda).filter(([k, v]) => v !== prima[k as keyof typeof scheda]))
+    ? Object.fromEntries(Object.entries(scheda).filter(([k, v]) => testo(v) !== testo(prima[k as keyof typeof scheda])))
     : scheda
   let x = { ...(attuale || { vol: {} }), ...nuovi } as Serie
   if (copertina !== undefined) {

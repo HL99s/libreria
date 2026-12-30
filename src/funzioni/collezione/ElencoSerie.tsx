@@ -35,6 +35,7 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
       {tutte.length > 0 && (
         <>
           <BarraFiltri
+            serie={tutte}
             filtri={filtri}
             imposta={imposta}
             ordine={ordine}

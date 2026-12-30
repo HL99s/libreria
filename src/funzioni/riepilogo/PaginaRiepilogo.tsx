@@ -41,6 +41,8 @@ export function PaginaRiepilogo() {
       </dl>
       <div className={stile.sezioni}>
         <Barre titolo="Copie per edizione" righe={r.edizioni} />
+        <Barre titolo="Serie per genere" righe={r.generi} />
+        <Barre titolo="Serie per target" righe={r.target} />
         <Barre titolo="Serie per editore" righe={r.editori} />
         <Barre titolo="Serie con più volumi" righe={r.top} />
       </div>

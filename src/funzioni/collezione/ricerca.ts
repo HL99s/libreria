@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { ORDINI_OGGETTI, type OrdineOggetti } from '../../dominio/oggetti'
+import { GENERI, TARGET } from '../../dominio/generi'
 import { ALTRI_FILTRI, ORDINI, STATI, type Filtri, type Ordine } from '../../dominio/ricerca'
 import { deposito } from '../../servizi/deposito'
 import { ordineOggettiSalvato, ordineSalvato } from '../../servizi/dispositivo'
 
 const scelta = <T extends object>(voci: T, k: string | null, base: keyof T) =>
   k && Object.hasOwn(voci, k) ? (k as keyof T) : base
+
+const traQueste = (elenco: string[], v: string | null) => (v && elenco.includes(v) ? v : '')
 
 /** Indirizzo dell'ultima collezione aperta, con ricerca e filtri: ci si torna passando da un'altra pagina. */
 export const ultimaCollezione = deposito('/')
@@ -41,6 +44,8 @@ export function useRicerca() {
     cerca: query.get('cerca') || '',
     stato: scelta(STATI, query.get('stato'), 'tutte'),
     altri: (Object.keys(ALTRI_FILTRI) as Filtri['altri']).filter((k) => query.has(k)),
+    genere: traQueste(GENERI, query.get('genere')),
+    target: traQueste(TARGET, query.get('target')),
   }
   return { filtri, ...resto }
 }

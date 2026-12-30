@@ -11,6 +11,10 @@ export interface Serie {
   /** Altri titoli, solo per la ricerca. */
   altri?: string
   editore?: string
+  /** Shonen, shojo, seinen o josei: vedi `generi.ts`. */
+  target?: string
+  /** In ordine alfabetico. */
+  generi?: string[]
   /** AAAA-MM-GG */
   aggiunta?: string
   /** Nome del file, nella cartella delle copertine della sua collezione. */

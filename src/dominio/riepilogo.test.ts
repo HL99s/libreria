@@ -17,6 +17,19 @@ describe('riepilogo', () => {
       ],
     })
   })
+  it('una serie conta in ognuno dei suoi generi', () => {
+    const r = riepilogo([
+      serie({ generi: ['Commedia', 'Sport'], target: 'Shonen' }),
+      serie({ generi: ['Sport'] }),
+      serie({ generi: ['Azione'] }),
+    ])
+    expect(r.generi).toEqual([
+      ['Sport', 2],
+      ['Azione', 1],
+      ['Commedia', 1],
+    ])
+    expect(r.target).toEqual([['Shonen', 1]])
+  })
   it('gli extra entrano nelle copie, tranne i box, e hanno la loro riga', () => {
     const r = riepilogo([{ ...s, ed: { ...s.ed, '|Fanbook': [1, 7], '|Box': [1, 7] } }])
     expect(r).toMatchObject({ volumi: 1, copie: 3, speciali: 1 })
