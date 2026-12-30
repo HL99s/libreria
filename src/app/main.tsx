@@ -9,8 +9,10 @@ import { seguiAltreSchede } from '../servizi/archivio'
 import { App } from './App'
 import { ColoreBarra } from './ColoreBarra'
 import { tema } from './tema'
+import { bloccaZoom } from './zoom'
 
 seguiAltreSchede()
+bloccaZoom()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* variabili e classi verrebbero inserite con un <style>, che la CSP blocca: le variabili le scrive vite.tema.ts */}
