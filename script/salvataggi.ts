@@ -1,4 +1,4 @@
-// npm run copia: salva sul PC collezioni, copertine e cronologia.
+// npm run copia: salva sul PC collezioni, copertine e cronologia, e toglie le copie precedenti.
 // npm run ripristina: riporta le collezioni, o solo alcune voci, a una versione precedente.
 import { execFileSync } from 'node:child_process'
 import {
@@ -67,6 +67,29 @@ const leggiTutti = (m: Moduli, prendi: (file: string) => string | undefined, da:
 const daCartella = (cartella: string) => (file: string) =>
   existsSync(join(cartella, file)) ? readFileSync(join(cartella, file), 'utf8') : undefined
 
+/**
+ * Toglie le copie precedenti. Restano quelle la cui versione non è nella cronologia appena copiata, per esempio se il
+ * repository è stato rifatto, e tutto ciò che non ha il nome di una copia.
+ */
+function togliVecchie(nuova: string) {
+  for (const nome of readdirSync(CARTELLA)) {
+    const sha = /^\d{4}-\d\d-\d\d ([0-9a-f]{10,40})$/.exec(nome)?.[1]
+    if (!sha || nome === nuova) continue
+    try {
+      git('merge-base', '--is-ancestor', sha, 'HEAD')
+    } catch {
+      console.log(`Lascio "${nome}": la sua versione non è nella copia nuova.`)
+      continue
+    }
+    try {
+      rmSync(join(CARTELLA, nome), { recursive: true, force: true })
+      console.log(`Eliminata la copia precedente "${nome}", già compresa in quella nuova.`)
+    } catch {
+      console.log(`Non riesco a eliminare "${nome}": si può togliere a mano.`)
+    }
+  }
+}
+
 async function copia() {
   const m = await moduli()
   scarica()
@@ -86,11 +109,13 @@ async function copia() {
       cpSync(join(repo, 'copertine'), join(parziale, 'copertine'), { recursive: true })
     git('bundle', 'create', join(parziale, 'cronologia.bundle'), '--all')
     git('bundle', 'verify', join(parziale, 'cronologia.bundle'))
-    const finale = join(CARTELLA, new Date().toLocaleDateString('sv') + ' ' + sha)
+    const nome = new Date().toLocaleDateString('sv') + ' ' + sha
+    const finale = join(CARTELLA, nome)
     renameSync(parziale, finale)
     console.log(
       `Copiati ${m.serie.elenco(dati).length} serie e ${m.oggetti.elencoOggetti(dati).length} oggetti in:\n${finale}`,
     )
+    togliVecchie(nome)
   } catch (e) {
     rmSync(parziale, { recursive: true, force: true })
     throw e

@@ -10,7 +10,7 @@ App personale per le collezioni di manga, light novel, Funko Pop e LEGO. React, 
 - `npm run stile`: cerca errori comuni (Oxlint) e controlla la formattazione (Prettier). `npm run formatta` corregge ciò che può
 - `npm run controlla`: stile e tutte le prove
 - `npm run pubblica`: stile, tutte le prove e, se passano, push su `main`, che mette online l'app
-- `npm run copia`: copia collezioni, copertine e cronologia in `Documents\Backup\Libreria`
+- `npm run copia`: copia collezioni, copertine e cronologia in `Documents\Backup\Libreria` e toglie le copie precedenti, se quella nuova le comprende
 - `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutto o solo alcune voci, con le loro foto anche se erano state tolte. Da una copia: `npm run ripristina -- "percorso\dati\manga.json"`, che confronta tutte e quattro le collezioni di quella copia
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
