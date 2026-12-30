@@ -56,10 +56,11 @@ test.describe('con una collezione', () => {
     await voci(page).getByRole('link').click()
     await expect(page.getByRole('heading', { level: 1, name: 'Bardo' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    // solo i dati che ha
+    // solo i dati che ha; senza edizione è una regular
     await expect(page.locator('main dl > div')).toHaveText([
       'Numero105',
       'SerieFiabe',
+      'EdizioneRegular',
       'Nella collezione dal9 febbraio 2027',
     ])
     await page.getByRole('button', { name: 'Modifica' }).click()
@@ -73,6 +74,12 @@ test.describe('con una collezione', () => {
     await vista(page, 'Da comprare')
     await page.getByRole('link', { name: 'Cuoco' }).click()
     await expect(page.locator('main header')).toContainText('Funko Pop · Da comprare')
+    // "Regular" vale solo per i Funko
+    await vista(page, 'Collezione')
+    await collezioneAperta(page, 'LEGO')
+    await voci(page).getByRole('link', { name: 'Gru' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Gru' })).toBeVisible()
+    await expect(page.locator('main dl')).not.toContainText('Edizione')
     expect(github.scritture).toBe(0)
   })
 

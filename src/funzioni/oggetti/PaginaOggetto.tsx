@@ -34,7 +34,8 @@ export function PaginaOggetto() {
   const dati: [string, string | undefined][] = [
     ['Numero', o.numero],
     [PAROLE[o.tipo].gruppo, o.gruppo],
-    ['Edizione', o.edizione],
+    // nei Funko senza edizione è solo una scritta: nei dati resta vuota
+    ['Edizione', o.edizione || (o.tipo === 'funko' ? 'Regular' : undefined)],
     ['Pezzi', o.pezzi?.toLocaleString('it-IT')],
     ['Nella collezione dal', o.aggiunta && !o.cercato ? dataEstesa(o.aggiunta) : undefined],
     ['Note', o.note],
