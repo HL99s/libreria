@@ -39,7 +39,7 @@ export function PaginaOggetto() {
     // nei Funko senza edizione è solo una scritta: nei dati resta vuota
     ['Edizione', o.edizione || (o.tipo === 'funko' ? 'Regular' : undefined)],
     ['Pezzi', o.pezzi?.toLocaleString('it-IT')],
-    ['Nella collezione dal', o.aggiunta && !o.cercato ? dataEstesa(o.aggiunta) : undefined],
+    ['Data di aggiunta', o.aggiunta && !o.cercato ? dataEstesa(o.aggiunta) : undefined],
     ['Note', o.note],
   ]
   const presenti = dati.filter(([, valore]) => valore)

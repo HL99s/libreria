@@ -57,7 +57,7 @@ export function PaginaAcquisti() {
       <Text mt={4} mb="lg" c="var(--tenue)">
         {vuota
           ? "Non c'è niente da comprare."
-          : 'Quando hai comprato qualcosa, toccalo qui. Se hai sbagliato, toccalo di nuovo.'}
+          : 'Tocca il numero di un volume comprato, o "Segna come comprato". Se hai sbagliato, tocca di nuovo.'}
       </Text>
       {vuota && (
         <Stack maw={640} align="flex-start">

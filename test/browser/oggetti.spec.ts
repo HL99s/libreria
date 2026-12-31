@@ -64,7 +64,7 @@ test.describe('con una collezione', () => {
       'Numero105',
       'SerieFiabe',
       'EdizioneRegular',
-      'Nella collezione dal9 febbraio 2027',
+      'Data di aggiunta9 febbraio 2027',
     ])
     await page.getByRole('button', { name: 'Modifica' }).click()
     const f = page.getByRole('dialog', { name: 'Modifica Funko' })
@@ -235,7 +235,7 @@ test.describe('con una collezione', () => {
       await collezioneAperta(page, collezione)
       await page.getByRole('link', { name: nome }).click()
       await page.getByRole('button', { name: 'Modifica' }).click()
-      await expect(page.getByRole('dialog').getByLabel('Nella collezione dal')).toBeEnabled()
+      await expect(page.getByRole('dialog').getByLabel('Data di aggiunta')).toBeEnabled()
       await expect(dove, nome).toHaveCount(0)
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: 'Indietro' }).click()
@@ -267,7 +267,7 @@ test.describe('con una collezione', () => {
     const comprato = page.getByRole('main').getByRole('button', { name: 'Segna come comprato', exact: true })
     await comprato.click()
     await expect(comprato).toHaveCount(0)
-    await expect(page.locator('main dl')).toContainText('Nella collezione dal')
+    await expect(page.locator('main dl')).toContainText('Data di aggiunta')
     await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
     await expect(comprato).toBeVisible()
     await comprato.click()

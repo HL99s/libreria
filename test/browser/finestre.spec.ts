@@ -49,6 +49,31 @@ test('"Aggiungi" resta della stessa misura', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Extra', exact: true }).getByRole('listitem')).toHaveText(['Fanbook'])
 })
 
+test("sul telefono l'avviso non copre il nome dell'edizione", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await apriSerie(page, 'eco')
+  await page.getByRole('button', { name: 'Aggiungi un volume o un extra' }).click()
+  const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
+  const nonCopre = async (avviso: string) => {
+    const a = (await f.getByText(avviso).boundingBox())!
+    // la scritta, non tutta la riga della sua etichetta
+    const fine = await f.getByText("Nome dell'edizione").evaluate((e) => {
+      const r = document.createRange()
+      r.selectNodeContents(e)
+      return r.getBoundingClientRect().right
+    })
+    expect.soft(a.x, avviso).toBeGreaterThan(fine)
+  }
+  await f.getByText('Altra', { exact: true }).click()
+  await f.getByLabel('Dal volume').fill('5')
+  await f.getByLabel('Al volume', { exact: true }).fill('2')
+  await nonCopre('I numeri sono invertiti.')
+  await f.getByLabel('Dal volume').fill('1')
+  await f.getByLabel("Nome dell'edizione").fill('Regular')
+  await f.getByText('Da comprare', { exact: true }).click()
+  await nonCopre('Ci sono già tutti.')
+})
+
 test("un'altra edizione e il cambio di nome restano della stessa misura", async ({ page }) => {
   await apriSerie(page, 'eco')
   await page.getByRole('button', { name: /^Volume 1:/ }).click()

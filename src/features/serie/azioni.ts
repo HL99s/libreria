@@ -34,7 +34,7 @@ export function aggiungiVolumi(id: string, voci: [number, string][], dove: 'ho' 
   const numeri = unici(voci.map(([n]) => n))
   const speciali = unici(voci.map(([, e]) => e)).filter((e) => e !== REGULAR)
   const [nome, fine] = numeri.length === 1 ? ['Volume', 'o'] : ['Volumi', 'i']
-  const fatto = dove === 'ho' ? `segnat${fine}` : `aggiunt${fine} a "Da comprare"`
+  const fatto = `aggiunt${fine}` + (dove === 'ho' ? '' : ' a "Da comprare"')
   const metti = dove === 'ho' ? compra : voglia
   return cambiaVolumi(
     id,

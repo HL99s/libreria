@@ -140,7 +140,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
               />
             </Input.Wrapper>
           )}
-          <TextInput label="Nella collezione dal" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
+          <TextInput label="Data di aggiunta" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
           <Textarea label="Note" rows={2} maxLength={500} {...testo('note')} />
           <Fondo>
             <Text role="alert" mb="xs" c="var(--rosso-testo)" hidden={!copertina.guasto}>

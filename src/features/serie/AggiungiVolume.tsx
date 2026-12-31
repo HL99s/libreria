@@ -41,8 +41,9 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const domanda = volume ? 'Dove la aggiungi?' : tanti ? 'Dove li aggiungi?' : 'Dove lo aggiungi?'
   const piuEdizioni = scelte.length > 1
 
+  /** Brevi: sul telefono stanno a destra di "Nome dell'edizione". */
   function avviso() {
-    if (primo > 0 && ultimo > 0 && ultimo < primo) return 'Il secondo numero è più piccolo del primo.'
+    if (primo > 0 && ultimo > 0 && ultimo < primo) return 'I numeri sono invertiti.'
     if (!voci.length) return ''
     if (!mancano.length)
       return volume
@@ -53,11 +54,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
           ? 'Hai già questi volumi.'
           : 'Hai già questo volume.'
     if (!nuove.length)
-      return tanti
-        ? 'Li hai già, o sono in "Da comprare".'
-        : piuEdizioni
-          ? 'Ci sono già tutte.'
-          : 'È già in "Da comprare".'
+      return tanti ? 'Ci sono già tutti.' : piuEdizioni ? 'Ci sono già tutte.' : 'È già in "Da comprare".'
     const altri = numeri.length - quanti
     return altri > 1 ? 'Gli altri ci sono già.' : altri ? "L'altro c'è già." : ''
   }
