@@ -49,9 +49,12 @@ type File = Partial<Record<Collezione, Archivio>>
 function leggi({ daFile }: Moduli['collezioni'], c: Collezione, testo: string | undefined, nome: string) {
   if (testo === undefined) return
   try {
-    const a = daFile(JSON.parse(testo), c)
+    const x = JSON.parse(testo)
+    if (x?.demo) throw new Ferma(`${nome} viene dalla demo: contiene dati inventati.`)
+    const a = daFile(x, c)
     if (a) return a
-  } catch {
+  } catch (e) {
+    if (e instanceof Ferma) throw e
     // sotto: stesso errore del file senza contenuto
   }
   throw new Ferma(`${nome} non contiene una collezione leggibile.`)

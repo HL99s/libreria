@@ -1,4 +1,5 @@
 // Rilegge una copia della collezione creata da `esporta.ts`. Solo senza GitHub: vedi `sostituisciTutto`.
+import { inDemo } from '../demo/barriera'
 import type { Archivio } from '../domain/collezioni'
 import { copertineDi } from '../domain/esportazione'
 import { daArchivi, FileNonValido, leggiArchivio, sostituisci } from '../domain/importazione'
@@ -42,6 +43,8 @@ export async function leggiCopia(f: File) {
       if (a) archivi.push(a)
     }
   }
+  if (!inDemo && archivi.some((a) => a.demo))
+    throw new FileNonValido('Questo file viene dalla demo: contiene dati inventati e si importa solo lì.')
   const { dati, presenti } = daArchivi(archivi)
   if (!presenti.length) throw new FileNonValido("In questo file non c'è una collezione esportata da Libreria.")
   const usate = new Set(copertineDi(dati).map(([, c]) => c))

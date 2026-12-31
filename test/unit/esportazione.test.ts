@@ -19,6 +19,11 @@ describe('esportazione', () => {
     expect(JSON.parse(f['dati/manga.json'])).toEqual({ versione: 1, serie: dati.serie })
     expect(JSON.parse(f['dati/funko.json'])).toEqual({ versione: 1, oggetti: dati.oggetti })
   })
+  it('i file della demo sono segnati, quelli veri no', () => {
+    const segnati = (demo?: boolean) => fileDati(dati, demo).map(([, t]) => JSON.parse(t).demo)
+    expect(segnati(true)).toEqual([true, true])
+    expect(segnati()).toEqual([undefined, undefined])
+  })
   it('solo le foto in uso', () => {
     expect(copertineDi(dati)).toEqual([
       ['manga', 'a.jpg'],

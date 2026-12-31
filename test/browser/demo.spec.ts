@@ -106,6 +106,36 @@ testConProfilo('la demo non tocca nulla di vero', async ({ page, context, github
   expect(await d.evaluate(() => Object.keys(sessionStorage).filter((k) => !k.startsWith('react-router')))).toEqual([])
 })
 
+test('una copia esportata dalla demo si importa solo lì, anche con un altro nome', async ({ page }) => {
+  await page.goto('/?demo')
+  await vista(page, 'Impostazioni')
+  await page.evaluate(() => (navigator.canShare = () => false))
+  await page.getByRole('button', { name: 'Esporta la collezione' }).click()
+  const scaricato = page.waitForEvent('download')
+  await page.getByRole('dialog').getByRole('button', { name: 'Esporta', exact: true }).click()
+  const file = test.info().outputPath('libreria-2026-12-31.zip')
+  await (await scaricato).saveAs(file)
+
+  const f = page.getByRole('dialog', { name: 'Importa una copia' })
+  async function scegli() {
+    await page.getByRole('button', { name: 'Importa una copia' }).click()
+    await f.locator('input[type=file]').setInputFiles(file)
+  }
+  await page.goto('/')
+  await scegli()
+  await expect(f.getByRole('status')).toContainText('viene dalla demo')
+  await expect(f.getByRole('button', { name: 'Importa', exact: true })).toHaveCount(0)
+
+  await page.goto('/?demo')
+  await vista(page, 'Impostazioni')
+  await page.getByRole('button', { name: /^Scollega/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Scollega', exact: true }).click()
+  await scegli()
+  await f.getByRole('button', { name: 'Importa', exact: true }).click()
+  await vista(page, 'Collezione')
+  await expect(schede(page)).toHaveCount(7)
+})
+
 test('dalla demo il browser blocca GitHub anche per vie non previste', async ({ browser }) => {
   // non la pagina della prova, che considera un errore ogni blocco
   const c = await browser.newContext({ serviceWorkers: 'block' })

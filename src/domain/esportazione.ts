@@ -15,8 +15,9 @@ export const copertineDi = (d: Dati): [Collezione, string][] =>
 /**
  * I file dei dati come su GitHub, eliminati compresi, così una copia esportata si può usare con `npm run ripristina`.
  * Una collezione vuota non ha il suo file: da uno vuoto il ripristino la eliminerebbe tutta.
+ * Quelli della demo sono segnati, così non si possono importare né ripristinare nella collezione vera.
  */
-export const fileDati = (d: Dati): [string, string][] =>
+export const fileDati = (d: Dati, demo = false): [string, string][] =>
   NOMI_COLLEZIONI.map((c) => [COLLEZIONI[c].file, parte(d, c)] as const)
     .filter(([, p]) => codici(p).length)
-    .map(([nome, p]) => [nome, testo(p) + '\n'])
+    .map(([nome, p]) => [nome, testo(demo ? { ...p, demo } : p) + '\n'])

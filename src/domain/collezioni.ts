@@ -15,7 +15,12 @@ export const NOMI_COLLEZIONI = Object.keys(COLLEZIONI) as Collezione[]
 export const diSerie = (c: Collezione): c is Tipo => c === 'manga' || c === 'novel'
 
 /** Ciò che c'è in un file: `serie` o `oggetti`. */
-export type Archivio = Pick<Dati, 'versione'> & { serie?: Record<string, Serie>; oggetti?: Record<string, Oggetto> }
+export type Archivio = Pick<Dati, 'versione'> & {
+  serie?: Record<string, Serie>
+  oggetti?: Record<string, Oggetto>
+  /** Esportato dalla demo: non deve entrare nella collezione vera. */
+  demo?: true
+}
 
 const scegli = <T>(voci: Record<string, T> = {}, vale: (v: T) => boolean) =>
   Object.fromEntries(Object.entries(voci).filter(([, v]) => vale(v)))

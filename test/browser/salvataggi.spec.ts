@@ -27,6 +27,27 @@ test('una copia con la disposizione vecchia dà errore, non sembra uguale', () =
   expect(r.status).toBe(1)
 })
 
+test('una copia della demo non si ripristina', () => {
+  const info = test.info()
+  test.skip(info.project.name !== 'pc', 'non usa il browser')
+  const dati = info.outputPath('github')
+  const copia = info.outputPath('copia')
+  for (const c of [dati, copia]) mkdirSync(join(c, 'dati'), { recursive: true })
+  writeFileSync(join(dati, 'dati', 'manga.json'), '{"versione":1,"serie":{}}')
+  writeFileSync(join(copia, 'dati', 'manga.json'), '{"versione":1,"serie":{},"demo":true}')
+  const git = (...a: string[]) => execFileSync('git', ['-C', dati, ...a])
+  git('init', '-q')
+  git('add', '.')
+  git('-c', 'user.name=prova', '-c', 'user.email=prova@example.com', 'commit', '-qm', 'Prova')
+
+  const r = spawnSync(process.execPath, ['scripts/salvataggi.ts', 'ripristina', join(copia, 'dati', 'manga.json')], {
+    encoding: 'utf8',
+    env: { ...process.env, LIBRERIA_DATI: dati },
+  })
+  expect(r.stderr).toContain('viene dalla demo')
+  expect(r.status).toBe(1)
+})
+
 test('una copia nuova toglie solo quelle che comprende già', () => {
   const info = test.info()
   test.skip(info.project.name !== 'pc', 'non usa il browser')

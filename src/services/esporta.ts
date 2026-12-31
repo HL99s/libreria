@@ -14,7 +14,7 @@ export interface Copia {
 /** Le foto già sul dispositivo non si riscaricano. `avanza` riceve quante ne sono passate. */
 export async function preparaCopia(d: Dati, foto: boolean, avanza: (n: number) => void, fermo: AbortSignal) {
   const adesso = new Date()
-  const file: FileZip[] = fileDati(d).map(([nome, t]) => [nome, new TextEncoder().encode(t)])
+  const file: FileZip[] = fileDati(d, inDemo).map(([nome, t]) => [nome, new TextEncoder().encode(t)])
   const coda = foto ? copertineDi(d) : []
   let mancanti = 0
   let fatte = 0
