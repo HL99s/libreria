@@ -26,10 +26,12 @@
   --spento: #7d8694; /* bordi e fondi di ciò che non è attivo, nei due temi */
   --speciale: #7443d1; /* edizioni speciali; il verde è la regular */
   --alto: env(safe-area-inset-top);
+  /* con l'iPhone in orizzontale: la tacca da un lato, e lo stesso spazio dall'altro */
+  --sinistra: env(safe-area-inset-left); --destra: env(safe-area-inset-right);
   /* da qui iniziano i titoli: nell'app installata iOS sfuma anche un po' sotto l'ora; nel browser è zero */
   --sopra: calc(var(--alto) + min(var(--alto), 16px));
   --barra-telefono: calc(60px + env(safe-area-inset-bottom));
-  --barra-pc: 208px;
+  --barra-pc: calc(208px + var(--sinistra));
   --filtro: 11px; /* sul telefono i filtri sono alti 44px, sul PC quanto i campi accanto */
 }
 @media (min-width: 800px) { :root { --filtro: 6px; } }

@@ -49,3 +49,36 @@ test('"Collezione" resta accesa aprendo una serie', async ({ page }) => {
   await vista(page, 'Riepilogo')
   await expect(voce).not.toHaveAttribute('aria-current')
 })
+
+// Lo spazio della tacca nel browser è zero: qui si imposta quello di un iPhone 13 girato.
+test("con l'iPhone in orizzontale niente finisce sotto la tacca", async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'il PC non ha la tacca')
+  const tacca = 47
+  await apri(page)
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.evaluate((n) => {
+    for (const lato of ['--sinistra', '--destra']) document.documentElement.style.setProperty(lato, `${n}px`)
+  }, tacca)
+  const barra = page.getByRole('navigation')
+  for (const nome of ['Collezione', 'Da comprare', 'Riepilogo', 'Cronologia', 'Impostazioni']) {
+    await barra.getByRole('link', { name: nome, exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: nome })).toBeVisible()
+    const lati = await page.evaluate(() => {
+      const r = [...document.querySelectorAll('nav a, main *')]
+        .map((e) => e.getBoundingClientRect())
+        .filter((x) => x.width)
+      const bordo = document.querySelector('nav')!.getBoundingClientRect().right
+      const pagina = document.querySelector('h1')!.getBoundingClientRect().left
+      return [Math.min(...r.map((x) => x.left)), innerWidth - Math.max(...r.map((x) => x.right)), pagina - bordo]
+    })
+    expect.soft(lati[0], `${nome}: a sinistra`).toBeGreaterThanOrEqual(tacca)
+    expect.soft(lati[1], `${nome}: a destra`).toBeGreaterThanOrEqual(tacca)
+    expect.soft(lati[2], `${nome}: accanto alla barra`).toBeGreaterThan(0)
+  }
+  await barra.getByRole('link', { name: 'Collezione', exact: true }).click()
+  const situazione = page.getByRole('radiogroup', { name: 'Situazione' })
+  expect(await situazione.evaluate((e) => e.scrollWidth - e.clientWidth), 'scelta tagliata').toBeLessThanOrEqual(0)
+  // la barra è più alta dello schermo? si scorre, e la scritta in fondo si raggiunge
+  await page.locator('#stato').scrollIntoViewIfNeeded()
+  await expect(page.locator('#stato')).toBeInViewport({ ratio: 1 })
+})

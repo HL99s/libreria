@@ -6,4 +6,4 @@
 /* sul telefono un testo lungo va a capo: "Annulla" deve restare intero */
 .messaggio span { min-width: 0; overflow-wrap: anywhere; }
 .messaggio > button { flex-shrink: 0; }
-@media (min-width: 800px) { .posto { left: var(--barra-pc); bottom: 24px; } }
+@media (min-width: 800px) { .posto { left: var(--barra-pc); right: calc(12px + var(--destra)); bottom: 24px; } }

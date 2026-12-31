@@ -9,7 +9,7 @@
 .nota { display: block; font-size: 13px; color: var(--tenue); }
 .vuoto { text-align: center; display: grid; justify-items: center; gap: 12px; padding: 12vh 0; }
 @media (hover: hover) { .serie:hover > :first-child { transform: translateY(-4px); } }
-@media (min-width: 800px) { .griglia { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 28px 20px; } .titolo { font-size: 15px; } }
+@media (min-width: 800px) { .griglia { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 28px 20px; } .titolo { font-size: 15px; } }
 .scelta { max-width: 560px; margin-bottom: 14px; }
 .scelta label { padding-inline: 2px; }
 .filtri { display: grid; grid-template-columns: 1fr auto; gap: 10px; }

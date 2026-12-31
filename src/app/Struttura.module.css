@@ -28,7 +28,7 @@
 
 @media (min-width: 800px) {
   .barra {
-    overflow-y: auto; inset: 0 auto 0 0; width: var(--barra-pc); height: auto; padding: 24px 12px; display: flex; flex-direction: column; gap: 4px;
+    overflow-y: auto; inset: 0 auto 0 0; width: var(--barra-pc); height: auto; padding: 24px 12px 24px calc(12px + var(--sinistra)); display: flex; flex-direction: column; gap: 4px;
     border-top: 0; border-right: 1px solid var(--linea);
   }
   .nome { display: block; padding: 0 12px 20px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
@@ -42,5 +42,5 @@
   .stato[data-errore='rete'] { color: var(--comprare); }
   .senzaRete { display: none; }
   .struttura { padding-left: var(--barra-pc); }
-  .pagina { padding: 28px 32px 64px; }
+  .pagina { padding: 28px calc(32px + var(--destra)) 64px 32px; }
 }
