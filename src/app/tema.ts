@@ -54,11 +54,15 @@ export const tema = createTheme({
   components: {
     // abbastanza grandi per le dita
     ...Object.fromEntries(
-      Object.entries({ Button, Checkbox, NativeSelect, NumberInput, Switch, Textarea, TextInput }).map(([nome, c]) => [
+      Object.entries({ Button, Checkbox, NativeSelect, NumberInput, Switch, Textarea }).map(([nome, c]) => [
         nome,
         c.extend({ defaultProps: { size: 'md' } }),
       ]),
     ),
+    // la spiegazione sta sotto la casella; l'errore, che compare e sparisce, per ultimo
+    TextInput: TextInput.extend({
+      defaultProps: { size: 'md', inputWrapperOrder: ['label', 'input', 'description', 'error'] },
+    }),
     Chip: Chip.extend({ styles: { label: { height: 44 } } }),
     SegmentedControl: SegmentedControl.extend({ styles: { label: { paddingBlock: 'var(--filtro)' } } }),
     // il blocco dello scorrimento inserisce un <style>, vietato dalla CSP: lo fa tema.css

@@ -202,3 +202,23 @@ test("chiudendo una finestra la tastiera riparte dal pulsante che l'aveva aperta
   await expect(nome).toBeHidden()
   await expect(volume).toBeFocused()
 })
+
+test('nei moduli le spiegazioni stanno sotto la casella, non dentro', async ({ page }) => {
+  const controlla = async (f: Locator, campo: string, spiegazione: string) => {
+    await misura(f)
+    await expect(f.locator('[placeholder]:not([placeholder=""])')).toHaveCount(0)
+    const casella = (await f.getByLabel(campo, { exact: true }).boundingBox())!
+    const testo = (await f.getByText(spiegazione).boundingBox())!
+    expect(testo.y, campo).toBeGreaterThanOrEqual(casella.y + casella.height)
+  }
+  await controlla(await modificaSerie(page, 'eco'), 'Altri titoli', 'Servono solo a trovarla con la ricerca.')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Aggiungi un volume o un extra' }).click()
+  const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
+  await f.getByRole('radiogroup', { name: 'Cosa aggiungi?' }).getByText('Extra').click()
+  await controlla(f, "Nome dell'extra", 'Ad esempio un fanbook.')
+  await page.keyboard.press('Escape')
+  await collezioneAperta(page, 'Funko Pop')
+  await page.getByRole('button', { name: 'Aggiungi Funko' }).click()
+  await controlla(page.getByRole('dialog', { name: 'Aggiungi Funko' }), 'Edizione', 'Vuota se è una regular.')
+})

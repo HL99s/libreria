@@ -13,9 +13,8 @@ export const PAROLE = {
     tanti: 'Funko Pop',
     aggiungi: 'Aggiungi Funko',
     gruppo: 'Serie',
-    esempio: 'es. One Piece',
   },
-  lego: { uno: 'set', tanti: 'set', aggiungi: 'Aggiungi set', gruppo: 'Tema', esempio: 'es. Star Wars' },
+  lego: { uno: 'set', tanti: 'set', aggiungi: 'Aggiungi set', gruppo: 'Tema' },
 }
 
 const perNome = (a: Oggetto, b: Oggetto) =>

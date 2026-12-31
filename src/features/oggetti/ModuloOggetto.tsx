@@ -101,16 +101,10 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
                 onChange={(e) => metti({ pezzi: e.currentTarget.value.replace(/\D/g, '').slice(0, 6) })}
               />
             ) : (
-              <TextInput label="Edizione" placeholder="es. Chase" maxLength={60} {...testo('edizione')} />
+              <TextInput label="Edizione" description="Vuota se è una regular." maxLength={60} {...testo('edizione')} />
             )}
           </Group>
-          <TextInput
-            label={parole.gruppo}
-            placeholder={parole.esempio}
-            maxLength={60}
-            list="gruppi"
-            {...testo('gruppo')}
-          />
+          <TextInput label={parole.gruppo} maxLength={60} list="gruppi" {...testo('gruppo')} />
           <datalist id="gruppi">
             {gruppi(voci).map((g) => (
               <option key={g} value={g} />

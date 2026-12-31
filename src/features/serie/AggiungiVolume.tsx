@@ -102,7 +102,6 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
                 <TextInput
                   className={edizione === ALTRA ? undefined : stile.nascosto}
                   label="Nome dell'edizione"
-                  placeholder="es. Variant Natale"
                   autoComplete="off"
                   value={altra}
                   onChange={(e) => setAltra(e.currentTarget.value)}
@@ -131,8 +130,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
               <div className={`${stile.parte} ${extraAperto ? '' : stile.nascosto}`}>
                 <TextInput
                   label="Nome dell'extra"
-                  description="Ciò che non è un volume numerato. Più di uno: separali con una virgola."
-                  placeholder="es. Fanbook, Artbook"
+                  description="Ad esempio un fanbook. Più di uno: separali con una virgola."
                   autoComplete="off"
                   value={extra}
                   error={extraDoppi.length > 0 && `Hai già: ${extraDoppi.join(', ')}.`}

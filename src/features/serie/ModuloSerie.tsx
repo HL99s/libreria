@@ -134,7 +134,6 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
           <TextInput
             label="Altri titoli"
             description="Servono solo a trovarla con la ricerca."
-            placeholder="es. Attack on Titan"
             maxLength={200}
             {...testo('altri')}
           />
