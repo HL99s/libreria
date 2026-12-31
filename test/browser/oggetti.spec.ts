@@ -249,7 +249,8 @@ test.describe('con una collezione', () => {
   test('si segna come comprato anche dalla sua pagina, e si può annullare', async ({ page, github }) => {
     await vista(page, 'Da comprare')
     await page.getByRole('link', { name: 'Cuoco' }).click()
-    const comprato = page.getByRole('main').getByRole('button', { name: 'Segna come comprato' })
+    // esatto: nell'elenco da cui si arriva i pulsanti dicono anche di quale pezzo
+    const comprato = page.getByRole('main').getByRole('button', { name: 'Segna come comprato', exact: true })
     await comprato.click()
     await expect(comprato).toHaveCount(0)
     await expect(page.locator('main dl')).toContainText('Nella collezione dal')
