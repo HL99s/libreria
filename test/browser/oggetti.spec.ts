@@ -10,7 +10,7 @@ import {
   test,
   vista,
 } from './base'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 const voci = (page: Page) => page.getByRole('list', { name: 'Oggetti' }).getByRole('listitem')
 const inFile = (testo: string) => Object.values(JSON.parse(testo).oggetti) as { nome: string }[]
@@ -97,6 +97,9 @@ test.describe('con una collezione', () => {
     await f.getByLabel('Pezzi').fill('250')
     await f.getByRole('button', { name: 'Aggiungi', exact: true }).click()
     await expect(f).toBeHidden()
+    // si apre la sua pagina, così si vede com'è entrato
+    await expect(page.getByRole('heading', { level: 1, name: 'Molo' })).toBeVisible()
+    await page.getByRole('button', { name: 'Indietro' }).click()
     await expect(voci(page)).toHaveCount(3)
 
     await voci(page).filter({ hasText: 'Molo' }).getByRole('link').click()
@@ -191,5 +194,105 @@ test.describe('con una collezione', () => {
     await f.getByRole('button', { name: 'Salva' }).click()
     await expect(f).toContainText('Scrivi il nome.')
     expect(await f.boundingBox()).toEqual(prima)
+  })
+
+  test('si segna come comprato anche dalla sua pagina, e si può annullare', async ({ page, github }) => {
+    await vista(page, 'Da comprare')
+    await page.getByRole('link', { name: 'Cuoco' }).click()
+    const comprato = page.getByRole('main').getByRole('button', { name: 'Comprato', exact: true })
+    await comprato.click()
+    await expect(comprato).toHaveCount(0)
+    await expect(page.locator('main dl')).toContainText('Nella collezione dal')
+    await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
+    await expect(comprato).toBeVisible()
+    await comprato.click()
+    await sincronizzata(page)
+    expect(github.dati.oggetti!.cuoco).not.toHaveProperty('cercato')
+  })
+
+  test('"Annulla" resta intero anche con un nome lungo', async ({ page, github }) => {
+    github.altroDispositivo((d) => {
+      d.oggetti!.bardo = { ...d.oggetti!.bardo, nome: 'Bardo errante con liuto e mantello da viaggio', t: Date.now() }
+    })
+    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await collezioneAperta(page, 'Funko Pop')
+    await voci(page)
+      .getByRole('link', { name: /Bardo errante/ })
+      .click()
+    await page.getByRole('button', { name: 'Modifica' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Elimina' }).click()
+    const annulla = messaggio(page).getByRole('button', { name: 'Annulla' })
+    await expect(annulla).toBeVisible()
+    // la scritta, quando non ci sta, è tagliata dal suo contenitore
+    const taglio = await annulla.getByText('Annulla').evaluate((e) => e.scrollWidth - e.clientWidth)
+    expect(taglio).toBeLessThanOrEqual(0)
+  })
+
+  test('i dati si leggono anche in una finestra stretta', async ({ page }) => {
+    await page.goto('/#/oggetto/bardo')
+    for (const width of [800, 852, 950]) {
+      await page.setViewportSize({ width, height: 600 })
+      const largo = await page
+        .locator('main dd')
+        .first()
+        .evaluate((e) => e.clientWidth)
+      expect.soft(largo, `${width}`).toBeGreaterThan(110)
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    }
+  })
+
+  test("da comprare: un'edizione dal nome lungo non allarga la pagina, e il messaggio non copre l'ultimo", async ({
+    page,
+    github,
+  }) => {
+    github.altroDispositivo((d) => {
+      d.serie.eco.cerca!['3|Limited con cofanetto, cartoline e segnalibro'] = [1, Date.now()]
+    })
+    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await vista(page, 'Da comprare')
+    const lungo = page.getByRole('button', { name: /volume 3 Limited con cofanetto/ })
+    await expect(lungo).toBeVisible()
+    if (page.viewportSize()!.width < 800) await page.setViewportSize({ width: 360, height: 700 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(0)
+    await lungo.click()
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    const ultimo = (await page.getByRole('button', { name: /comprato: Cuoco/ }).boundingBox())!
+    const avviso = (await messaggio(page).locator('> div').boundingBox())!
+    expect(ultimo.y + ultimo.height).toBeLessThanOrEqual(avviso.y)
+  })
+
+  test('errori, interruttori e caselle si distinguono dallo sfondo nei due temi', async ({ page }) => {
+    const contrasto = (l: Locator, quale: 'color' | 'backgroundColor' | 'borderTopColor') =>
+      l.evaluate((e, k) => {
+        const luce = (c: string) =>
+          c
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map((x) => +x / 255)
+            .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+            .reduce((t, x, i) => t + x * [0.2126, 0.7152, 0.0722][i], 0)
+        let dietro = e.parentElement
+        while (dietro && getComputedStyle(dietro).backgroundColor.endsWith(', 0)')) dietro = dietro.parentElement
+        const [a, b] = [getComputedStyle(e)[k], getComputedStyle(dietro!).backgroundColor].map(luce)
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      }, quale)
+    for (const tema of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
+      const interruttore = page.getByRole('switch', { name: 'Sto completando' }).locator('+ *')
+      await page.goto('/#/serie/alba')
+      expect.soft(await contrasto(interruttore, 'backgroundColor'), 'interruttore ' + tema).toBeGreaterThan(3)
+      await page.goto('/#/')
+      await page.getByRole('button', { name: 'Filtri' }).click()
+      const casella = page.getByRole('checkbox', { name: 'Solo con un volume' })
+      expect.soft(await contrasto(casella, 'borderTopColor'), 'casella ' + tema).toBeGreaterThan(3)
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Aggiungi serie' }).click()
+      await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
+      const errore = page.getByText('Scrivi il titolo.')
+      expect.soft(await contrasto(errore, 'color'), 'errore ' + tema).toBeGreaterThan(4.5)
+      await page.keyboard.press('Escape')
+    }
   })
 })

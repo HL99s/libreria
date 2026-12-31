@@ -14,15 +14,16 @@
 :root[data-mantine-color-scheme='light'] {
   --fondo: #eceff3; --piano: #ffffff; --inchiostro: #14171c; --tenue: #59616e; --linea: #cfd5dd;
   --comprare: #a34a00; --verde-testo: #0f744b; --rosso-testo: #c22525; --speciale-testo: #6a3cc4; --extra: #1f5fae;
-  --mantine-color-body: var(--piano); --mantine-color-dimmed: var(--tenue); --mantine-color-placeholder: var(--tenue);
+  --mantine-color-body: var(--piano); --mantine-color-dimmed: var(--tenue); --mantine-color-placeholder: var(--tenue); --mantine-color-error: var(--rosso-testo);
 }
 :root[data-mantine-color-scheme='dark'] {
   --fondo: #121418; --piano: #1d2026; --inchiostro: #f1f3f6; --tenue: #a4acb9; --linea: #373c46;
   --comprare: #ffb066; --verde-testo: #6bc09b; --rosso-testo: #ff9d9d; --speciale-testo: #bda5f7; --extra: #8fbef5;
-  --mantine-color-body: var(--piano); --mantine-color-dimmed: var(--tenue); --mantine-color-placeholder: var(--tenue);
+  --mantine-color-body: var(--piano); --mantine-color-dimmed: var(--tenue); --mantine-color-placeholder: var(--tenue); --mantine-color-error: var(--rosso-testo);
 }
 :root {
   --fascetta: #fbfbf8; --su-fascetta: #14171c; /* la fascetta di carta è chiara anche col tema scuro */
+  --spento: #7d8694; /* bordi e fondi di ciò che non è attivo, nei due temi */
   --speciale: #7443d1; /* edizioni speciali; il verde è la regular */
   --alto: env(safe-area-inset-top);
   /* da qui iniziano i titoli: nell'app installata iOS sfuma anche un po' sotto l'ora; nel browser è zero */
@@ -32,6 +33,9 @@
   --filtro: 11px; /* sul telefono i filtri sono alti 44px, sul PC quanto i campi accanto */
 }
 @media (min-width: 800px) { :root { --filtro: 6px; } }
+/* i grigi di Mantine quasi non si vedono: un interruttore spento sembrerebbe disattivato */
+.mantine-Switch-input:not(:checked, :disabled) + .mantine-Switch-track { background-color: var(--spento); }
+.mantine-Checkbox-input:not(:checked, :disabled) { border-color: var(--spento); }
 html { color-scheme: light dark; }
 /* solo nell'app installata: si scorre ma non si ingrandisce con due dita. Nel browser lo zoom resta. Vedi anche zoom.ts */
 @media (display-mode: standalone) { html { touch-action: pan-x pan-y; } }

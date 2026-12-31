@@ -1,6 +1,11 @@
 .pagina { max-width: 820px; }
 .mese { padding: 20px 0; border-top: 1px solid var(--linea); }
-.testata { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+/* il mese resta in alto finché si scorrono i suoi giorni, che non riportano l'anno. Nell'app installata l'ombra copre lo
+   spazio sotto l'ora, dove altrimenti si vedrebbero passare le righe; nel browser è zero */
+.testata {
+  position: sticky; z-index: 1; top: var(--sopra); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+  margin: 0 -8px; padding: 8px; background: var(--fondo); box-shadow: 0 calc(var(--alto) - var(--sopra)) 0 var(--fondo);
+}
 .testata span { color: var(--tenue); font-size: 15px; font-variant-numeric: tabular-nums; }
 .nome::first-letter { text-transform: uppercase; }
 .giorno h3 { margin: 16px 0 4px; color: var(--tenue); font-size: 14px; font-weight: 600; }

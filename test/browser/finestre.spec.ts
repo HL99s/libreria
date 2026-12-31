@@ -147,3 +147,23 @@ test("nell'app installata l'intestazione non copre il primo campo", async ({ pag
   await collezioneAperta(page, 'Funko Pop')
   await controlla('Aggiungi Funko', 'Nome')
 })
+
+test('un errore nel primo campo si vede anche con il modulo scorso in basso', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 })
+  for (const [collezione, finestra, campo, testo, errore] of [
+    ['Manga', 'Aggiungi serie', 'Titolo', 'bosco', 'Questa serie è già nella collezione.'],
+    ['LEGO', 'Aggiungi set', 'Nome', '', 'Scrivi il nome.'],
+  ]) {
+    await collezioneAperta(page, collezione)
+    await page.getByRole('button', { name: finestra }).click()
+    const f = page.getByRole('dialog', { name: finestra })
+    await misura(f)
+    await f.getByLabel(campo, { exact: true }).fill(testo)
+    await f.evaluate((e) => e.scrollTo(0, e.scrollHeight))
+    await expect(f.getByLabel(campo, { exact: true })).not.toBeInViewport()
+    await f.getByRole('button', { name: 'Aggiungi', exact: true }).click()
+    await expect(f.getByText(errore)).toBeInViewport({ ratio: 1 })
+    await expect(f.getByLabel(campo, { exact: true })).toBeFocused()
+    await page.reload()
+  }
+})

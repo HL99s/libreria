@@ -23,8 +23,8 @@ export function PaginaRiepilogo() {
         Riepilogo
       </Title>
       <dl className={`${stile.dati} ${stile.collezioni}`} aria-label="Collezioni">
-        <Dato n={volumi('manga')} testo="volumi manga" />
-        <Dato n={volumi('novel')} testo="volumi light novel" />
+        <Dato n={volumi('manga')} testo="volumi manga" uno="volume manga" />
+        <Dato n={volumi('novel')} testo="volumi light novel" uno="volume light novel" />
         <Dato n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
         <Dato n={pezzi('lego')} testo="set LEGO" />
       </dl>
@@ -33,11 +33,11 @@ export function PaginaRiepilogo() {
       </Title>
       <dl className={stile.dati} aria-label="Manga e light novel">
         <Dato n={r.serie} testo="serie" />
-        <Dato n={r.volumi} testo="volumi diversi" />
-        <Dato n={r.copie} testo="copie in tutto" />
-        <Dato n={r.speciali} testo="edizioni speciali" />
-        <Dato n={r.complete} testo="serie complete" />
-        <Dato n={r.comprare} testo="volumi da comprare" />
+        <Dato n={r.volumi} testo="volumi diversi" uno="volume" />
+        <Dato n={r.copie} testo="copie in tutto" uno="copia in tutto" />
+        <Dato n={r.speciali} testo="edizioni speciali" uno="edizione speciale" />
+        <Dato n={r.complete} testo="serie complete" uno="serie completa" />
+        <Dato n={r.comprare} testo="volumi da comprare" uno="volume da comprare" />
       </dl>
       <div className={stile.sezioni}>
         <Barre titolo="Copie per edizione" righe={r.edizioni} />
@@ -50,10 +50,11 @@ export function PaginaRiepilogo() {
   )
 }
 
-function Dato({ n, testo }: { n: number; testo: string }) {
+/** `uno` se con 1 la scritta cambia. */
+function Dato({ n, testo, uno = testo }: { n: number; testo: string; uno?: string }) {
   return (
     <div>
-      <dt>{testo}</dt>
+      <dt>{n === 1 ? uno : testo}</dt>
       <dd>{numero(n)}</dd>
     </div>
   )

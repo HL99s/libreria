@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Button, Group, Input, SegmentedControl, Stack, Text, Textarea, TextInput } from '@mantine/core'
+import { tornaAlCampo } from '../../shared/campo'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { useOggetti } from '../../shared/collezione'
 import { Conferma } from '../../shared/Conferma'
@@ -17,11 +18,12 @@ interface Props {
   id: string | null
   tipo: TipoOggetto
   chiudi: () => void
+  suCreato?: (id: string) => void
   suElimina?: () => void
 }
 
 /** Dati di un Funko Pop o di un set LEGO, nuovo o da cambiare. */
-export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
+export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) {
   const parole = PAROLE[tipo]
   const voci = useOggetti(tipo)
   // su iPhone il fuoco all'apertura fa scorrere il modulo e nasconde il nome del campo
@@ -31,6 +33,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
   const [iniziali] = useState<CampiOggetto>(() => ({ ...campiOggetto(aperto), ...(!aperto && { aggiunta: oggi() }) }))
   const [campi, setCampi] = useState(iniziali)
   const [errore, setErrore] = useState('')
+  const campoNome = useRef<HTMLInputElement>(null)
   const [uscita, setUscita] = useState(false)
   const copertina = useSceltaCopertina()
 
@@ -45,16 +48,21 @@ export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
   })
   const cambiato = copertina.cambiata || Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiOggetto])
 
+  function sbagliato(testo: string) {
+    setErrore(testo)
+    tornaAlCampo(campoNome.current)
+  }
+
   async function salva(e: FormEvent) {
     e.preventDefault()
     if (copertina.occupata) return
     const puliti = { ...campi, nome: campi.nome.trim(), numero: campi.numero.replace(/^\s*#\s*/, '').trim() }
-    if (!puliti.nome) return setErrore('Scrivi il nome.')
+    if (!puliti.nome) return sbagliato('Scrivi il nome.')
     const gia = uguale(
       voci.filter(([k]) => k !== id),
       { ...puliti, edizione: puliti.edizione.trim() },
     )
-    if (gia) return setErrore(gia[1].cercato ? 'È già tra quelli da comprare.' : 'È già nella collezione.')
+    if (gia) return sbagliato(gia[1].cercato ? 'È già tra quelli da comprare.' : 'È già nella collezione.')
     const codice = id ?? nuovoId()
     const cop = await copertina.invia(tipo, puliti.nome + ' ' + puliti.numero)
     if (cop === false) return
@@ -62,6 +70,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
     if (puliti.cercato) puliti.aggiunta = ''
     cambiaOggetto(codice, (o) => salvaOggetto(o, tipo, puliti, cop, aperto))
     chiudi()
+    if (!id) suCreato?.(codice)
   }
 
   return (
@@ -74,6 +83,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suElimina }: Props) {
       <form onSubmit={salva}>
         <Stack>
           <TextInput
+            ref={campoNome}
             label="Nome"
             data-autofocus={(pc && !id) || undefined}
             maxLength={120}

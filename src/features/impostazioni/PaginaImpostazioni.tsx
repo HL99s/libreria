@@ -1,15 +1,15 @@
 import { useState, type ReactNode } from 'react'
 import { Button, SegmentedControl, Text, Title, useMantineColorScheme, type MantineColorScheme } from '@mantine/core'
-import { useEsci } from '../../shared/esci'
+import { Link } from 'react-router'
 import { useDeposito } from '../../services/deposito'
 import { collegato } from '../../services/dispositivo'
-import { chiaveDaRifare, sincronizza, stato } from '../../services/sincronizza'
+import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
 import stile from './PaginaImpostazioni.module.css'
 import { Scollega } from './Scollega'
 
 export function PaginaImpostazioni() {
   const scritta = useDeposito(stato)
-  const esci = useEsci()
+  const guasto = useDeposito(problema) === scritta && !!scritta
   // senza keepTransitions inserirebbe un <style>, che la CSP blocca
   const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true })
   const [scollega, setScollega] = useState(false)
@@ -23,18 +23,26 @@ export function PaginaImpostazioni() {
         titolo="Sincronizzazione"
         testo={
           collegato()
-            ? 'La collezione è salvata su questo dispositivo e su GitHub.'
+            ? guasto
+              ? 'La collezione è salvata su questo dispositivo. La copia su GitHub potrebbe non essere aggiornata.'
+              : 'La collezione è salvata su questo dispositivo e su GitHub.'
             : 'La collezione è solo su questo dispositivo. Collega GitHub per averla anche su altri dispositivi.'
         }
       >
         {collegato() && (
-          <Text role="status" fw={600}>
+          <Text
+            role="status"
+            fw={600}
+            c={guasto ? (SENZA_RETE.test(scritta) ? 'var(--comprare)' : 'var(--rosso-testo)') : undefined}
+          >
             {scritta}
           </Text>
         )}
         {/* con una chiave da rifare, riprovare non serve */}
         {chiaveDaRifare() ? (
-          <Button onClick={esci}>{collegato() ? 'Inserisci una nuova chiave' : 'Collega GitHub'}</Button>
+          <Button component={Link} to="/chiave">
+            {collegato() ? 'Inserisci una nuova chiave' : 'Collega GitHub'}
+          </Button>
         ) : (
           <Button variant="default" onClick={sincronizza}>
             Sincronizza ora

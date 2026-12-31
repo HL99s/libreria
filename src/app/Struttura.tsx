@@ -1,5 +1,12 @@
 import { Button } from '@mantine/core'
-import { IconBooks, IconChartBar, IconHistory, IconSettings, IconShoppingBag } from '@tabler/icons-react'
+import {
+  IconAlertTriangle,
+  IconBooks,
+  IconChartBar,
+  IconHistory,
+  IconSettings,
+  IconShoppingBag,
+} from '@tabler/icons-react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useIndietro } from '../shared/indietro'
 import { usePc } from '../shared/schermo'
@@ -29,8 +36,12 @@ export function Struttura() {
   const scritta = useDeposito(stato)
   const errore = useDeposito(problema)
   const senzaRete = SENZA_RETE.test(errore)
+  // mentre si ritenta la scritta torna normale
+  const guasto = errore && scritta === errore ? (senzaRete ? 'rete' : 'grave') : undefined
   const collezione = useDeposito(ultimaCollezione)
   const { pathname } = useLocation()
+  // una serie o un oggetto fanno parte della collezione, anche se la pagina è un'altra
+  const dettaglio = /^\/(serie|oggetto)\//.test(pathname)
   const inCollezione = Object.values(COLLEZIONI).some((c) => c.a === pathname)
   useSincronizzazione(useDeposito(dati), scritta, pathname)
   useIndietro()
@@ -44,7 +55,9 @@ export function Struttura() {
           <Link
             key={a}
             to={a === '/' ? collezione : a}
-            aria-current={(a === '/' ? inCollezione : a === pathname) ? 'page' : undefined}
+            aria-current={
+              (a === '/' ? inCollezione : a === pathname) ? 'page' : a === '/' && dettaglio ? 'true' : undefined
+            }
             className={stile.voce}
           >
             <Icona size={22} stroke={1.8} aria-hidden="true" />
@@ -52,14 +65,15 @@ export function Struttura() {
           </Link>
         ))}
         {!pc && <Altro voci={VOCI.slice(SUL_TELEFONO)} />}
-        <Link to="/impostazioni" className={stile.stato}>
+        <Link to="/impostazioni" className={stile.stato} data-errore={guasto}>
+          {guasto && <IconAlertTriangle size={18} aria-hidden="true" />}
           <span id="stato">{scritta}</span>
         </Link>
       </nav>
       <main className={stile.pagina}>
-        {/* sul telefono la scritta non c'è sempre: compare solo quando serve fare qualcosa */}
+        {/* solo quando serve fare qualcosa; per la rete assente basta l'avviso in basso */}
         {errore && !senzaRete && pathname !== '/impostazioni' && (
-          <div className={`${stile.riquadro} ${stile.problema}`} role="status">
+          <div className={stile.riquadro} role="status">
             <span>{errore}</span>
             <Button component={Link} to="/impostazioni" variant="default">
               Apri le impostazioni

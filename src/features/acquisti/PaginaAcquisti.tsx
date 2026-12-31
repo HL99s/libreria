@@ -5,7 +5,9 @@ import { Link } from 'react-router'
 import { useOggetti, useVoci } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
 import { chiudiMessaggio } from '../../shared/messaggio'
+import { COLLEZIONI } from '../../domain/collezioni'
 import { daComprare, edizioni } from '../../domain/serie'
+import { senzaTipo, tipoDi } from '../../domain/tipoSerie'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { segnaComprato } from '../serie/azioni'
 import { OggettiDaComprare } from './OggettiDaComprare'
@@ -51,46 +53,57 @@ export function PaginaAcquisti() {
   }
 
   return (
-    <>
+    <div className={stile.pagina}>
       <Title order={1}>Da comprare</Title>
       <Text mt={4} mb="lg" c="var(--tenue)">
         {acquisti.length || oggetti
           ? 'Quando hai comprato qualcosa, toccalo qui. Se hai sbagliato, toccalo di nuovo.'
           : 'Non c\'è niente da comprare. Apri una serie, tocca "Aggiungi" e scegli "Da comprare", oppure attiva "Sto completando questa serie" per aggiungere quelli saltati. Per Funko e LEGO, scegli "Da comprare" quando li aggiungi.'}
       </Text>
-      {acquisti.length > 0 && (
-        <ul className={stile.elenco} aria-label="Da comprare">
-          {acquisti.map(({ id, s, volumi }) => (
-            <li key={id} className={stile.serie}>
-              <div className={stile.copertina}>
-                <Copertina titolo={s.titolo} file={s.cop} />
-              </div>
-              <div>
-                <Link to={'/serie/' + id} className={stile.titolo}>
-                  {s.titolo}
-                </Link>
-                <div className={stile.volumi}>
-                  {volumi.map(({ n, e, preso }) => (
-                    <Button
-                      key={n + '|' + e}
-                      variant={preso ? 'filled' : 'default'}
-                      px="sm"
-                      miw={48}
-                      aria-label={`${preso ? 'Comprato, tocca per annullare' : 'Segna come comprato'}: volume ${n} ${e}`}
-                      onClick={(ev) => tocca(ev, id, n, e, preso)}
-                    >
-                      {n + (e === REGULAR ? '' : ' ' + e)}
-                      {preso && <IconCheck size={13} stroke={3} className={stile.spunta} aria-hidden="true" />}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {(['manga', 'novel'] as const).map((tipo) => {
+        const serie = acquisti.filter((x) => tipoDi(x.s) === tipo)
+        return (
+          serie.length > 0 && (
+            <section key={tipo} className={stile.sezione}>
+              <Title order={2} size="h4" mb="xs">
+                {COLLEZIONI[tipo].nome}
+              </Title>
+              <ul className={stile.elenco} aria-label={`${COLLEZIONI[tipo].nome} da comprare`}>
+                {serie.map(({ id, s, volumi }) => (
+                  <li key={id} className={stile.serie}>
+                    <div className={stile.copertina}>
+                      <Copertina titolo={s.titolo} file={s.cop} />
+                    </div>
+                    <div>
+                      <Link to={'/serie/' + id} className={stile.titolo}>
+                        {senzaTipo(s.titolo)}
+                      </Link>
+                      <div className={stile.volumi}>
+                        {volumi.map(({ n, e, preso }) => (
+                          <Button
+                            key={n + '|' + e}
+                            variant={preso ? 'filled' : 'default'}
+                            px="sm"
+                            className={stile.volume}
+                            miw={48}
+                            aria-label={`${preso ? 'Comprato, tocca per annullare' : 'Segna come comprato'}: volume ${n} ${e}`}
+                            onClick={(ev) => tocca(ev, id, n, e, preso)}
+                          >
+                            {n + (e === REGULAR ? '' : ' ' + e)}
+                            {preso && <IconCheck size={13} stroke={3} className={stile.spunta} aria-hidden="true" />}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        )
+      })}
       <OggettiDaComprare tipo="funko" />
       <OggettiDaComprare tipo="lego" />
-    </>
+    </div>
   )
 }

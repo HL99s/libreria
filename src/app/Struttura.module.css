@@ -28,7 +28,7 @@
 
 @media (min-width: 800px) {
   .barra {
-    inset: 0 auto 0 0; width: var(--barra-pc); height: auto; padding: 24px 12px; display: flex; flex-direction: column; gap: 4px;
+    overflow-y: auto; inset: 0 auto 0 0; width: var(--barra-pc); height: auto; padding: 24px 12px; display: flex; flex-direction: column; gap: 4px;
     border-top: 0; border-right: 1px solid var(--linea);
   }
   .nome { display: block; padding: 0 12px 20px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
@@ -37,7 +37,10 @@
   .voce[aria-current] { background: var(--mantine-color-verde-light); }
   .stato { display: block; margin-top: auto; padding: 10px 12px; color: var(--tenue); font-size: 14px; text-decoration: none; }
   .stato:hover { color: var(--inchiostro); }
-  .problema, .senzaRete { display: none; }
+  .stato[data-errore] { display: flex; align-items: center; gap: 8px; color: var(--rosso-testo); font-weight: 650; }
+  .stato[data-errore] svg { flex-shrink: 0; }
+  .stato[data-errore='rete'] { color: var(--comprare); }
+  .senzaRete { display: none; }
   .struttura { padding-left: var(--barra-pc); }
   .pagina { padding: 28px 32px 64px; }
 }

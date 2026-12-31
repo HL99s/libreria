@@ -24,6 +24,12 @@ export function useChiudiConIndietro(chiudi: () => void) {
   }, [])
 }
 
+/** Lo stesso per i menù, che esistono sempre: da mettere dentro solo mentre sono aperti. */
+export function ChiudiConIndietro({ chiudi }: { chiudi: () => void }) {
+  useChiudiConIndietro(chiudi)
+  return null
+}
+
 /** Torna alla pagina precedente; con un indirizzo aperto direttamente non ce n'è una, e si va a `base`. */
 export function useTorna(base: string) {
   const vai = useNavigate()

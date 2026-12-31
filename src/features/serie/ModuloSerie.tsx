@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Button, Chip, Group, Input, NativeSelect, Stack, Text, TextInput } from '@mantine/core'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { Conferma } from '../../shared/Conferma'
+import { tornaAlCampo } from '../../shared/campo'
 import { Finestra, Fondo } from '../../shared/Finestra'
 import { useVoci } from '../../shared/collezione'
 import { usePc } from '../../shared/schermo'
@@ -52,6 +53,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
   // si decide aggiungendola, dalla collezione aperta: dopo non cambia più
   const tipo: Tipo = aperta ? tipoDi(aperta) : tipoProposto
   const [errore, setErrore] = useState('')
+  const campoTitolo = useRef<HTMLInputElement>(null)
   const copertina = useSceltaCopertina()
   const [uscita, setUscita] = useState(false)
   const editori = [...new Set(voci.flatMap(([, s]) => s.editore || []))].sort()
@@ -66,13 +68,18 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
     copertina.cambiata || Object.entries(campi).some(([k, v]) => inJson(v) !== inJson(iniziali[k as keyof CampiSerie]))
   const esci = () => (cambiato ? setUscita(true) : chiudi())
 
+  function sbagliato(testo: string) {
+    setErrore(testo)
+    tornaAlCampo(campoTitolo.current)
+  }
+
   async function salva(e: FormEvent) {
     e.preventDefault()
     if (copertina.occupata) return
-    if (!campi.titolo.trim()) return setErrore('Scrivi il titolo.')
+    if (!campi.titolo.trim()) return sbagliato('Scrivi il titolo.')
     const titolo = conTipo(campi.titolo.trim(), tipo, aperta)
     if (voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo)))
-      return setErrore('Questa serie è già nella collezione.')
+      return sbagliato('Questa serie è già nella collezione.')
     const codice = id ?? nuovoId()
     const cop = await copertina.invia(tipo, senzaTipo(titolo))
     if (cop === false) return
@@ -87,6 +94,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
       <form onSubmit={salva}>
         <Stack>
           <TextInput
+            ref={campoTitolo}
             label="Titolo"
             data-autofocus={pc || undefined}
             maxLength={120}

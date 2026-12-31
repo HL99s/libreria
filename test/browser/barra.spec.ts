@@ -1,4 +1,4 @@
-import { apri, expect, test, vista } from './base'
+import { apri, expect, schede, test, vista } from './base'
 
 // Su iPhone, se la pagina è più corta dello schermo, la barra in basso si sposta verso l'alto. Il difetto si vede
 // solo sul dispositivo: qui si controlla la condizione che lo evita.
@@ -38,4 +38,14 @@ test('sul telefono "Altro" apre le pagine che non stanno nella barra', async ({ 
   await vista(page, 'Cronologia')
   await expect(menu).toBeHidden()
   await expect(altro).toHaveAttribute('data-attiva')
+})
+
+test('"Collezione" resta accesa aprendo una serie', async ({ page }) => {
+  await apri(page)
+  await schede(page).getByRole('link').first().click()
+  await expect(page.getByRole('button', { name: 'Modifica' })).toBeVisible()
+  const voce = page.getByRole('navigation').getByRole('link', { name: 'Collezione' })
+  await expect(voce).toHaveAttribute('aria-current', 'true')
+  await vista(page, 'Riepilogo')
+  await expect(voce).not.toHaveAttribute('aria-current')
 })

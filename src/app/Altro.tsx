@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Menu, UnstyledButton } from '@mantine/core'
 import { IconDots, type Icon } from '@tabler/icons-react'
 import { Link, useLocation } from 'react-router'
-import { useChiudiConIndietro } from '../shared/indietro'
+import { ChiudiConIndietro } from '../shared/indietro'
 import stile from './Struttura.module.css'
 
 interface Props {
@@ -23,7 +23,7 @@ export function Altro({ voci }: Props) {
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
-        {aperto && <ConIndietro chiudi={() => setAperto(false)} />}
+        {aperto && <ChiudiConIndietro chiudi={() => setAperto(false)} />}
         {voci.map(({ a, nome, Icona }) => (
           <Menu.Item
             key={a}
@@ -39,9 +39,4 @@ export function Altro({ voci }: Props) {
       </Menu.Dropdown>
     </Menu>
   )
-}
-
-function ConIndietro({ chiudi }: { chiudi: () => void }) {
-  useChiudiConIndietro(chiudi)
-  return null
 }

@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { Button, Text } from '@mantine/core'
+import { Button } from '@mantine/core'
 import { Link, useNavigate } from 'react-router'
 import { useVoci } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
 import { Fascetta } from './Fascetta'
-import { filtra, ordina, STATI, parole, trovataPer } from '../../domain/ricerca'
+import { ALTRI_FILTRI, filtra, ordina, ORDINI, STATI, parole, trovataPer } from '../../domain/ricerca'
 import { copie } from '../../domain/serie'
 import { senzaTipo, tipoDi, type Tipo } from '../../domain/tipoSerie'
 import { ordineSalvato } from '../../services/dispositivo'
 import { ModuloSerie } from '../serie/ModuloSerie'
 import { BarraFiltri } from './BarraFiltri'
+import { Conteggio } from './Conteggio'
 import stile from './PaginaCollezione.module.css'
 import { leggiOrdine, useRicerca } from './useRicerca'
 
@@ -23,7 +24,7 @@ interface Props {
 /** Le serie di una collezione, manga o light novel. */
 export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
   const tutte = useVoci().filter(([, s]) => tipoDi(s) === tipo)
-  const { filtri, imposta, azzera } = useRicerca()
+  const { filtri, imposta, togli, azzera } = useRicerca()
   const [ordine, setOrdine] = useState(leggiOrdine)
   const vai = useNavigate()
   const voci = ordina(filtra(tutte, filtri), ordine)
@@ -44,10 +45,15 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
               ordineSalvato.set(o)
             }}
           />
-          <Text id="quante" role="status" size="sm" c="var(--tenue)" my="md">
-            {voci.length} serie
-            {volumi > 0 && ` · ${volumi.toLocaleString('it-IT')} ${volumi === 1 ? 'volume' : 'volumi'}`}
-          </Text>
+          <Conteggio
+            testo={
+              `${voci.length} serie` +
+              (volumi > 0 ? ` · ${volumi.toLocaleString('it-IT')} ${volumi === 1 ? 'volume' : 'volumi'}` : '')
+            }
+            filtri={[filtri.genere, filtri.target, ...filtri.altri.map((k) => ALTRI_FILTRI[k].nome)].filter(Boolean)}
+            ordine={ordine === 'titolo' ? undefined : ORDINI[ordine].nome}
+            togli={() => togli('genere', 'target', ...filtri.altri)}
+          />
         </>
       )}
       {voci.length > 0 ? (

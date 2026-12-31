@@ -30,7 +30,7 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
   return (
     <>
       {voci.length > 0 && (
-        <section className={stile.oggetti}>
+        <section className={stile.sezione}>
           <Title order={2} size="h4" mb="xs">
             {COLLEZIONI[tipo].nome}
           </Title>

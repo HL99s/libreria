@@ -35,7 +35,7 @@ test('dalle impostazioni si collega GitHub', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await vista(page, 'Impostazioni')
-  await page.getByRole('button', { name: 'Collega GitHub' }).click()
+  await page.getByRole('link', { name: 'Collega GitHub' }).click()
   await page.getByLabel('Chiave di accesso', { exact: true }).fill(CHIAVE)
   await page.getByRole('button', { name: 'Collega' }).click()
   await expect(page.getByRole('button', { name: 'Sincronizza ora' })).toBeVisible()
@@ -78,5 +78,24 @@ test('la pagina non scorre di lato', async ({ page, github }) => {
     await page.goto('/#/' + a)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)
+  }
+})
+
+test('cambiando la chiave si può tornare indietro', async ({ page }) => {
+  await apri(page)
+  await page.route('https://api.github.com/**', (r) =>
+    r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*' }, json: {} }),
+  )
+  await vista(page, 'Impostazioni')
+  await page.getByRole('button', { name: 'Sincronizza ora' }).click()
+  const nuova = page.getByRole('link', { name: 'Inserisci una nuova chiave' })
+  const campo = page.getByLabel('Chiave di accesso', { exact: true })
+  for (const torna of [() => page.goBack(), () => page.getByRole('button', { name: 'Annulla' }).click()]) {
+    await nuova.click()
+    await expect(campo).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Continua senza GitHub' })).toHaveCount(0)
+    await torna()
+    await expect(page.getByRole('heading', { level: 1, name: 'Impostazioni' })).toBeVisible()
+    await expect(nuova).toBeVisible()
   }
 })

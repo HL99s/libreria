@@ -91,3 +91,14 @@ test('non sovrascrive un file rovinato', async ({ page, github }) => {
     await expect(page.getByRole('status').filter({ hasText: 'File dei dati illeggibile' })).toBeVisible()
   expect(github.scritture).toBe(0)
 })
+
+test('un errore da risolvere si nota in ogni pagina, anche su PC', async ({ page, github }) => {
+  await apri(page)
+  const normale = await page.locator('#stato').evaluate((e) => getComputedStyle(e).color)
+  github.scrivi('dati/novel.json', '{rotto')
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  const avviso = page.getByRole('main').getByRole('status').filter({ hasText: 'File dei dati illeggibile' })
+  await expect(avviso.getByRole('link', { name: 'Apri le impostazioni' })).toBeVisible()
+  await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
+  if (page.viewportSize()!.width >= 800) await expect(page.locator('#stato')).not.toHaveCSS('color', normale)
+})

@@ -10,7 +10,7 @@ import { Ingrandibile } from '../../shared/Ingrandibile'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { PAROLE } from '../../domain/oggetti'
 import { dataEstesa } from '../../domain/testi'
-import { eliminaConAvviso } from './azioni'
+import { eliminaConAvviso, segnaOggettoComprato } from './azioni'
 import { ModuloOggetto } from './ModuloOggetto'
 import stile from './PaginaOggetto.module.css'
 
@@ -60,6 +60,11 @@ export function PaginaOggetto() {
               {COLLEZIONI[o.tipo].nome}
               {o.cercato && <span className={stile.cercato}> · Da comprare</span>}
             </Text>
+            {o.cercato && (
+              <Button mt="xs" onClick={() => segnaOggettoComprato(id)}>
+                Comprato
+              </Button>
+            )}
           </header>
           {presenti.length > 0 && (
             <dl className={stile.dati}>

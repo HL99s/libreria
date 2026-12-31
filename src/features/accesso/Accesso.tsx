@@ -4,7 +4,13 @@ import { chiave, soloQui } from '../../services/dispositivo'
 import { collega } from '../../services/github'
 import stile from './Accesso.module.css'
 
-export function Accesso({ entra }: { entra: () => void }) {
+interface Props {
+  entra: () => void
+  /** C'è se si arriva dall'app, per cambiare la chiave o collegarla. */
+  annulla?: () => void
+}
+
+export function Accesso({ entra, annulla }: Props) {
   const [errore, setErrore] = useState('')
   const [attesa, setAttesa] = useState(false)
 
@@ -26,8 +32,17 @@ export function Accesso({ entra }: { entra: () => void }) {
     <main className={stile.accesso}>
       <Title order={1}>Libreria</Title>
       <p>
-        Per vedere la tua collezione, incolla la chiave di accesso a GitHub. Verrà salvata in questo browser, così non
-        dovrai inserirla ogni volta.
+        {annulla ? (
+          <>
+            Incolla la chiave di accesso a GitHub. Verrà salvata in questo browser
+            {chiave.get() && ' al posto di quella di prima'}.
+          </>
+        ) : (
+          <>
+            Per vedere la tua collezione, incolla la chiave di accesso a GitHub. Verrà salvata in questo browser, così
+            non dovrai inserirla ogni volta.
+          </>
+        )}
       </p>
       <form onSubmit={invia}>
         {/* serve al password manager per dare un nome alla chiave */}
@@ -50,25 +65,33 @@ export function Accesso({ entra }: { entra: () => void }) {
           spellCheck={false}
           required
           withAsterisk={false}
+          error={!!errore}
+          aria-describedby="errore"
           autoFocus={!!chiave.get()}
           visibilityToggleButtonProps={{ 'aria-label': 'Mostra o nascondi la chiave' }}
         />
-        <Text role="alert" c="var(--rosso-testo)">
+        <Text id="errore" role="alert" mih="1.55em" c="var(--rosso-testo)">
           {errore}
         </Text>
         <Button type="submit" fullWidth loading={attesa}>
           Collega
         </Button>
       </form>
-      <Button
-        variant="subtle"
-        onClick={() => {
-          soloQui.set(true)
-          entra()
-        }}
-      >
-        Continua senza GitHub
-      </Button>
+      {annulla ? (
+        <Button variant="default" onClick={annulla}>
+          Annulla
+        </Button>
+      ) : (
+        <Button
+          variant="subtle"
+          onClick={() => {
+            soloQui.set(true)
+            entra()
+          }}
+        >
+          Continua senza GitHub
+        </Button>
+      )}
     </main>
   )
 }

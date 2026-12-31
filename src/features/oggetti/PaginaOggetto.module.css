@@ -4,9 +4,10 @@
 .titolo { font-size: clamp(24px, 7vw, 38px); line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
 .cercato { color: var(--comprare); font-weight: 600; }
 .dati { margin: 20px 0 0; }
-.dati > div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.dati > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
 .dati dt { color: var(--tenue); }
 .dati dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; white-space: pre-line; }
 @media (min-width: 800px) {
-  .pagina { grid-template-columns: 380px minmax(0, 560px); gap: 40px; align-items: start; }
+  /* in proporzione: con la foto a misura fissa, su una finestra stretta i dati andrebbero a capo a ogni lettera */
+  .pagina { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 40px; align-items: start; max-width: 980px; }
 }

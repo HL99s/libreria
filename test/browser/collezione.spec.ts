@@ -498,7 +498,7 @@ test('riepilogo', async ({ page }) => {
   const sezione = (t: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: t }) })
   await expect(page.locator('main dl').first().locator('> div')).toHaveText([
     'volumi manga12',
-    'volumi light novel1',
+    'volume light novel1',
     'Funko Pop0',
     'set LEGO0',
   ])
@@ -507,7 +507,7 @@ test('riepilogo', async ({ page }) => {
     'volumi diversi11',
     'copie in tutto13',
     'edizioni speciali3',
-    'serie complete1',
+    'serie completa1',
     'volumi da comprare4',
   ])
   await expect(sezione('Copie per edizione').getByRole('listitem')).toHaveText(['Regular10', 'Variant2', 'Limited1'])
@@ -587,9 +587,13 @@ test('manga e novel con lo stesso nome si distinguono', async ({ page, github })
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(schede(page)).toHaveCount(5)
   await vista(page, 'Da comprare')
-  const acquisti = page.getByRole('list', { name: 'Da comprare' })
-  await expect(acquisti.getByRole('link', { name: 'Cometa', exact: true })).toBeVisible()
-  await expect(acquisti.getByRole('link', { name: 'Cometa (novel)' })).toBeVisible()
+  for (const [elenco, id] of [
+    ['Manga da comprare', 'cometa2'],
+    ['Light novel da comprare', 'cometa'],
+  ]) {
+    const link = page.getByRole('list', { name: elenco }).getByRole('link', { name: 'Cometa', exact: true })
+    await expect(link).toHaveAttribute('href', '#/serie/' + id)
+  }
   await vista(page, 'Riepilogo')
   const top = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Serie con più volumi' }) })
   await expect(top).toContainText('Cometa (novel)')
@@ -649,4 +653,55 @@ test('genere e target: si scelgono, si filtrano e si contano', async ({ page, gi
   const sezione = (t: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: t }) })
   await expect(sezione('Serie per genere').getByRole('listitem')).toHaveText(['Azione1', 'Sport1'])
   await expect(sezione('Serie per target').getByRole('listitem')).toHaveText(['Seinen1'])
+})
+
+test('i filtri si chiudono con un tocco fuori o con "Indietro", senza lasciare la pagina', async ({ page }) => {
+  await collezioneAperta(page, 'Light novel')
+  await collezioneAperta(page, 'Manga')
+  const ordina = page.getByLabel('Ordina')
+  await page.getByRole('button', { name: 'Filtri' }).click()
+  await expect(ordina).toBeVisible()
+  const serie = (await schede(page).getByRole('link').first().boundingBox())!
+  await page.mouse.click(serie.x + 20, serie.y + serie.height / 2)
+  await expect(ordina).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: 'Collezione' })).toBeVisible()
+  await page.getByRole('button', { name: 'Filtri' }).click()
+  await expect(ordina).toBeVisible()
+  await page.goBack()
+  await expect(ordina).toBeHidden()
+  await expect(page.getByRole('radio', { name: 'Manga', exact: true })).toBeChecked()
+})
+
+test('filtri attivi e ordine si leggono sotto la ricerca, che si svuota con un tocco', async ({ page }) => {
+  await expect(page.locator('#perche')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Filtri' }).click()
+  await page.getByLabel('Ordina').selectOption('per data di aggiunta')
+  await page.getByLabel('Solo con edizioni speciali').check()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#perche')).toHaveText('Solo con edizioni speciali · per data di aggiunta')
+  await cerca(page, 'bosco')
+  await expect(schede(page)).toHaveCount(1)
+  // i filtri si tolgono senza perdere la ricerca
+  await page.getByRole('button', { name: 'Togli filtri' }).click()
+  await expect(page.locator('#perche')).toHaveText('per data di aggiunta')
+  await expect(page.getByRole('searchbox')).toHaveValue('bosco')
+  await page.getByRole('button', { name: 'Svuota la ricerca' }).click()
+  await expect(page.getByRole('searchbox')).toBeFocused()
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  await expect(schede(page)).toHaveCount(4)
+  await expect(page.getByRole('button', { name: 'Svuota la ricerca' })).toHaveCount(0)
+})
+
+test('scorrendo la cronologia il mese resta in vista', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    for (let n = 1; n <= 20; n++)
+      d.serie['x' + n] = { ...d.serie.bosco, titolo: 'Serie ' + n, vol: { 1: [1, Date.UTC(2027, 1, 1 + n)] }, ed: {} }
+  })
+  await page.reload()
+  await sincronizzata(page)
+  await vista(page, 'Cronologia')
+  const mese = page.getByRole('heading', { name: 'febbraio 2027' })
+  await expect(mese).toBeVisible()
+  await page.getByRole('link', { name: /Serie 10/ }).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  await expect(mese).toBeInViewport({ ratio: 1 })
 })

@@ -34,7 +34,12 @@ function useIndirizzo() {
     else q.delete(nome)
     cambia(q)
   }
-  return { query, imposta, azzera: () => cambia(new URLSearchParams()) }
+  function togli(...nomi: string[]) {
+    const q = new URLSearchParams(query)
+    for (const nome of nomi) q.delete(nome)
+    cambia(q)
+  }
+  return { query, imposta, togli, azzera: () => cambia(new URLSearchParams()) }
 }
 
 /** Ricerca e filtri di manga e light novel. */
