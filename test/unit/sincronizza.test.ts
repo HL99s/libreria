@@ -97,6 +97,35 @@ describe('sincronizzazione', () => {
     expect(remoto().serie.a.vol).toEqual({ 1: [1, 8], 2: [1, 9] })
     expect(dati.get()).toEqual(remoto())
   })
+  it('due dispositivi che cambiano campi diversi della stessa scheda li tengono entrambi', async () => {
+    file = inFile(d({}))
+    await avvia()
+    const { cambia } = await import('../../src/services/modifiche')
+    const { sincronizza } = await import('../../src/services/sincronizza')
+    const { dati } = await import('../../src/services/archivio')
+    // l'altro invia per primo; la seconda volta scrive proprio mentre questo invia
+    for (const [titolo, editore, durante] of [
+      ['Nuovo', 'Uno', false],
+      ['Nuovissimo', 'Due', true],
+    ] as const) {
+      const altrove = () => {
+        const r = remoto()
+        r.serie.a = { ...r.serie.a, titolo, t: r.serie.a.t + 1 }
+        file = inFile(r)
+        sha++
+      }
+      if (durante) primaDelPut = altrove
+      else altrove()
+      cambia('a', (s) => ({ ...s, editore, t: s.t + 5 }))
+      await sincronizza()
+      expect(remoto().serie.a).toMatchObject({ titolo, editore })
+      expect(dati.get()).toEqual(remoto())
+    }
+    // niente rimbalzi: tutto è già uguale
+    const n = scritture
+    await sincronizza()
+    expect(scritture).toBe(n)
+  })
   it('ogni collezione va nel suo file', async () => {
     const cometa = { ...serie({ 1: [1, 1] }), titolo: 'Cometa (novel)' }
     file = inFile({ versione: 1, serie: { a: serie({}), cometa } })

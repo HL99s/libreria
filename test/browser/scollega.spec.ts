@@ -17,7 +17,7 @@ async function apriFinestra(page: Page) {
 }
 const rimasto = (page: Page) =>
   page.evaluate(async () => [
-    ...['chiave', 'manga', 'oggetti', 'soloQui', 'daInviare'].filter((k) => localStorage.getItem(k) !== null),
+    ...['chiave', 'manga', 'oggetti', 'base', 'soloQui', 'daInviare'].filter((k) => localStorage.getItem(k) !== null),
     ...(await caches.keys()),
   ])
 
@@ -29,7 +29,7 @@ test('scollega e toglie tutto dal dispositivo, non da GitHub', async ({ page, gi
   let f = await apriFinestra(page)
   await f.getByRole('button', { name: 'Annulla' }).click()
   await expect(f).toBeHidden()
-  expect(await rimasto(page)).toEqual(expect.arrayContaining(['chiave', 'manga', 'oggetti', 'copertine']))
+  expect(await rimasto(page)).toEqual(expect.arrayContaining(['chiave', 'manga', 'oggetti', 'base', 'copertine']))
 
   f = await apriFinestra(page)
   await expect(f.getByRole('alert')).toBeEmpty()

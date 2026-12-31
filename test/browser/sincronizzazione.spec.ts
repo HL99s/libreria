@@ -1,4 +1,4 @@
-import { aggiungiVolume, apri, collezione, expect, modificaSerie, sincronizzata, test, vista } from './base'
+import { aggiungiVolume, apri, apriSerie, collezione, expect, modificaSerie, sincronizzata, test, vista } from './base'
 
 test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
   await apri(page)
@@ -138,4 +138,25 @@ test("con l'app aperta e visibile le novità arrivano da sole, anche dopo un err
   await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }))
   for (let i = 0; i < 5; i++) await page.clock.fastForward(125_000)
   expect(richieste).toBe(0)
+})
+
+test("un tocco appena aperta l'app non rimette la scheda di prima", async ({ page, github }) => {
+  await apri(page)
+  await apriSerie(page, 'alba')
+  await sincronizzata(page)
+  github.altroDispositivo((d) => {
+    d.serie.alba = { ...d.serie.alba, titolo: 'Alba nuova', cop: 'alba-b.jpg', t: Date.now() }
+  })
+  // GitHub risponde piano: si tocca quando sullo schermo c'è ancora la scheda vecchia
+  await page.route('https://api.github.com/**', async (r) => {
+    await new Promise((f) => setTimeout(f, 1000))
+    await r.fallback()
+  })
+  await page.reload()
+  await page.getByRole('switch', { name: 'Sto completando questa serie' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: "Alba d'acciaio" })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Alba nuova' })).toBeVisible({ timeout: 10_000 })
+  await expect
+    .poll(() => github.dati.serie.alba, { timeout: 15_000 })
+    .toMatchObject({ titolo: 'Alba nuova', cop: 'alba-b.jpg', segui: true })
 })

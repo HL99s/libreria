@@ -2,7 +2,7 @@
 import { deposito } from './deposito'
 import { chiave, daInviare, soloQui } from './dispositivo'
 import type { Dati } from '../domain/tipi'
-import { testo, unisci } from '../domain/unione'
+import { baseDi, testo, unisci, type Base } from '../domain/unione'
 
 function voce(nome: string) {
   try {
@@ -27,7 +27,24 @@ export function salva(d: Dati) {
   dati.set(d)
 }
 
+/** Serve a capire quali campi sono cambiati qui e quali su un altro dispositivo: vedi `unisci`. */
+export const base = {
+  get(): Base | undefined {
+    const b = voce('base')
+    return b?.serie ? b : undefined
+  },
+  set(d: Dati) {
+    try {
+      localStorage.setItem('base', JSON.stringify(baseDi(d)))
+    } catch {
+      // memoria piena: una base vecchia farebbe sembrare cambiato qui ciò che è cambiato altrove
+      localStorage.removeItem('base')
+    }
+  },
+}
+
 function togliCopia() {
+  localStorage.removeItem('base')
   localStorage.removeItem('manga')
   localStorage.removeItem('oggetti')
   daInviare.set(false)

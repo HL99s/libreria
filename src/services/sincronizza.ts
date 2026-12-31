@@ -1,5 +1,5 @@
 import { daAggiornare } from './aggiornamento'
-import { dati, salva } from './archivio'
+import { base, dati, salva } from './archivio'
 import { deposito } from './deposito'
 import { chiave, daInviare } from './dispositivo'
 import { API, chiama, codifica, decodifica, Errore } from './github'
@@ -86,10 +86,19 @@ async function scambia() {
     // scollegato durante l'attesa: la collezione non va riscritta sul dispositivo
     if (!chiave.get()) return stato.set(SCOLLEGATO)
     const prima = testo(dati.get())
-    const uniti = remoti.reduce((d, { archivio }) => (archivio ? unisci(d, archivio) : d), dati.get())
+    const suGitHub = remoti.reduce<Dati>((d, { archivio }) => (archivio ? unisci(d, archivio) : d), {
+      versione: 1,
+      serie: {},
+    })
+    const uniti = unisci(dati.get(), suGitHub, base.get())
     const mio = testo(uniti)
     if (mio !== prima) salva(uniti)
-    if (await scrivi(daScrivere(uniti, remoti), prova)) return fatto(mio)
+    // dopo `salva`: se l'app si chiudesse a metà, i dati vecchi sembrerebbero cambiati qui
+    base.set(suGitHub)
+    if (await scrivi(daScrivere(uniti, remoti), prova)) {
+      base.set(uniti)
+      return fatto(mio)
+    }
     await new Promise((f) => setTimeout(f, 300 * (prova + 1)))
   }
 }
