@@ -118,6 +118,8 @@ test('una copia esportata dalla demo si importa solo lì, anche con un altro nom
 
   const f = page.getByRole('dialog', { name: 'Importa una copia' })
   async function scegli() {
+    await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
+    await vista(page, 'Collezione')
     await page.getByRole('button', { name: 'Importa una copia' }).click()
     await f.locator('input[type=file]').setInputFiles(file)
   }
@@ -132,7 +134,6 @@ test('una copia esportata dalla demo si importa solo lì, anche con un altro nom
   await page.getByRole('dialog').getByRole('button', { name: 'Scollega', exact: true }).click()
   await scegli()
   await f.getByRole('button', { name: 'Importa', exact: true }).click()
-  await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(7)
 })
 

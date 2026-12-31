@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Button, Title } from '@mantine/core'
 import { apriDemo, inDemo } from '../../demo/barriera'
 import { inBreve } from '../../domain/riepilogo'
@@ -6,13 +5,11 @@ import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
 import { questo, soloQui } from '../../services/dispositivo'
 import { ModuloChiave } from '../../shared/Chiave'
-import { Importa } from '../../shared/Importa'
 import { Voce } from '../../shared/Voce'
 import stile from './Accesso.module.css'
 
 /** La schermata iniziale: si sceglie dove sta la collezione. */
 export function Accesso({ entra }: { entra: () => void }) {
-  const [importa, setImporta] = useState(false)
   // c'è se si è tornati qui dalle Impostazioni
   const contenuto = inBreve(useDeposito(dati))
   function senzaGitHub() {
@@ -39,9 +36,6 @@ export function Accesso({ entra }: { entra: () => void }) {
         <Button variant="default" onClick={senzaGitHub}>
           Continua senza GitHub
         </Button>
-        <Button variant="default" onClick={() => setImporta(true)}>
-          Importa una copia
-        </Button>
       </Voce>
       {!inDemo && (
         <Voce titolo="Demo" testo="Una collezione inventata, per fare prove. La tua non cambia.">
@@ -50,7 +44,6 @@ export function Accesso({ entra }: { entra: () => void }) {
           </Button>
         </Voce>
       )}
-      {importa && <Importa chiudi={() => setImporta(false)} fatto={senzaGitHub} />}
     </main>
   )
 }

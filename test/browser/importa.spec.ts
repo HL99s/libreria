@@ -28,8 +28,10 @@ const solo = (): Dati => {
   }
 }
 
-test('dalla schermata di accesso si riprende tutto, foto comprese', async ({ page, github }) => {
+test('dalla collezione vuota si riprende tutto, foto comprese', async ({ page, github }) => {
   await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Importa una copia' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   const f = await scegli(page, copia())
   await expect(f.getByRole('status')).toContainText('Nel file: 5 serie, 3 Funko Pop e 2 set LEGO, con 2 foto.')
   await f.getByRole('button', { name: 'Importa', exact: true }).click()
@@ -68,6 +70,23 @@ test('su una collezione già presente dice cosa si perde, e si può annullare', 
     await expect(schede(p)).toHaveCount(2)
     await expect(schede(p).filter({ hasText: 'Sbagliato' })).toHaveCount(1)
   }
+})
+
+test('la collezione vuota propone di importare solo se lo sono tutte, e senza GitHub', async ({ page, github }) => {
+  const importa = page.getByRole('button', { name: 'Importa una copia' })
+  const vuota = page.getByText('Questa collezione è vuota.')
+  await senzaGitHub(page, solo())
+  await page.getByText('LEGO', { exact: true }).click()
+  await expect(vuota).toBeVisible()
+  await expect(importa).toHaveCount(0)
+  await page.evaluate(() => localStorage.removeItem('manga'))
+  await page.reload()
+  await expect(vuota).toBeVisible()
+  await expect(importa).toBeVisible()
+  github.dati = { versione: 1, serie: {} }
+  await apri(page)
+  await expect(vuota).toBeVisible()
+  await expect(importa).toHaveCount(0)
 })
 
 test('un file sbagliato o troppo per la memoria non cambia nulla', async ({ page }) => {

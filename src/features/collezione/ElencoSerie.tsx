@@ -13,6 +13,7 @@ import { BarraFiltri } from './BarraFiltri'
 import { Conteggio } from './Conteggio'
 import stile from './PaginaCollezione.module.css'
 import { leggiOrdine, useRicerca } from './useRicerca'
+import { Vuota } from './Vuota'
 
 interface Props {
   tipo: Tipo
@@ -85,7 +86,7 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
           </Button>
         </div>
       ) : (
-        <p className={stile.vuoto}>Questa collezione è vuota. Aggiungi la prima serie.</p>
+        <Vuota prima="la prima serie" />
       )}
       {nuova && (
         <ModuloSerie

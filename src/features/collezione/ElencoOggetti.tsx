@@ -12,6 +12,7 @@ import { Conteggio } from './Conteggio'
 import { Filtri } from './Filtri'
 import stile from './PaginaCollezione.module.css'
 import { leggiOrdineOggetti, useRicercaOggetti } from './useRicerca'
+import { Vuota } from './Vuota'
 
 interface Props {
   tipo: TipoOggetto
@@ -98,9 +99,7 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
           </Button>
         </div>
       ) : (
-        <div className={stile.vuoto}>
-          <p>Questa collezione è vuota. Aggiungi il primo {parole.uno}.</p>
-        </div>
+        <Vuota prima={`il primo ${parole.uno}`} />
       )}
       {nuova && <ModuloOggetto id={null} tipo={tipo} chiudi={chiudiNuova} suCreato={(id) => vai('/oggetto/' + id)} />}
     </>

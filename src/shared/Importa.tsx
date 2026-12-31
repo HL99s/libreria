@@ -11,14 +11,8 @@ import { Esporta } from './Esporta'
 import { Finestra } from './Finestra'
 import { avvisa } from './messaggio'
 
-interface Props {
-  chiudi: () => void
-  /** Dopo aver importato, prima di chiudere. */
-  fatto?: () => void
-}
-
 /** Riporta la collezione com'è in un file esportato. Si usa solo senza GitHub. */
-export function Importa({ chiudi, fatto }: Props) {
+export function Importa({ chiudi }: { chiudi: () => void }) {
   const [copia, setCopia] = useState<CopiaLetta>()
   const [errore, setErrore] = useState('')
   const [lavoro, setLavoro] = useState(false)
@@ -51,7 +45,6 @@ export function Importa({ chiudi, fatto }: Props) {
         // collegata la chiave nel frattempo, la collezione è un'altra
         if (!collegato()) rimetti(prima)
       })
-      fatto?.()
       chiudi()
     }, `Non sono riuscito a importare: forse in ${questo()} non c'è abbastanza spazio. Non è cambiato nulla.`)
 

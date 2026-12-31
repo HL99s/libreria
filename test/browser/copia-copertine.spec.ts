@@ -28,6 +28,7 @@ test('quelle che non si usano più si tolgono dal dispositivo', async ({ page, g
 
 test('le foto importate senza GitHub restano alla riapertura', async ({ page, github }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await page.getByRole('button', { name: 'Importa una copia' }).click()
   const f = page.getByRole('dialog', { name: 'Importa una copia' })
   await f.locator('input[type=file]').setInputFiles(copia())
