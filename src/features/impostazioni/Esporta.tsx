@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Stack, Switch, Text } from '@mantine/core'
 import { copertineDi } from '../../domain/esportazione'
 import { dati } from '../../services/archivio'
+import { collegato } from '../../services/dispositivo'
 import { consegna, preparaCopia, type Copia } from '../../services/esporta'
 import { Finestra } from '../../shared/Finestra'
 
@@ -47,12 +48,14 @@ export function Esporta({ chiudi }: { chiudi: () => void }) {
 
   const lavoro = fatte !== undefined
   const mancanti = copia?.mancanti
+  // senza GitHub non c'è da dove riprenderle
+  const riprova = !!mancanti && collegato()
   return (
     <Finestra titolo="Esporta la collezione" chiudi={chiudi}>
       <Stack>
         <p>
-          Crea un file .zip con tutte le collezioni, da conservare dove vuoi. La chiave di GitHub non è compresa, e qui
-          non cambia nulla.
+          Crea un file .zip con tutte le collezioni, da conservare dove vuoi. Qui non cambia nulla
+          {collegato() && ', e la chiave di GitHub non è compresa'}.
         </p>
         {totale > 0 && (
           <Switch
@@ -73,14 +76,14 @@ export function Esporta({ chiudi }: { chiudi: () => void }) {
             : lavoro
               ? foto && `Preparo le foto: ${fatte} di ${totale}`
               : mancanti
-                ? `Foto non disponibili: ${mancanti} su ${totale}. Controlla la connessione e riprova.`
+                ? `Foto non disponibili: ${mancanti} su ${totale}. ${riprova ? 'Controlla la connessione e riprova, o salva senza.' : 'Il file non le avrà.'}`
                 : copia && 'Il file è pronto.'}
         </Text>
         <Stack gap="xs">
-          <Button loading={lavoro} onClick={() => (copia && !mancanti ? salva(copia) : prepara())}>
-            {mancanti ? 'Riprova' : copia ? 'Salva il file' : 'Esporta'}
+          <Button loading={lavoro} onClick={() => (copia && !riprova ? salva(copia) : prepara())}>
+            {riprova ? 'Riprova' : mancanti ? 'Salva lo stesso' : copia ? 'Salva il file' : 'Esporta'}
           </Button>
-          {copia && !!mancanti && !lavoro && (
+          {copia && riprova && !lavoro && (
             <Button variant="default" onClick={() => salva(copia)}>
               Salva lo stesso
             </Button>

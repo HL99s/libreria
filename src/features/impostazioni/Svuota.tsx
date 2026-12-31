@@ -12,8 +12,8 @@ export function Svuota({ contenuto, chiudi }: { contenuto: string; chiudi: () =>
       chiudi={chiudi}
       conferma={() => void scollega()}
     >
-      Da questo browser viene tolta tutta la collezione: {contenuto}. È salvata solo qui e non ce n'è una copia: non si
-      può annullare.
+      Da questo browser viene tolta tutta la collezione: {contenuto}. È salvata solo qui e non si può annullare: se vuoi
+      tenerne una copia, prima esportala.
     </Conferma>
   )
 }

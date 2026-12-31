@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { inBreve } from '../../domain/riepilogo'
 import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
-import { collegato } from '../../services/dispositivo'
+import { collegato, eliminaDaSolo } from '../../services/dispositivo'
 import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
 import { Esporta } from './Esporta'
 import stile from './PaginaImpostazioni.module.css'
@@ -33,9 +33,15 @@ export function PaginaImpostazioni() {
             ? guasto
               ? 'La collezione è salvata su questo dispositivo. La copia su GitHub potrebbe non essere aggiornata.'
               : 'La collezione è salvata su questo dispositivo e su GitHub.'
-            : 'La collezione è solo su questo dispositivo. Collega GitHub per averla anche su altri dispositivi.'
+            : 'La collezione è solo in questo browser: se ne cancelli i dati la perdi. Ogni tanto esportala.'
         }
       >
+        {!collegato() && eliminaDaSolo() && (
+          <Text fw={600} c="var(--comprare)">
+            Se per 7 giorni usi il browser senza toccare questa app, Safari elimina la collezione. L'app aggiunta alla
+            schermata Home non ha questo limite, ma parte vuota.
+          </Text>
+        )}
         {collegato() && (
           <Text
             role="status"

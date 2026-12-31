@@ -101,3 +101,21 @@ function soloBosco() {
   const { bosco } = collezione().serie
   return { versione: 1, serie: { bosco } }
 }
+
+test('senza GitHub una foto che manca non si può riprovare', async ({ page }) => {
+  await dispositivo(page, false)
+  await page.addInitScript(
+    (d) => {
+      localStorage.setItem('soloQui', '1')
+      localStorage.setItem('manga', JSON.stringify(d))
+    },
+    { versione: 1, serie: { alba: collezione().serie.alba } },
+  )
+  await page.goto('/')
+  const f = await apriFinestra(page)
+  await expect(f).not.toContainText('GitHub')
+  await f.getByRole('button', { name: 'Esporta', exact: true }).click()
+  await expect(f.getByRole('status')).toHaveText('Foto non disponibili: 1 su 1. Il file non le avrà.')
+  await expect(f.getByRole('button', { name: 'Riprova' })).toHaveCount(0)
+  expect((await scaricato(page, 'Salva lo stesso')).map((x) => x.nome)).toEqual(['dati/manga.json'])
+})

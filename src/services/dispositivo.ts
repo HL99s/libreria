@@ -16,3 +16,12 @@ export const soloQui = segno('soloQui')
 export const daInviare = segno('daInviare')
 
 export const collegato = () => !!chiave.get()
+
+/**
+ * Safari, e ogni browser su iPhone, elimina i dati di un sito dopo 7 giorni d'uso senza che lo si tocchi. L'app
+ * aggiunta alla schermata Home è esclusa: https://webkit.org/tracking-prevention/
+ */
+export const eliminaDaSolo = () =>
+  /Safari\//.test(navigator.userAgent) &&
+  !/Chrome\/|Chromium\/|Android/.test(navigator.userAgent) &&
+  !matchMedia('(display-mode: standalone)').matches

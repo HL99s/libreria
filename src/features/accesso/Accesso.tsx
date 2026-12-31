@@ -107,6 +107,11 @@ export function Accesso({ entra, annulla }: Props) {
           Continua senza GitHub
         </Button>
       )}
+      {!annulla && (
+        <Text size="sm" c="var(--tenue)" ta="center">
+          Senza GitHub la collezione resta solo in questo browser: se ne cancelli i dati, la perdi.
+        </Text>
+      )}
       {daConfermare !== null && (
         <Conferma
           titolo="Qui c'è già una collezione"
@@ -117,7 +122,8 @@ export function Accesso({ entra, annulla }: Props) {
           conferma={() => void collega(daConfermare)}
         >
           In questo browser c'è una collezione che non è su GitHub: {inBreve(dati.get())}. Per collegarti viene
-          eliminata subito, prima di controllare la chiave, e non si può recuperare. Quella su GitHub non cambia.
+          eliminata subito, prima di controllare la chiave, e non si può recuperare. Se vuoi tenerne una copia, prima
+          esportala dalle Impostazioni. Quella su GitHub non cambia.
         </Conferma>
       )}
     </main>

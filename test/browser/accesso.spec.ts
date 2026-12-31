@@ -131,6 +131,7 @@ test('collegando la chiave, ciò che è solo in questo browser si elimina, dopo 
   await page.keyboard.press('Escape')
   await inserisci(page, 'sbagliata')
   await expect(domanda).toContainText('1 serie')
+  await expect(domanda).toContainText('prima esportala')
   await domanda.getByRole('button', { name: 'Annulla' }).click()
   await expect(domanda).toBeHidden()
   expect(richieste).toBe(0)
@@ -197,4 +198,30 @@ test('senza GitHub si può svuotare il dispositivo, dopo averlo confermato', asy
       ['manga', 'oggetti', 'soloQui', 'daInviare'].filter((k) => localStorage.getItem(k) !== null),
     ),
   ).toEqual([])
+})
+
+test("senza GitHub avvisa che Safari elimina la collezione, tranne che nell'app sulla Home", async ({ page }) => {
+  const avviso = page.getByText('Safari elimina la collezione')
+  const safari =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile Safari/604.1'
+  const chrome = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/150.0.0.0 Safari/537.36'
+  await page.addInitScript(() => {
+    const vero = matchMedia.bind(window)
+    window.matchMedia = (q) => (/standalone/.test(q) ? ({ matches: !!sessionStorage.home } as MediaQueryList) : vero(q))
+    Object.defineProperty(navigator, 'userAgent', { get: () => sessionStorage.browser })
+  })
+  await page.goto('/')
+  await expect(page.getByText('resta solo in questo browser')).toBeVisible()
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
+  await vista(page, 'Impostazioni')
+  for (const [browser, home, si] of [
+    [safari, '', true],
+    [safari, '1', false],
+    [chrome, '', false],
+  ] as const) {
+    await page.evaluate((x) => Object.assign(sessionStorage, x), { browser, home })
+    await page.reload()
+    await expect(page.getByText('La collezione è solo in questo browser')).toBeVisible()
+    await expect(avviso).toHaveCount(si ? 1 : 0)
+  }
 })
