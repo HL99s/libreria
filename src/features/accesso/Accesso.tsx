@@ -22,28 +22,32 @@ export function Accesso({ entra }: { entra: () => void }) {
       <Title order={1} mb="md">
         Libreria
       </Title>
-      <Voce titolo="Con GitHub" testo="La stessa collezione su tutti i tuoi dispositivi.">
-        <ModuloChiave fatto={entra} />
-      </Voce>
-      <Voce
-        titolo="Senza GitHub"
-        testo={
-          contenuto
-            ? `In ${questo()} c'è già una collezione: ${contenuto}.`
-            : `La collezione resta solo in ${questo()}: se ne cancelli i dati, la perdi.`
-        }
-      >
-        <Button variant="default" onClick={senzaGitHub}>
-          Continua senza GitHub
-        </Button>
-      </Voce>
-      {!inDemo && (
-        <Voce titolo="Demo" testo="Una collezione inventata, per fare prove. La tua non cambia.">
-          <Button variant="default" onClick={apriDemo}>
-            Apri la demo
-          </Button>
+      <div className={stile.scelte}>
+        <Voce titolo="Con GitHub" testo="La stessa collezione su tutti i tuoi dispositivi.">
+          <ModuloChiave fatto={entra} />
         </Voce>
-      )}
+        <div className={stile.altre}>
+          <Voce
+            titolo="Senza GitHub"
+            testo={
+              contenuto
+                ? `In ${questo()} c'è già una collezione: ${contenuto}.`
+                : `La collezione resta solo in ${questo()}: se ne cancelli i dati, la perdi.`
+            }
+          >
+            <Button variant="default" onClick={senzaGitHub}>
+              Continua senza GitHub
+            </Button>
+          </Voce>
+          {!inDemo && (
+            <Voce titolo="Demo" testo="Una collezione inventata, per fare prove. La tua non cambia.">
+              <Button variant="default" onClick={apriDemo}>
+                Apri la demo
+              </Button>
+            </Voce>
+          )}
+        </div>
+      </div>
     </main>
   )
 }

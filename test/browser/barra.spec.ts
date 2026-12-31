@@ -82,3 +82,34 @@ test("con l'iPhone in orizzontale niente finisce sotto la tacca", async ({ page 
   await page.locator('#stato').scrollIntoViewIfNeeded()
   await expect(page.locator('#stato')).toBeInViewport({ ratio: 1 })
 })
+
+test("con l'iPhone in orizzontale la schermata iniziale sta tra la tacca e la scritta della demo", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === 'pc', 'il PC non ha la tacca')
+  const tacca = 47
+  const gira = () =>
+    page.evaluate((n) => {
+      for (const lato of ['--sinistra', '--destra']) document.documentElement.style.setProperty(lato, `${n}px`)
+    }, tacca)
+  const collega = page.getByRole('button', { name: 'Collega', exact: true })
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  await gira()
+  await expect(collega).toBeInViewport({ ratio: 1 })
+  const lati = await page.evaluate(() => {
+    const r = [...document.querySelectorAll('main *')].map((e) => e.getBoundingClientRect()).filter((x) => x.width > 1)
+    return [Math.min(...r.map((x) => x.left)), innerWidth - Math.max(...r.map((x) => x.right))]
+  })
+  for (const l of lati) expect(l).toBeGreaterThanOrEqual(tacca)
+
+  await page.goto('/?demo#/impostazioni')
+  await page.getByRole('button', { name: /^Scollega/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Scollega', exact: true }).click()
+  await expect(collega).toBeVisible()
+  await gira()
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  const demo = (await page.getByRole('region', { name: 'Demo' }).boundingBox())!
+  const c = (await collega.boundingBox())!
+  expect(c.y + c.height).toBeLessThan(demo.y)
+})

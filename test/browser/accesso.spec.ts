@@ -145,6 +145,47 @@ test("l'errore sulla chiave non sposta i pulsanti", async ({ page }) => {
   expect(await collega.boundingBox()).toEqual(prima)
 })
 
+test('sul PC le alternative stanno accanto alla chiave e tutto si vede senza scorrere', async ({ page }) => {
+  await page.goto('/')
+  const collega = page.getByRole('button', { name: 'Collega', exact: true })
+  const altre = ['Continua senza GitHub', 'Apri la demo'].map((name) => page.getByRole('button', { name }))
+  for (const [width, height] of [
+    [1920, 1080],
+    [1280, 720],
+    [800, 600],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const c = (await collega.boundingBox())!
+    for (const b of altre) {
+      await expect(b).toBeInViewport({ ratio: 1 })
+      expect((await b.boundingBox())!.x, `${width}: a destra`).toBeGreaterThan(c.x + c.width)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0)
+  }
+  // sul telefono una sotto l'altra, con la chiave per prima
+  await page.setViewportSize({ width: 390, height: 664 })
+  const y = await Promise.all([collega, ...altre].map(async (b) => (await b.boundingBox())!.y))
+  expect(y).toEqual(y.toSorted((a, b) => a - b))
+})
+
+test("eliminata la collezione per collegarsi, l'errore non sposta i pulsanti", async ({ page }) => {
+  await soloQui(page)
+  await page.getByRole('button', { name: 'Torna alla schermata iniziale' }).click()
+  await expect(page.getByText("c'è già una collezione")).toBeVisible()
+  const pulsanti = ['Collega', 'Continua senza GitHub', 'Apri la demo'].map((name) =>
+    page.getByRole('button', { name, exact: true }),
+  )
+  const misure = () => Promise.all(pulsanti.map((b) => b.boundingBox()))
+  await page.evaluate(() => document.fonts.ready)
+  const prima = await misure()
+  await inserisci(page, 'sbagliata')
+  await page.getByRole('dialog').getByRole('button', { name: 'Elimina e collega' }).click()
+  await expect(page.getByRole('alert')).toContainText('non valida o scaduta')
+  await expect(page.getByText('resta solo in questo browser')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await misure()).toEqual(prima)
+})
+
 test('chiusa la finestra durante il controllo, la chiave non si salva', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Continua senza GitHub' }).click()

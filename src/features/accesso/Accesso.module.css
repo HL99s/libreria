@@ -1,3 +1,20 @@
 /* in alto anche lo spazio dell'ora, che nell'app installata sta sopra la pagina */
 .accesso { max-width: 420px; margin: 0 auto; padding: calc(24px + var(--sopra)) 20px calc(24px + var(--demo, 0px) + env(safe-area-inset-bottom)); }
 .accesso form { justify-self: stretch; }
+/* sempre due righe: il testo cambia quando, collegando la chiave, la collezione si elimina, e i pulsanti non si spostano */
+.altre p { min-height: 2lh; text-wrap: pretty; }
+
+/* sul PC, e con l'iPhone in orizzontale, un riquadro al centro: a sinistra l'accesso, a destra le alternative */
+@media (min-width: 800px) {
+  .accesso {
+    --spazio: 32px; display: grid; align-content: center; min-height: 100svh; max-width: calc(940px + var(--sinistra) + var(--destra));
+    padding-inline: calc(20px + var(--sinistra)) calc(20px + var(--destra));
+  }
+  .scelte { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--linea); border-radius: 8px; background: var(--piano); }
+  .scelte section { align-content: start; padding-inline: var(--spazio); }
+  .scelte section:first-child { padding-top: var(--spazio); border-top: 0; }
+  .scelte > section, .altre section:last-child { padding-bottom: var(--spazio); }
+  .altre { border-left: 1px solid var(--linea); }
+}
+/* con l'iPhone in orizzontale "Collega" si vede senza scorrere */
+@media (min-width: 800px) and (max-height: 500px) { .accesso { --spazio: 20px; padding-top: calc(12px + var(--sopra)); } }
