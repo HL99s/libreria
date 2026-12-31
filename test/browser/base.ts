@@ -2,8 +2,10 @@
 import { readFileSync } from 'node:fs'
 import { test as base, expect, type Page } from '@playwright/test'
 import { COLLEZIONI, NOMI_COLLEZIONI, parte } from '../../src/domain/collezioni'
+import { fileDati } from '../../src/domain/esportazione'
 import type { Dati, Mappa, Oggetto, Serie } from '../../src/domain/tipi'
 import { unisci } from '../../src/domain/unione'
+import { zip } from '../../src/domain/zip'
 
 export { expect }
 export const CHIAVE = 'chiave_buona'
@@ -58,6 +60,20 @@ export const collezione = (): Dati => ({
 })
 
 const immagine = readFileSync('public/icona-192.png')
+/** Un file come quelli di "Esporta la collezione", con le foto indicate. */
+export const copia = (d: Dati = { ...collezione(), oggetti: oggetti() }, nomi = ['alba-a.jpg', 'eco-a.jpg']) => ({
+  name: 'libreria-2026-12-31.zip',
+  mimeType: 'application/zip',
+  buffer: Buffer.concat(
+    zip(
+      [
+        ...fileDati(d).map(([n, t]): [string, Uint8Array<ArrayBuffer>] => [n, new TextEncoder().encode(t)]),
+        ...nomi.map((n): [string, Uint8Array<ArrayBuffer>] => ['copertine/manga/' + n, new Uint8Array(immagine)]),
+      ],
+      new Date(2026, 11, 31),
+    ),
+  ),
+})
 
 export class GitHubFinto {
   /** I file di `libreria-dati`, per nome. */

@@ -1,24 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { Dati } from '../../src/domain/tipi'
-import { fileDati } from '../../src/domain/esportazione'
-import { zip } from '../../src/domain/zip'
-import { readFileSync } from 'node:fs'
-import { apri, CHIAVE, collezione, expect, messaggio, oggetti, schede, test, vista } from './base'
+import { apri, CHIAVE, collezione, copia, expect, messaggio, schede, test, vista } from './base'
 
-const foto = new Uint8Array(readFileSync('public/icona-192.png'))
-const copia = (d: Dati = { ...collezione(), oggetti: oggetti() }, nomi = ['alba-a.jpg', 'eco-a.jpg']) => ({
-  name: 'libreria-2026-12-31.zip',
-  mimeType: 'application/zip',
-  buffer: Buffer.concat(
-    zip(
-      [
-        ...fileDati(d).map(([n, t]): [string, Uint8Array<ArrayBuffer>] => [n, new TextEncoder().encode(t)]),
-        ...nomi.map((n): [string, Uint8Array<ArrayBuffer>] => ['copertine/manga/' + n, foto]),
-      ],
-      new Date(2026, 11, 31),
-    ),
-  ),
-})
 async function senzaGitHub(page: Page, d?: Dati) {
   await page.addInitScript((x) => {
     if (sessionStorage.pronta) return
@@ -45,10 +28,7 @@ const solo = (): Dati => {
   }
 }
 
-test('dalla schermata di accesso si riprende tutto, foto comprese, e resta alla riapertura', async ({
-  page,
-  github,
-}) => {
+test('dalla schermata di accesso si riprende tutto, foto comprese', async ({ page, github }) => {
   await page.goto('/')
   const f = await scegli(page, copia())
   await expect(f.getByRole('status')).toContainText('Nel file: 5 serie, 3 Funko Pop e 2 set LEGO, con 2 foto.')
@@ -58,7 +38,7 @@ test('dalla schermata di accesso si riprende tutto, foto comprese, e resta alla 
   await expect(messaggio(page)).toContainText('Collezione importata')
   await page.reload()
   await expect(schede(page)).toHaveCount(4)
-  await expect(schede(page).locator('img')).toHaveCount(2)
+  // che restino anche le foto lo controlla copia-copertine.spec.ts
   expect(github.scaricate + github.scritture).toBe(0)
 })
 

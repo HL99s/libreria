@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apri, expect, schede, test as base } from './base'
+import { apri, copia, expect, schede, test as base } from './base'
 
 // Con un profilo normale: nelle finestre private, usate dalle altre prove, WebKit svuota la cache a ogni ricarica.
 const test = base.extend({
@@ -45,4 +45,20 @@ test('quelle che non si usano più si tolgono dal dispositivo', async ({ page, g
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect.poll(sulDispositivo).toEqual(['alba-a.jpg', 'eco-b.jpg'])
   await expect(schede(page).locator('img')).toHaveCount(2)
+})
+
+test('le foto importate senza GitHub restano alla riapertura', async ({ page, github }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Importa una copia' }).click()
+  const f = page.getByRole('dialog', { name: 'Importa una copia' })
+  await f.locator('input[type=file]').setInputFiles(copia())
+  await f.getByRole('button', { name: 'Importa', exact: true }).click()
+  for (let i = 0; i < 2; i++) {
+    await expect(schede(page).locator('img')).toHaveCount(2)
+    // non solo presenti: si leggono davvero
+    for (const img of await schede(page).locator('img').all())
+      await expect.poll(() => img.evaluate((x: HTMLImageElement) => x.naturalWidth)).toBeGreaterThan(0)
+    await page.reload()
+  }
+  expect(github.scaricate).toBe(0)
 })
