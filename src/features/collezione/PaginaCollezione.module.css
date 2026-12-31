@@ -7,6 +7,7 @@
 .serie > :first-child { transition: transform 0.15s ease-out; }
 .titolo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.25; }
 .nota { display: block; font-size: 13px; color: var(--tenue); }
+.edizione { color: var(--speciale-testo); font-weight: 600; overflow-wrap: anywhere; }
 .vuoto { text-align: center; display: grid; justify-items: center; gap: 12px; padding: 12vh 0; }
 @media (hover: hover) { .serie:hover > :first-child { transform: translateY(-4px); } }
 @media (min-width: 800px) { .griglia { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 28px 20px; } .titolo { font-size: 15px; } }

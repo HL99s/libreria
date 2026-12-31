@@ -23,7 +23,10 @@ test.describe('con una collezione', () => {
 
   test('ogni collezione mostra solo il suo, e tornando si ritrova quella aperta', async ({ page, github }) => {
     await collezioneAperta(page, 'Funko Pop')
-    await expect(voci(page)).toHaveText([/Astronauta.*n\. 12 · Spazio · Chase/, /Bardo.*n\. 105/]) // non quello da comprare
+    await expect(voci(page)).toHaveText([/Astronauta.*n\. 12 · Spazio\s*Chase$/, /Bardo.*n\. 105/]) // non quello da comprare
+    // l'edizione speciale è in viola su una riga sua
+    const edizione = voci(page).first().getByText('Chase', { exact: true })
+    await expect(edizione).toHaveCSS('color', 'rgb(106, 60, 196)')
     await expect(page.locator('#quante')).toHaveText('2 Funko Pop')
     await cerca(page, '#12')
     await expect(voci(page)).toHaveCount(1)

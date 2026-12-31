@@ -184,6 +184,14 @@ test("chiudendo una finestra la tastiera riparte dal pulsante che l'aveva aperta
   await expect(f).toBeHidden()
   await expect(modifica).toBeFocused()
 
+  const foto = page.getByRole('button', { name: /^Ingrandisci la foto/ })
+  await foto.press('Enter')
+  const aperta = page.getByRole('dialog', { name: /^Foto di/ })
+  await expect(aperta).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(aperta).toBeHidden()
+  await expect(foto).toBeFocused()
+
   // anche se la finestra ha preso il posto di un'altra
   const volume = page.getByRole('button', { name: /^Volume 1:/ })
   await volume.press('Enter')

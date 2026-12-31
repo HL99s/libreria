@@ -3,6 +3,7 @@ import { Modal } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
 import { useCopertina } from '../services/copertine'
 import { useChiudiConIndietro } from './indietro'
+import { useTornaFuoco } from './tornaFuoco'
 import { useDueDita } from './useDueDita'
 import stile from './Ingrandibile.module.css'
 
@@ -36,6 +37,7 @@ export function Ingrandibile({ titolo, file, children }: Props) {
 
 function Ingrandita({ titolo, src, chiudi }: { titolo: string; src: string; chiudi: () => void }) {
   useChiudiConIndietro(chiudi)
+  useTornaFuoco()
   const x = useRef<HTMLSpanElement>(null)
   const { foto, chiude, eventi } = useDueDita()
   return (
