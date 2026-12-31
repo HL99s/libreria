@@ -5,6 +5,7 @@ import { dati, svuota } from '../../services/archivio'
 import { chiave, soloQui } from '../../services/dispositivo'
 import { controllaChiave } from '../../services/github'
 import { Conferma } from '../../shared/Conferma'
+import { Importa } from '../../shared/Importa'
 import stile from './Accesso.module.css'
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 export function Accesso({ entra, annulla }: Props) {
   const [errore, setErrore] = useState('')
   const [attesa, setAttesa] = useState(false)
+  const [importa, setImporta] = useState(false)
   /** La chiave scritta, in attesa della conferma a eliminare ciò che c'è già in questo browser. */
   const [daConfermare, setDaConfermare] = useState<string | null>(null)
 
@@ -108,9 +110,23 @@ export function Accesso({ entra, annulla }: Props) {
         </Button>
       )}
       {!annulla && (
-        <Text size="sm" c="var(--tenue)" ta="center">
-          Senza GitHub la collezione resta solo in questo browser: se ne cancelli i dati, la perdi.
-        </Text>
+        <>
+          <Text size="sm" c="var(--tenue)" ta="center">
+            Senza GitHub la collezione resta solo in questo browser: se ne cancelli i dati, la perdi.
+          </Text>
+          <Button variant="subtle" onClick={() => setImporta(true)}>
+            Importa una copia
+          </Button>
+        </>
+      )}
+      {importa && (
+        <Importa
+          chiudi={() => setImporta(false)}
+          fatto={() => {
+            soloQui.set(true)
+            entra()
+          }}
+        />
       )}
       {daConfermare !== null && (
         <Conferma

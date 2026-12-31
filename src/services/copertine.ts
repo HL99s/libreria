@@ -101,3 +101,12 @@ export async function inviaCopertina(collezione: Collezione, titolo: string, blo
   mostra(nome, blob)
   return nome
 }
+
+/** Tiene sul dispositivo una copertina letta da una copia; `false` se c'era già: un nome non si riusa mai. */
+export async function conservaCopertina(nome: string, blob: Blob) {
+  const c = await caches.open('copertine')
+  if (await c.match(copia(nome))) return false
+  await c.put(copia(nome), comeJpeg(blob))
+  return true
+}
+export const togliCopertina = async (nome: string) => (await caches.open('copertine')).delete(copia(nome))

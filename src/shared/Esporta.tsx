@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Stack, Switch, Text } from '@mantine/core'
-import { copertineDi } from '../../domain/esportazione'
-import { dati } from '../../services/archivio'
-import { collegato } from '../../services/dispositivo'
-import { consegna, preparaCopia, type Copia } from '../../services/esporta'
-import { Finestra } from '../../shared/Finestra'
+import { copertineDi } from '../domain/esportazione'
+import { dati } from '../services/archivio'
+import { collegato } from '../services/dispositivo'
+import { consegna, preparaCopia, type Copia } from '../services/esporta'
+import { Finestra } from './Finestra'
 
 const quante = (n: number) => (n === 1 ? '1 foto' : n + ' foto')
 

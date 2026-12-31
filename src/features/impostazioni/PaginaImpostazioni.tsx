@@ -6,7 +6,8 @@ import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
 import { collegato, eliminaDaSolo } from '../../services/dispositivo'
 import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
-import { Esporta } from './Esporta'
+import { Esporta } from '../../shared/Esporta'
+import { Importa } from '../../shared/Importa'
 import stile from './PaginaImpostazioni.module.css'
 import { Scollega } from './Scollega'
 import { Svuota } from './Svuota'
@@ -17,6 +18,7 @@ export function PaginaImpostazioni() {
   // senza keepTransitions inserirebbe un <style>, che la CSP blocca
   const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true })
   const [esporta, setEsporta] = useState(false)
+  const [importa, setImporta] = useState(false)
   const [scollega, setScollega] = useState(false)
   const [svuota, setSvuota] = useState(false)
   const contenuto = inBreve(useDeposito(dati))
@@ -39,7 +41,7 @@ export function PaginaImpostazioni() {
         {!collegato() && eliminaDaSolo() && (
           <Text fw={600} c="var(--comprare)">
             Se per 7 giorni usi il browser senza toccare questa app, Safari elimina la collezione. L'app aggiunta alla
-            schermata Home non ha questo limite, ma parte vuota.
+            schermata Home non ha questo limite, ma parte vuota: esporta qui e importa lì.
           </Text>
         )}
         {collegato() && (
@@ -75,11 +77,26 @@ export function PaginaImpostazioni() {
           ]}
         />
       </Voce>
-      {contenuto && (
-        <Voce titolo="Copia della collezione" testo="Salva in un file tutte le collezioni, con o senza le foto.">
-          <Button variant="default" onClick={() => setEsporta(true)}>
-            Esporta la collezione
-          </Button>
+      {(contenuto || !collegato()) && (
+        <Voce
+          titolo="Copia della collezione"
+          testo={
+            collegato()
+              ? 'Salva in un file tutte le collezioni, con o senza le foto.'
+              : 'Salva in un file tutte le collezioni, o riprendile da un file già salvato.'
+          }
+        >
+          {contenuto && (
+            <Button variant="default" onClick={() => setEsporta(true)}>
+              Esporta la collezione
+            </Button>
+          )}
+          {/* con GitHub cambierebbe tutti i dispositivi: lì c'è `npm run ripristina` */}
+          {!collegato() && (
+            <Button variant="default" onClick={() => setImporta(true)}>
+              Importa una copia
+            </Button>
+          )}
         </Voce>
       )}
       {collegato() ? (
@@ -98,6 +115,7 @@ export function PaginaImpostazioni() {
         )
       )}
       {esporta && <Esporta chiudi={() => setEsporta(false)} />}
+      {importa && <Importa chiudi={() => setImporta(false)} />}
       {svuota && <Svuota contenuto={contenuto} chiudi={() => setSvuota(false)} />}
       {scollega && <Scollega chiudi={() => setScollega(false)} />}
     </>
