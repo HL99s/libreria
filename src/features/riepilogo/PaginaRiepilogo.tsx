@@ -79,10 +79,10 @@ function Barre({ titolo, righe }: { titolo: string; righe: Riga[] }) {
       {righe.map(([nome, n]) => (
         <li key={nome} className={stile.barra}>
           <span>{nome}</span>
-          <b>{numero(n)}</b>
           <span className={stile.binario} aria-hidden="true">
             <i style={{ width: (n / max) * 100 + '%' }} />
           </span>
+          <b>{numero(n)}</b>
         </li>
       ))}
     </Sezione>

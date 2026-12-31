@@ -27,12 +27,26 @@ const verde: MantineColorsTuple = [
   '#00492d',
 ]
 
+/** I grigi del tema scuro: quelli di `tema.css`, al posto di quelli neutri di Mantine. */
+const dark: MantineColorsTuple = [
+  '#f1f3f6',
+  '#c5cbd5',
+  '#a4acb9',
+  '#7d8694',
+  '#454c58',
+  '#363c47',
+  '#282c34',
+  '#1d2026',
+  '#191c21',
+  '#121418',
+]
+
 const CHIUDI = { 'aria-label': 'Chiudi', size: 44, iconSize: 20 }
 
 export const tema = createTheme({
   primaryColor: 'verde',
   primaryShade: { light: 7, dark: 7 },
-  colors: { verde },
+  colors: { verde, dark },
   fontFamily: "'Archivo Variable', system-ui, sans-serif",
   headings: { fontFamily: "'Archivo Variable', system-ui, sans-serif", fontWeight: '750' },
   defaultRadius: 'md',

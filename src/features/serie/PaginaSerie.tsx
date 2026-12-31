@@ -63,7 +63,7 @@ export function PaginaSerie() {
             serie={s}
             apri={setVolume}
             aggiungi={() => setNuovo(true)}
-            modificaExtra={(nome) => setEtichetta({ n: '', nome })}
+            modifica={(n, nome) => setEtichetta({ n, nome })}
           />
           <Sezione titolo="Stato della serie">
             <StatoSerie id={id} serie={s} />

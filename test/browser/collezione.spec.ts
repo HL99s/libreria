@@ -324,8 +324,6 @@ test("un'edizione speciale si rinomina, e si può annullare", async ({ page }) =
   await apriSerie(page, 'eco')
   const speciali = page.getByRole('region', { name: 'Edizioni speciali', exact: true }).getByRole('listitem')
   const scheda = page.getByRole('dialog', { name: "Volume 1: modifica l'edizione" })
-  // si cambia dal volume; l'elenco nella pagina è solo da leggere
-  await expect(speciali.getByRole('button')).toHaveCount(0)
   await page.getByRole('button', { name: /^Volume 1:/ }).click()
   await expect(page.getByRole('button', { name: 'Cambia nome a Regular' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Cambia nome a Variant' }).click()
@@ -344,6 +342,12 @@ test("un'edizione speciale si rinomina, e si può annullare", async ({ page }) =
   await expect(speciali).toHaveText(['Limited', 'Variant Natale'])
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
   await expect(speciali).toHaveText(['Limited', 'Variant'])
+  // anche dall'elenco nella pagina, come gli extra
+  await speciali.getByRole('button', { name: 'Limited, volume 1: cambia nome' }).click()
+  await expect(nome).toHaveValue('Limited')
+  await nome.fill('Limited Edition')
+  await salva.click()
+  await expect(speciali).toHaveText(['Limited Edition', 'Variant'])
 })
 
 test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', async ({ page }) => {
@@ -399,7 +403,9 @@ test('uscendo da un modulo cambiato si chiede conferma', async ({ page }) => {
     await expect(editore).toHaveValue('Editore Tre')
   }
   await f.getByRole('button', { name: 'Chiudi' }).click()
-  await domanda.getByRole('button', { name: 'Esci senza salvare' }).click()
+  const perde = domanda.getByRole('button', { name: 'Esci senza salvare' })
+  await expect(perde).toHaveCSS('background-color', 'rgb(201, 42, 42)')
+  await perde.click()
   await expect(f).toBeHidden()
   await expect(page.getByText('Manga · Editore Uno')).toBeVisible()
 })

@@ -163,6 +163,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
           titolo="Modifiche non salvate"
           no="Continua a modificare"
           si="Esci senza salvare"
+          perde
           chiudi={() => setUscita(false)}
           conferma={chiudi}
         >

@@ -167,3 +167,30 @@ test('un errore nel primo campo si vede anche con il modulo scorso in basso', as
     await page.reload()
   }
 })
+
+test("chiudendo una finestra la tastiera riparte dal pulsante che l'aveva aperta", async ({ page }) => {
+  const filtri = page.getByRole('button', { name: 'Filtri' })
+  await filtri.press('Enter')
+  await expect(page.getByLabel('Ordina')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(filtri).toBeFocused()
+
+  await apriSerie(page, 'eco')
+  const modifica = page.getByRole('button', { name: 'Modifica', exact: true })
+  await modifica.press('Enter')
+  const f = page.getByRole('dialog', { name: 'Modifica serie' })
+  await misura(f)
+  await page.keyboard.press('Escape')
+  await expect(f).toBeHidden()
+  await expect(modifica).toBeFocused()
+
+  // anche se la finestra ha preso il posto di un'altra
+  const volume = page.getByRole('button', { name: /^Volume 1:/ })
+  await volume.press('Enter')
+  await page.getByRole('button', { name: 'Cambia nome a Variant' }).press('Enter')
+  const nome = page.getByRole('dialog', { name: "Volume 1: modifica l'edizione" })
+  await misura(nome)
+  await page.keyboard.press('Escape')
+  await expect(nome).toBeHidden()
+  await expect(volume).toBeFocused()
+})

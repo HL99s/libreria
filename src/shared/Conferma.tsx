@@ -8,12 +8,14 @@ interface Props {
   /** Testi dei due pulsanti. */
   no: string
   si: string
+  /** Confermando si perde qualcosa: il pulsante è rosso. */
+  perde?: boolean
   chiudi: () => void
   conferma: () => void
 }
 
 /** Domanda prima di un'azione da non fare per sbaglio. */
-export function Conferma({ titolo, children, no, si, chiudi, conferma }: Props) {
+export function Conferma({ titolo, children, no, si, perde = false, chiudi, conferma }: Props) {
   return (
     <Finestra titolo={titolo} chiudi={chiudi}>
       <Stack>
@@ -22,7 +24,9 @@ export function Conferma({ titolo, children, no, si, chiudi, conferma }: Props) 
           <Button variant="default" onClick={chiudi}>
             {no}
           </Button>
-          <Button onClick={conferma}>{si}</Button>
+          <Button color={perde ? 'red.9' : undefined} onClick={conferma}>
+            {si}
+          </Button>
         </Group>
       </Stack>
     </Finestra>

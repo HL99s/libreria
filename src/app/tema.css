@@ -38,6 +38,8 @@
 /* i grigi di Mantine quasi non si vedono: un interruttore spento sembrerebbe disattivato */
 .mantine-Switch-input:not(:checked, :disabled) + .mantine-Switch-track { background-color: var(--spento); }
 .mantine-Checkbox-input:not(:checked, :disabled) { border-color: var(--spento); }
+/* nel chiaro il fondo dei selettori è quasi quello della pagina, e la voce scelta non risaltava */
+:root[data-mantine-color-scheme='light'] .mantine-SegmentedControl-root { background-color: #d6dce4; }
 html { color-scheme: light dark; }
 /* solo nell'app installata: si scorre ma non si ingrandisce con due dita. Nel browser lo zoom resta. Vedi anche zoom.ts */
 @media (display-mode: standalone) { html { touch-action: pan-x pan-y; } }

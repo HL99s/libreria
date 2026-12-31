@@ -3,6 +3,7 @@ import { Modal } from '@mantine/core'
 import { useChiudiConIndietro } from './indietro'
 import stile from './Finestra.module.css'
 import { usePc } from './schermo'
+import { useTornaFuoco } from './tornaFuoco'
 
 interface Props {
   titolo: string
@@ -22,6 +23,7 @@ export const Fondo = ({ children }: { children: ReactNode }) => <div className={
 /** Finestra sopra la pagina: è aperta finché esiste. */
 export function Finestra({ titolo, chiudi, modulo = false, coperta = false, obbligatoria = false, children }: Props) {
   useChiudiConIndietro(chiudi)
+  useTornaFuoco()
   const piena = !usePc() && modulo
   return (
     <Modal

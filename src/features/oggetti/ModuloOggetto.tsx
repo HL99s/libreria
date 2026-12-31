@@ -162,6 +162,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
           titolo="Modifiche non salvate"
           no="Continua a modificare"
           si="Esci senza salvare"
+          perde
           chiudi={() => setUscita(false)}
           conferma={chiudi}
         >

@@ -13,8 +13,8 @@ interface Props {
   serie: Serie
   apri: (n: number) => void
   aggiungi: () => void
-  /** Apre la finestra per cambiare un extra. */
-  modificaExtra: (nome: string) => void
+  /** Apre la finestra per cambiare un'edizione speciale o un extra (`n` = ''). */
+  modifica: (n: number | '', nome: string) => void
 }
 
 /** Come si possiede un volume; undefined se manca. */
@@ -25,7 +25,7 @@ function tipoDi(edizioni: string[]) {
 }
 
 /** Un tocco su un volume che manca lo segna; su uno posseduto, o scelto da comprare, ne apre le edizioni. */
-export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modificaExtra }: Props) {
+export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props) {
   const segnato = useRef({ n: 0, quando: 0 })
   const speciali = possedute(s)
     .map((n): [number, string[]] => [n, etichette(s.ed, n)])
@@ -139,7 +139,13 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modificaExtra }: P
                       <ul className={stile.etichette}>
                         {e.map((x) => (
                           <li key={x}>
-                            <span>{x}</span>
+                            <UnstyledButton
+                              aria-label={`${x}, volume ${n}: cambia nome`}
+                              onClick={() => modifica(n, x)}
+                            >
+                              {x}
+                              <IconPencil size={14} aria-hidden="true" />
+                            </UnstyledButton>
                           </li>
                         ))}
                       </ul>
@@ -154,7 +160,7 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modificaExtra }: P
               <ul className={`${stile.etichette} ${stile.extra}`}>
                 {extra.map((e) => (
                   <li key={e}>
-                    <UnstyledButton aria-label={`${e}, extra: cambia nome o togli`} onClick={() => modificaExtra(e)}>
+                    <UnstyledButton aria-label={`${e}, extra: cambia nome o togli`} onClick={() => modifica('', e)}>
                       {e}
                       <IconPencil size={14} aria-hidden="true" />
                     </UnstyledButton>
