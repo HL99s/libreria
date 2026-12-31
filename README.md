@@ -14,7 +14,7 @@ App personale per le collezioni di manga, light novel, Funko Pop e LEGO. React, 
 - `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutto o solo alcune voci, con le loro foto anche se erano state tolte. Da una copia: `npm run ripristina -- "percorso\dati\manga.json"`, che confronta tutte e quattro le collezioni di quella copia
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
-Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Continua senza GitHub". Se la chiave è già collegata: Impostazioni, "Scollega questo dispositivo".
+Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: "Continua senza GitHub". Se la chiave è già collegata: Impostazioni, "Scollega questo browser".
 
 ## Dove mettere le mani
 - `src/app/tema.css`: colori e misure, chiari e scuri. `src/app/tema.ts`: verde, carattere e componenti di Mantine

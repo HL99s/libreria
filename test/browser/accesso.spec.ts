@@ -159,7 +159,7 @@ test('di una serie già eliminata non si chiede e su GitHub non arriva', async (
   await page.getByRole('button', { name: 'Elimina serie' }).click()
   await expect(schede(page)).toHaveCount(0)
   await vista(page, 'Impostazioni')
-  await expect(page.getByRole('button', { name: 'Svuota questo dispositivo' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Elimina da questo browser' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Collega GitHub' }).click()
   await inserisci(page, CHIAVE)
   await sincronizzata(page)
@@ -180,8 +180,8 @@ test('senza GitHub si può svuotare il dispositivo, dopo averlo confermato', asy
   await altra.goto('/')
   await expect(schede(altra)).toHaveCount(1)
 
-  await page.getByRole('button', { name: 'Svuota questo dispositivo' }).click()
-  const domanda = page.getByRole('dialog', { name: 'Svuota questo dispositivo' })
+  await page.getByRole('button', { name: 'Elimina da questo browser' }).click()
+  const domanda = page.getByRole('dialog', { name: 'Elimina la collezione' })
   await expect(domanda).toContainText('1 serie')
   await domanda.getByRole('button', { name: 'Annulla' }).click()
   await expect(domanda).toBeHidden()
@@ -189,8 +189,8 @@ test('senza GitHub si può svuotare il dispositivo, dopo averlo confermato', asy
   await expect(schede(page)).toHaveCount(1)
 
   await vista(page, 'Impostazioni')
-  await page.getByRole('button', { name: 'Svuota questo dispositivo' }).click()
-  await domanda.getByRole('button', { name: 'Svuota', exact: true }).click()
+  await page.getByRole('button', { name: 'Elimina da questo browser' }).click()
+  await domanda.getByRole('button', { name: 'Elimina', exact: true }).click()
   // anche l'altra scheda, che altrimenti riscriverebbe la collezione
   for (const p of [page, altra]) await expect(p.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
   expect(
@@ -221,7 +221,7 @@ test("senza GitHub avvisa che Safari elimina la collezione, tranne che nell'app 
   ] as const) {
     await page.evaluate((x) => Object.assign(sessionStorage, x), { browser, home })
     await page.reload()
-    await expect(page.getByText('La collezione è solo in questo browser')).toBeVisible()
+    await expect(page.getByText(`La collezione è solo in ${home ? 'questa app' : 'questo browser'}`)).toBeVisible()
     await expect(avviso).toHaveCount(si ? 1 : 0)
   }
 })

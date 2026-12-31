@@ -10,7 +10,7 @@ async function entra(page: Page) {
 }
 async function apriFinestra(page: Page) {
   await vista(page, 'Impostazioni')
-  await page.getByRole('button', { name: 'Scollega questo dispositivo' }).click()
+  await page.getByRole('button', { name: 'Scollega questo browser' }).click()
   const f = page.getByRole('dialog')
   await expect(f).toBeVisible()
   return f
@@ -42,7 +42,7 @@ test('scollega e toglie tutto dal dispositivo, non da GitHub', async ({ page, gi
   // da qui si prova senza dati veri, e il pulsante non c'è: la collezione sarebbe solo qui
   await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await expect(page.getByRole('link', { name: 'Collega GitHub' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Scollega questo dispositivo' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Scollega questo browser' })).toHaveCount(0)
   await vista(page, 'Collezione')
   await expect(page.getByText('Questa collezione è vuota.')).toBeVisible()
 })
@@ -76,4 +76,16 @@ test('scollega anche le altre schede del browser', async ({ page, context, githu
   await (await apriFinestra(page)).getByRole('button', { name: 'Scollega', exact: true }).click()
   await expect(altra.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
   expect(await rimasto(altra)).toEqual([])
+})
+
+test("nell'app installata non parla di browser", async ({ page }) => {
+  await page.addInitScript(() => {
+    const vero = matchMedia.bind(window)
+    window.matchMedia = (q) => (/standalone/.test(q) ? ({ matches: true } as MediaQueryList) : vero(q))
+  })
+  await entra(page)
+  await vista(page, 'Impostazioni')
+  await page.getByRole('button', { name: 'Scollega questa app' }).click()
+  await expect(page.getByRole('dialog', { name: 'Scollega questa app' })).toContainText('Da questa app vengono tolte')
+  await expect(page.getByText('questo browser')).toHaveCount(0)
 })

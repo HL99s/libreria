@@ -3,7 +3,7 @@ import { Button, Stack, Text } from '@mantine/core'
 import { Finestra } from '../../shared/Finestra'
 import { dati, scollega } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
-import { daInviare } from '../../services/dispositivo'
+import { daInviare, questo } from '../../services/dispositivo'
 import { sincronizza, stato } from '../../services/sincronizza'
 
 /** Conferma prima di togliere chiave e collezione da questo dispositivo. */
@@ -22,10 +22,10 @@ export function Scollega({ chiudi }: { chiudi: () => void }) {
   }, [])
 
   return (
-    <Finestra titolo="Scollega questo dispositivo" chiudi={chiudi}>
+    <Finestra titolo={`Scollega ${questo()}`} chiudi={chiudi}>
       <Stack>
         <p>
-          Da questo browser vengono tolte la chiave e la copia della collezione. Su GitHub e sugli altri dispositivi non
+          Da {questo()} vengono tolte la chiave e la copia della collezione. Su GitHub e sugli altri dispositivi non
           cambia nulla. Per ricollegarti servirà di nuovo la chiave.
         </p>
         <Text role="alert" c="var(--rosso-testo)" mih={avvisato ? '3.1em' : undefined}>

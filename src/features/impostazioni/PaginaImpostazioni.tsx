@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { inBreve } from '../../domain/riepilogo'
 import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
-import { collegato, eliminaDaSolo } from '../../services/dispositivo'
+import { collegato, eliminaDaSolo, questo } from '../../services/dispositivo'
 import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
 import { Esporta } from '../../shared/Esporta'
 import { Importa } from '../../shared/Importa'
@@ -35,7 +35,7 @@ export function PaginaImpostazioni() {
             ? guasto
               ? 'La collezione è salvata su questo dispositivo. La copia su GitHub potrebbe non essere aggiornata.'
               : 'La collezione è salvata su questo dispositivo e su GitHub.'
-            : 'La collezione è solo in questo browser: se ne cancelli i dati la perdi. Ogni tanto esportala.'
+            : `La collezione è solo in ${questo()}: se ne cancelli i dati la perdi. Ogni tanto esportala.`
         }
       >
         {!collegato() && eliminaDaSolo() && (
@@ -100,16 +100,19 @@ export function PaginaImpostazioni() {
         </Voce>
       )}
       {collegato() ? (
-        <Voce titolo="Questo dispositivo" testo="Toglie da questo browser la chiave e la copia della collezione.">
+        <Voce
+          titolo="Scollega"
+          testo={`Toglie da ${questo()} la chiave e la copia della collezione. Su GitHub non cambia nulla.`}
+        >
           <Button variant="default" c="var(--rosso-testo)" onClick={() => setScollega(true)}>
-            Scollega questo dispositivo
+            Scollega {questo()}
           </Button>
         </Voce>
       ) : (
         contenuto && (
-          <Voce titolo="Questo dispositivo" testo="Toglie da questo browser la collezione, che è salvata solo qui.">
+          <Voce titolo="Elimina la collezione" testo={`Toglie da ${questo()} la collezione, che è salvata solo qui.`}>
             <Button variant="default" c="var(--rosso-testo)" onClick={() => setSvuota(true)}>
-              Svuota questo dispositivo
+              Elimina da {questo()}
             </Button>
           </Voce>
         )
