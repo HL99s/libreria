@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Button, Stack, Text, Title } from '@mantine/core'
 import { IconPencil, IconPlus } from '@tabler/icons-react'
 import { Finestra } from '../../shared/Finestra'
-import { aggiuntoIl, edizioni, etichette } from '../../domain/serie'
+import { aggiuntoIl, cercate, edizioni } from '../../domain/serie'
 import { dataEstesa, giorno } from '../../domain/testi'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { nonVogliVolume, segnaVolume, togliVolume } from './azioni'
@@ -22,7 +22,7 @@ interface Props {
 /** Le edizioni di un volume. Ogni azione chiude la finestra, così si vede il messaggio con "Annulla". */
 export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi, modifica }: Props) {
   const ho = edizioni(s, n)
-  const voglio = etichette(s.cerca, n)
+  const voglio = cercate(s, n)
   const quando = aggiuntoIl(s, n)
   const fai = (azione: () => void) => () => {
     azione()

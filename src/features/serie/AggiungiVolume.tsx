@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Chip, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra, Fondo } from '../../shared/Finestra'
-import { comeScritta, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
+import { cercate, comeScritta, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
 import { daElenco, norm } from '../../domain/testi'
 import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../domain/tipi'
 import stile from './AggiungiVolume.module.css'
@@ -31,7 +31,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const domanda = volume ? 'Dove la aggiungi?' : 'Dove lo aggiungi?'
   const scelte = edizione === ALTRA ? daElenco(altra).map((e) => comeScritta(s, n, e)) : [edizione]
   const ho = scelte.length > 0 && scelte.every((e) => edizioni(s, n).includes(e))
-  const inLista = dove === 'voglio' && scelte.length > 0 && scelte.every((e) => etichette(s.cerca, n).includes(e))
+  const inLista = dove === 'voglio' && scelte.length > 0 && scelte.every((e) => cercate(s, n).includes(e))
 
   const extraAperto = cosa === 'extra'
   const nuoviExtra = daElenco(extra)

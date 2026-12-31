@@ -73,11 +73,16 @@ export function mancanti(s: Serie) {
   return Array.from({ length: ultimo(s) }, (_, i) => i + 1).filter((n) => !p.has(n))
 }
 
+/**
+ * Edizioni di un volume scelte da comprare. Non quelle che si hanno già: possono risultare in entrambe le mappe, se
+ * comprate su un dispositivo e scelte su un altro non ancora aggiornato.
+ */
+export const cercate = (s: Serie, n: number) => etichette(s.cerca, n).filter((e) => !edizioni(s, n).includes(e))
+
 /** [numero, etichetta] da comprare: quelli scelti a mano e, se la serie è seguita, i saltati. */
 export function daComprare(s: Serie): [number, string][] {
-  const l = attive(s.cerca)
-    .map(dividi)
-    .map(([n, e]): [number, string] => [+n, e])
+  const numeri = new Set(attive(s.cerca).map((k) => +dividi(k)[0]))
+  const l = [...numeri].flatMap((n) => cercate(s, n).map((e): [number, string] => [n, e]))
   if (seguita(s)) for (const n of mancanti(s)) if (!l.some((x) => x[0] === n)) l.push([n, REGULAR])
   return l.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], 'it'))
 }

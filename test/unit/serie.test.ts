@@ -29,6 +29,11 @@ describe('serie', () => {
       [3, 'Regular'],
     ])
   })
+  it('ciò che si ha già non è da comprare, anche se scelto da un dispositivo non aggiornato', () => {
+    const s = serie({ vol: { 2: [1, 5] }, ed: { '3|Variant': [1, 5] } })
+    const cerca: Serie['cerca'] = { '2|Regular': [1, 9], '2|Variant': [1, 9], '3|Variant': [1, 9] }
+    expect(daComprare({ ...s, cerca })).toEqual([[2, 'Variant']])
+  })
   it('le copie contano ogni edizione e gli extra, ma non i box senza numero né ciò che è stato tolto', () => {
     const ed: Serie['ed'] = { '1|Variant': [1, 1], '2|Limited': [1, 1], '3|Variant': [0, 1] }
     const s = serie({ vol: { 1: [1, 1], 4: [0, 1] }, ed })

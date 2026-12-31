@@ -1,7 +1,7 @@
 import { useRef, type MouseEvent } from 'react'
 import { Button, UnstyledButton } from '@mantine/core'
 import { IconPencil, IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
-import { completa, daComprare, edizioni, etichette, possedute, ultimoSegnato } from '../../domain/serie'
+import { cercate, completa, daComprare, edizioni, etichette, possedute, ultimoSegnato } from '../../domain/serie'
 import { situazione } from '../../domain/situazione'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { segnaVolume } from './azioni'
@@ -43,7 +43,7 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
   function tocca(ev: MouseEvent, n: number) {
     // un doppio tocco vale uno: il secondo aprirebbe la finestra del volume appena segnato
     if (segnato.current.n === n && ev.timeStamp - segnato.current.quando < 500) return
-    if (edizioni(s, n).length || etichette(s.cerca, n).length) apri(n)
+    if (edizioni(s, n).length || cercate(s, n).length) apri(n)
     else segna(ev, n)
   }
 
