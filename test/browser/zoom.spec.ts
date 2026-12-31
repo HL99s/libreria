@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { apri, expect, test } from './base'
+import { apri, apriSerie, expect, test } from './base'
 
 const CONDIZIONE = '(display-mode:standalone)'
 
@@ -73,3 +73,98 @@ for (const [blocco, dove] of [
     await tocca('touchEnd', [])
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100)
   })
+
+/** Eventi scritti a mano: così si prova anche con il motore di Safari, che non permette di simulare due dita. */
+const dito = (page: Page, tipo: 'down' | 'move' | 'up', id: number, x: number, y: number) =>
+  page.evaluate(
+    ([t, pointerId, clientX, clientY]) =>
+      document.elementFromPoint(+clientX, +clientY)!.dispatchEvent(
+        new PointerEvent('pointer' + t, {
+          pointerId: +pointerId,
+          clientX: +clientX,
+          clientY: +clientY,
+          pointerType: 'touch',
+          bubbles: true,
+        }),
+      ),
+    [tipo, id, x, y],
+  )
+
+test('due dita ingrandiscono la foto aperta, un dito la sposta e la X la chiude', async ({ page }) => {
+  await apri(page)
+  await apriSerie(page, 'alba')
+  await page.getByRole('button', { name: /^Ingrandisci/ }).click()
+  const grande = page.getByRole('dialog', { name: /^Foto di/ })
+  const foto = grande.locator('img')
+  await page.waitForTimeout(400) // la fine dell'apertura
+  const prima = (await foto.boundingBox())!
+  const [x, y] = [prima.x + prima.width / 2, prima.y + prima.height / 2]
+  const larga = async () => (await foto.boundingBox())!.width / prima.width
+
+  await dito(page, 'down', 1, x - 30, y)
+  await dito(page, 'down', 2, x + 30, y)
+  await dito(page, 'move', 1, x - 45, y)
+  await dito(page, 'move', 2, x + 45, y)
+  expect(await larga()).toBeCloseTo(1.5, 1)
+  await dito(page, 'move', 1, x - 90, y)
+  await dito(page, 'move', 2, x + 90, y)
+  expect(await larga()).toBeCloseTo(3, 1)
+  await dito(page, 'up', 1, x - 90, y)
+  await dito(page, 'up', 2, x + 90, y)
+
+  // si sposta, ma non oltre il bordo
+  const ferma = (await foto.boundingBox())!
+  await dito(page, 'down', 3, x, y)
+  await dito(page, 'move', 3, x + 40, y)
+  expect((await foto.boundingBox())!.x).toBeCloseTo(ferma.x + 40, 0)
+  await dito(page, 'move', 3, x + 40, y)
+  for (let i = 0; i < 5; i++) {
+    await dito(page, 'move', 3, x + 5, y)
+    await dito(page, 'up', 3, x + 5, y)
+    await dito(page, 'down', 3, x - 100, y)
+    await dito(page, 'move', 3, x + 100, y)
+  }
+  expect((await foto.boundingBox())!.x).toBeLessThanOrEqual(prima.x + 1)
+  await dito(page, 'up', 3, x + 100, y)
+
+  // ingrandita, un tocco non la chiude; la X sì, e riaprendola è a misura normale
+  await page.mouse.click(x, y)
+  await page.waitForTimeout(300)
+  await expect(grande).toBeVisible()
+  const angolo = (await grande.locator('svg').boundingBox())!
+  await page.mouse.click(angolo.x + 12, angolo.y + 12)
+  await expect(grande).toBeHidden()
+  await page.getByRole('button', { name: /^Ingrandisci/ }).click()
+  await expect.poll(larga).toBeCloseTo(1, 1)
+  await page.mouse.click(x, y)
+  await expect(grande).toBeHidden()
+})
+
+test("nell'app installata si ingrandisce la foto, non la pagina", async ({ page }) => {
+  const { name } = test.info().project
+  test.skip(name !== 'telefono' || !!process.env.CI, 'i gesti si simulano solo in Chrome, sul telefono')
+  await fingiApp(page)
+  await apri(page)
+  await apriSerie(page, 'alba')
+  await page.getByRole('button', { name: /^Ingrandisci/ }).tap()
+  const foto = page.getByRole('dialog').locator('img')
+  await page.waitForTimeout(400) // la fine dell'apertura
+  const prima = (await foto.boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  const pizzica = async (da: number, a: number) => {
+    const dita = (d: number) => [-d, d].map((dx, id) => ({ x: 195 + dx, y: 420, id }))
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: dita(da) })
+    for (let i = 1; i <= 10; i++)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: dita(da + ((a - da) * i) / 10) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  await pizzica(30, 90)
+  await expect.poll(async () => (await foto.boundingBox())!.width).toBeGreaterThan(prima.width * 2)
+  await pizzica(120, 20)
+  await expect.poll(async () => (await foto.boundingBox())!.width).toBeCloseTo(prima.width, 0)
+  expect(await page.evaluate(() => visualViewport!.scale)).toBe(1)
+  // alzando le dita non si è chiusa; un tocco solo la chiude
+  await expect(foto).toBeVisible()
+  await page.touchscreen.tap(195, 420)
+  await expect(foto).toBeHidden()
+})

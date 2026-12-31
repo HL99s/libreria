@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Modal } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
 import { useCopertina } from '../services/copertine'
 import { useChiudiConIndietro } from './indietro'
+import { useDueDita } from './useDueDita'
 import stile from './Ingrandibile.module.css'
 
 interface Props {
@@ -35,12 +36,23 @@ export function Ingrandibile({ titolo, file, children }: Props) {
 
 function Ingrandita({ titolo, src, chiudi }: { titolo: string; src: string; chiudi: () => void }) {
   useChiudiConIndietro(chiudi)
+  const x = useRef<HTMLSpanElement>(null)
+  const { foto, chiude, eventi } = useDueDita()
   return (
     <Modal.Root opened onClose={chiudi} fullScreen lockScroll={false}>
       <Modal.Content className={stile.contenuto} aria-label={`Foto di ${titolo}`}>
-        <button type="button" className={stile.chiudi} aria-label="Chiudi" onClick={chiudi}>
-          <img src={src} alt="" />
-          <span className={stile.x}>
+        <button
+          type="button"
+          className={stile.chiudi}
+          aria-label="Chiudi"
+          {...eventi}
+          onClick={(e) => {
+            // sulla X e da tastiera (`detail` è zero) si chiude sempre; altrove solo se non è ingrandita
+            if (!e.detail || x.current!.contains(e.target as Node) || chiude()) chiudi()
+          }}
+        >
+          <img ref={foto} src={src} alt="" draggable={false} />
+          <span ref={x} className={stile.x}>
             <IconX size={24} aria-hidden="true" />
           </span>
         </button>
