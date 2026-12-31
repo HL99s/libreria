@@ -3,9 +3,9 @@ import { apri, apriSerie, CHIAVE, collezione, copia, expect, oggetti, schede, si
 import { test, testConProfilo } from './base'
 
 const barra = (p: Page) => p.getByRole('region', { name: 'Demo' })
+/** Il pulsante c'è solo nella schermata di accesso: con la chiave collegata si passa dall'indirizzo. */
 async function apriDemo(p: Page) {
-  await vista(p, 'Impostazioni')
-  await p.getByRole('button', { name: 'Apri la demo' }).click()
+  await p.goto('/?demo')
   await expect(barra(p)).toBeVisible()
 }
 /** Tutto ciò che la demo potrebbe toccare. */
@@ -192,19 +192,23 @@ test('dalla schermata di accesso, sempre da capo, con il tema scelto', async ({ 
 })
 
 test('uscendo si torna alla pagina di partenza, e "Indietro" non riapre la demo', async ({ page }) => {
-  await apri(page)
-  await vista(page, 'Riepilogo')
-  await apriDemo(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
+  await vista(page, 'Impostazioni')
+  // la demo si apre solo da qui
+  await expect(page.getByRole('button', { name: 'Apri la demo' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Torna alla schermata iniziale' }).click()
+  await page.getByRole('button', { name: 'Apri la demo' }).click()
   await vista(page, 'Collezione')
   await schede(page).first().getByRole('link').click()
   // una ricarica, come quella di "Scollega", non fa perdere il conto
   await page.reload()
   await vista(page, 'Da comprare')
   await barra(page).getByRole('button', { name: 'Esci' }).click()
-  for (const pagina of ['Impostazioni', 'Riepilogo', 'Collezione']) {
-    await expect(page.getByRole('heading', { level: 1, name: pagina })).toBeVisible()
+  for (let i = 0; i < 2; i++) {
+    await expect(page.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
     await expect(barra(page)).toHaveCount(0)
-    if (pagina !== 'Collezione') await page.goBack()
+    if (!i) await page.goBack()
   }
 })
 
