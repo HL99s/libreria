@@ -32,6 +32,10 @@ export function PaginaRiepilogo() {
         Riepilogo
       </Title>
       <dl className={stile.dati} aria-label="Collezioni">
+        {/* con un tipo solo ripeterebbe il numero accanto */}
+        {presenti.length > 1 && (
+          <Dato className={stile.tutti} n={volumi('manga') + volumi('novel')} testo="volumi in tutto" />
+        )}
         <Dato a={COLLEZIONI.manga.a} n={volumi('manga')} testo="volumi manga" uno="volume manga" />
         <Dato a={COLLEZIONI.novel.a} n={volumi('novel')} testo="volumi light novel" uno="volume light novel" />
         <Dato a={COLLEZIONI.funko.a} n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
@@ -74,11 +78,19 @@ export function PaginaRiepilogo() {
   )
 }
 
+interface PropsDato {
+  n: number
+  testo: string
+  uno?: string
+  a?: string
+  className?: string
+}
+
 /** `uno` se con 1 la scritta cambia; `a` è la pagina che si apre. */
-function Dato({ n, testo, uno = testo, a }: { n: number; testo: string; uno?: string; a?: string }) {
+function Dato({ n, testo, uno = testo, a, className }: PropsDato) {
   const scritta = n === 1 ? uno : testo
   return (
-    <div>
+    <div className={className}>
       <dt>{a && n > 0 ? <Link to={a}>{scritta}</Link> : scritta}</dt>
       <dd>{numero(n)}</dd>
     </div>

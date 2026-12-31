@@ -623,6 +623,7 @@ test('riepilogo', async ({ page }) => {
   await vista(page, 'Riepilogo')
   const sezione = (t: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: t }) })
   await expect(page.locator('main dl').first().locator('> div')).toHaveText([
+    'volumi in tutto13',
     'volumi manga12',
     'volume light novel1',
     'Funko Pop0',
