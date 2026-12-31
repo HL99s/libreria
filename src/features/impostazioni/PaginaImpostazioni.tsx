@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Button, SegmentedControl, Text, Title, useMantineColorScheme, type MantineColorScheme } from '@mantine/core'
 import { Link } from 'react-router'
+import { apriDemo, inDemo } from '../../demo/barriera'
 import { inBreve } from '../../domain/riepilogo'
 import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
@@ -97,6 +98,13 @@ export function PaginaImpostazioni() {
               Importa una copia
             </Button>
           )}
+        </Voce>
+      )}
+      {!inDemo && (
+        <Voce titolo="Demo" testo="Apre l'app con una collezione inventata, per fare prove. La tua non cambia.">
+          <Button variant="default" onClick={apriDemo}>
+            Apri la demo
+          </Button>
         </Voce>
       )}
       {collegato() ? (

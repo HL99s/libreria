@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Button, PasswordInput, Text, Title } from '@mantine/core'
+import { apriDemo, inDemo } from '../../demo/barriera'
 import { inBreve } from '../../domain/riepilogo'
 import { dati, svuota } from '../../services/archivio'
 import { chiave, questo, soloQui } from '../../services/dispositivo'
@@ -68,7 +69,8 @@ export function Accesso({ entra, annulla }: Props) {
           name="username"
           type="text"
           autoComplete="username"
-          value="libreria"
+          // altrimenti proporrebbe di salvare la chiave della demo al posto di quella vera
+          value={inDemo ? 'demo' : 'libreria'}
           readOnly
           tabIndex={-1}
           aria-hidden="true"
@@ -87,6 +89,11 @@ export function Accesso({ entra, annulla }: Props) {
           autoFocus={!!chiave.get()}
           visibilityToggleButtonProps={{ 'aria-label': 'Mostra o nascondi la chiave' }}
         />
+        {inDemo && (
+          <Text size="sm" c="var(--tenue)">
+            Nella demo la chiave è: demo
+          </Text>
+        )}
         <Text id="errore" role="alert" mih="1.55em" c="var(--rosso-testo)">
           {errore}
         </Text>
@@ -117,6 +124,11 @@ export function Accesso({ entra, annulla }: Props) {
           <Button variant="subtle" onClick={() => setImporta(true)}>
             Importa una copia
           </Button>
+          {!inDemo && (
+            <Button variant="subtle" onClick={apriDemo}>
+              Prova la demo
+            </Button>
+          )}
         </>
       )}
       {importa && (

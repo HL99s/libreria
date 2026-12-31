@@ -1,5 +1,7 @@
 // Ambiente delle prove: una collezione inventata e un GitHub finto. Niente dati veri, il repository è pubblico.
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test as base, expect, type Page } from '@playwright/test'
 import { COLLEZIONI, NOMI_COLLEZIONI, parte } from '../../src/domain/collezioni'
 import { fileDati } from '../../src/domain/esportazione'
@@ -170,6 +172,24 @@ export const test = base.extend<{ github: GitHubFinto }>({
     },
     { auto: true },
   ],
+})
+
+// Con un profilo normale: nelle finestre private, usate dalle altre prove, WebKit svuota la cache a ogni ricarica.
+export const testConProfilo = test.extend({
+  context: async ({ playwright, browserName, channel, baseURL, locale, viewport }, usa) => {
+    // cartella dal percorso corto: su Windows, con uno lungo, Chrome non riesce a scrivere la cache
+    const profilo = mkdtempSync(join(tmpdir(), 'libreria-'))
+    const c = await playwright[browserName].launchPersistentContext(profilo, {
+      channel,
+      baseURL,
+      locale,
+      viewport,
+      serviceWorkers: 'block',
+    })
+    await usa(c)
+    await c.close()
+    rmSync(profilo, { recursive: true, force: true, maxRetries: 5 })
+  },
 })
 
 export async function apri(page: Page) {

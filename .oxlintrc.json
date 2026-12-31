@@ -56,6 +56,22 @@
       }
     },
     {
+      "files": ["src/demo/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(app|features|services|shared)/",
+                "message": "demo/ parte prima di tutto il resto: un servizio importato da qui leggerebbe i dati veri."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/services/**"],
       "rules": {
         "no-restricted-imports": [

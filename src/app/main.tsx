@@ -1,3 +1,5 @@
+// per primo: nella demo sostituisce memoria e rete prima che un altro modulo le usi
+import '../demo/barriera'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MantineProvider } from '@mantine/core'

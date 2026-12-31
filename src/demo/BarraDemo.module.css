@@ -1,0 +1,13 @@
+/* sul telefono sta in basso, sopra la barra: in alto ci sono l'ora e la tacca */
+.barra {
+  position: fixed; z-index: 11; inset: auto 0 0; min-height: 44px; padding-bottom: env(safe-area-inset-bottom);
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  background: var(--speciale); color: #fff; font-size: 14px; font-weight: 650;
+}
+.esci { padding: 0 14px; height: 44px; font-size: 14px; font-weight: 700; text-decoration: underline; color: inherit; }
+/* lo spazio da lasciare in fondo a ciò che finirebbe sotto */
+:root:has(.barra) { --demo: 44px; }
+:root:has(nav) .barra { bottom: var(--barra-telefono); padding-bottom: 0; }
+@media (min-width: 800px) {
+  :root:has(nav) .barra { bottom: 0; left: var(--barra-pc); }
+}

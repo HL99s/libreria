@@ -2,6 +2,7 @@
 import { copertineDi, fileDati } from '../domain/esportazione'
 import type { Dati } from '../domain/tipi'
 import { zip, type FileZip } from '../domain/zip'
+import { inDemo } from '../demo/barriera'
 import { leggiCopertina } from './copertine'
 
 export interface Copia {
@@ -27,7 +28,7 @@ export async function preparaCopia(d: Dati, foto: boolean, avanza: (n: number) =
       }
     }),
   )
-  const nome = `libreria-${adesso.toLocaleDateString('sv')}.zip`
+  const nome = `libreria-${inDemo ? 'demo-' : ''}${adesso.toLocaleDateString('sv')}.zip`
   return { file: new File(zip(file, adesso), nome, { type: 'application/zip' }), mancanti } satisfies Copia
 }
 

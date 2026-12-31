@@ -11,6 +11,7 @@ import { PaginaImpostazioni } from '../features/impostazioni/PaginaImpostazioni'
 import { PaginaOggetto } from '../features/oggetti/PaginaOggetto'
 import { PaginaRiepilogo } from '../features/riepilogo/PaginaRiepilogo'
 import { PaginaSerie } from '../features/serie/PaginaSerie'
+import { BarraDemo } from '../demo/BarraDemo'
 import { collegato, soloQui } from '../services/dispositivo'
 import { Struttura } from './Struttura'
 
@@ -46,5 +47,10 @@ export function App() {
     if (router.state.location.pathname === '/chiave') void router.navigate('/', { replace: true })
     setDentro(true)
   }
-  return dentro ? <RouterProvider router={router} /> : <Accesso entra={entra} />
+  return (
+    <>
+      {dentro ? <RouterProvider router={router} /> : <Accesso entra={entra} />}
+      <BarraDemo />
+    </>
+  )
 }
