@@ -51,10 +51,7 @@ function serviceWorker(): Plugin {
 /** Si legge nelle Impostazioni, per capire se un dispositivo è aggiornato. */
 function commit() {
   try {
-    const [codice, quando] = execFileSync('git', ['log', '-1', '--format=%h %cI'], { encoding: 'utf8' })
-      .trim()
-      .split(' ')
-    return { codice: codice.slice(0, 7), quando }
+    return execFileSync('git', ['log', '-1', '--format=%cI'], { encoding: 'utf8' }).trim()
   } catch {
     return null
   }

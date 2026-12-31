@@ -187,7 +187,7 @@ test('le Impostazioni dicono dove sta la collezione, la versione e come creare u
   await apri(page)
   await vista(page, 'Impostazioni')
   await expect(page.getByText('Le modifiche si inviano da sole.')).toBeVisible()
-  await expect(page.getByText(/^Versione [0-9a-f]{7} del \d/)).toBeVisible()
+  await expect(page.getByText(/^Versione del \d{1,2} [a-z]+ \d{4}, \d{2}:\d{2}$/)).toBeVisible()
   await github.collega(page)
   await page.route('https://api.github.com/**', (r) =>
     r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }),

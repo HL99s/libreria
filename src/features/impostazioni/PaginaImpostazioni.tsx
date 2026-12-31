@@ -139,8 +139,8 @@ export function PaginaImpostazioni() {
       )}
       {__COMMIT__ && (
         <Text size="sm" c="var(--tenue)" mt="lg">
-          Versione {__COMMIT__.codice} del{' '}
-          {new Date(__COMMIT__.quando).toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' })}
+          Versione del {new Date(__COMMIT__).toLocaleDateString('it-IT', { dateStyle: 'long' })},{' '}
+          {new Date(__COMMIT__).toLocaleTimeString('it-IT', { timeStyle: 'short' })}
         </Text>
       )}
       {chiave && <FinestraChiave chiudi={() => setChiave(false)} />}
