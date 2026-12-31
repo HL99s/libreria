@@ -1,8 +1,22 @@
 /* in alto anche lo spazio dell'ora, che nell'app installata sta sopra la pagina */
-.accesso { max-width: 420px; margin: 0 auto; padding: calc(24px + var(--sopra)) 20px calc(24px + var(--demo, 0px) + env(safe-area-inset-bottom)); }
+.accesso { --margine: 24px; max-width: 420px; margin: 0 auto; padding: calc(var(--margine) + var(--sopra)) 20px calc(var(--margine) + var(--demo, 0px) + env(safe-area-inset-bottom)); }
+.accesso h1 { margin-bottom: 16px; }
 .accesso form { justify-self: stretch; }
 /* sempre due righe: il testo cambia quando, collegando la chiave, la collezione si elimina, e i pulsanti non si spostano */
 .altre p { min-height: 2lh; text-wrap: pretty; }
+
+/* sul telefono spazi più stretti: sull'iPhone 13, anche in Safari, le tre scelte si vedono senza scorrere */
+@media (max-width: 799px) {
+  .accesso { --margine: 16px; --nota: 3em; }
+  .accesso h1 { margin-bottom: 12px; }
+  .scelte section { gap: 8px; padding-block: 12px; }
+  .altre section:last-child { padding-bottom: 0; }
+}
+/* sui più piccoli l'errore più lungo e il testo con tutte le collezioni prendono tre righe */
+@media (max-width: 374px) {
+  .accesso { --nota: 4.5em; }
+  .altre section:first-child p { min-height: 3lh; }
+}
 
 /* sul PC, e con l'iPhone in orizzontale, un riquadro al centro: a sinistra l'accesso, a destra le alternative */
 @media (min-width: 800px) {

@@ -19,9 +19,7 @@ export function Accesso({ entra }: { entra: () => void }) {
 
   return (
     <main className={stile.accesso}>
-      <Title order={1} mb="md">
-        Libreria
-      </Title>
+      <Title order={1}>Libreria</Title>
       <div className={stile.scelte}>
         <Voce titolo="Con GitHub" testo="La stessa collezione su tutti i tuoi dispositivi.">
           <ModuloChiave fatto={entra} />

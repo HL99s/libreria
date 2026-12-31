@@ -168,6 +168,58 @@ test('sul PC le alternative stanno accanto alla chiave e tutto si vede senza sco
   expect(y).toEqual(y.toSorted((a, b) => a - b))
 })
 
+test("sull'iPhone le tre scelte si vedono senza scorrere", async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'sul PC lo controlla la prova qui sopra')
+  await page.goto('/')
+  // iPhone 13 in Safari, poi nell'app installata, dove l'ora prende 47px in alto e 34 restano liberi in basso
+  for (const [height, alto] of [
+    [664, 0],
+    [844 - 34, 47],
+  ]) {
+    await page.setViewportSize({ width: 390, height })
+    await page.evaluate((n) => document.documentElement.style.setProperty('--alto', `${n}px`), alto)
+    for (const name of ['Collega', 'Continua senza GitHub', 'Apri la demo'])
+      await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 })
+  }
+  // nell'app installata non si scorre nemmeno a vuoto
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0)
+})
+
+test('su ogni telefono i testi più lunghi non spostano i pulsanti', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'riguarda gli schermi stretti')
+  // tanta roba in tutte le collezioni: il testo di "Senza GitHub" è il più lungo, e collegandosi si accorcia
+  const tante = <T>(n: number, x: T) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${n}-${i}`, x]))
+  const { astro, faro } = oggetti()
+  const piena = {
+    manga: { versione: 1, serie: tante(150, collezione().serie.alba) },
+    oggetti: { ...tante(120, astro), ...tante(110, faro) },
+  }
+  await page.goto('/')
+  await senzaAccesso(page, 404)
+  const misure = () =>
+    Promise.all(
+      ['Collega', 'Continua senza GitHub', 'Apri la demo'].map((name) =>
+        page.getByRole('button', { name, exact: true }).boundingBox(),
+      ),
+    )
+  for (const width of [320, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 700 })
+    await page.evaluate((x) => {
+      for (const [nome, v] of Object.entries(x)) localStorage.setItem(nome, JSON.stringify(v))
+    }, piena)
+    await page.reload()
+    await expect(page.getByText('150 serie, 120 Funko Pop e 110 set LEGO')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const prima = await misure()
+    await inserisci(page, 'altra')
+    await page.getByRole('dialog').getByRole('button', { name: 'Elimina e collega' }).click()
+    await expect(page.getByRole('alert')).toContainText('non ha accesso al repository')
+    await expect(page.getByText('resta solo in questo browser')).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await misure(), `${width}`).toEqual(prima)
+  }
+})
+
 test("eliminata la collezione per collegarsi, l'errore non sposta i pulsanti", async ({ page }) => {
   await soloQui(page)
   await page.getByRole('button', { name: 'Torna alla schermata iniziale' }).click()
