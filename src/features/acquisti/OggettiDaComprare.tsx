@@ -39,9 +39,10 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
           <ul className={stile.elenco} aria-label={`${COLLEZIONI[tipo].nome} da comprare`}>
             {voci.map(([id, o]) => (
               <li key={id} className={stile.serie}>
-                <div className={stile.copertina}>
+                {/* ripete il titolo: si salta con la tastiera e nella lettura dello schermo */}
+                <Link to={'/oggetto/' + id} className={stile.copertina} tabIndex={-1} aria-hidden="true">
                   <Copertina titolo={o.nome} file={o.cop} quadrata />
-                </div>
+                </Link>
                 <div>
                   <Link to={'/oggetto/' + id} className={stile.titolo}>
                     {o.nome}

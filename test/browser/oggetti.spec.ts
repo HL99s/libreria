@@ -181,6 +181,20 @@ test.describe('con una collezione', () => {
     await expect(page.locator('main dl')).toContainText('NoteDoppio')
   })
 
+  test('da comprare: la scheda si apre anche dalla foto', async ({ page }) => {
+    await vista(page, 'Da comprare')
+    for (const elenco of ['Manga da comprare', 'Funko Pop da comprare']) {
+      const voce = page.getByRole('list', { name: elenco }).getByRole('listitem').first()
+      // per la tastiera e la lettura dello schermo il collegamento resta uno, il titolo
+      await expect(voce.getByRole('link')).toHaveCount(1)
+      const titolo = (await voce.getByRole('link').textContent())!
+      const foto = (await voce.boundingBox())!
+      await page.mouse.click(foto.x + 36, foto.y + 50)
+      await expect(page.getByRole('heading', { level: 1, name: titolo })).toBeVisible()
+      await page.getByRole('button', { name: 'Indietro' }).click()
+    }
+  })
+
   test('il pulsante di un pezzo da comprare dice cosa fa, e resta largo uguale', async ({ page }) => {
     await vista(page, 'Da comprare')
     const cuoco = page.getByRole('button', { name: /comprato.*Cuoco/i })

@@ -82,9 +82,10 @@ export function PaginaAcquisti() {
               <ul className={stile.elenco} aria-label={`${COLLEZIONI[tipo].nome} da comprare`}>
                 {serie.map(({ id, s, volumi }) => (
                   <li key={id} className={stile.serie}>
-                    <div className={stile.copertina}>
+                    {/* ripete il titolo: si salta con la tastiera e nella lettura dello schermo */}
+                    <Link to={'/serie/' + id} className={stile.copertina} tabIndex={-1} aria-hidden="true">
                       <Copertina titolo={s.titolo} file={s.cop} />
-                    </div>
+                    </Link>
                     <div>
                       <Link to={'/serie/' + id} className={stile.titolo}>
                         {senzaTipo(s.titolo)}
