@@ -1,5 +1,5 @@
-# A ogni push: controlli veloci e prove nel browser. Solo su main pubblica su GitHub Pages: subito dopo i controlli
-# veloci, dopo tutte le prove o per niente, come decide scripts/percorso.ts dai file cambiati.
+# A ogni push: controlli veloci e prove nel browser. Solo su main pubblica su GitHub Pages, se passano
+# tutte e se l'app è cambiata: lo decide scripts/percorso.ts.
 name: Controlla e pubblica
 on:
   push:
@@ -40,6 +40,7 @@ jobs:
         with:
           path: dist
   # divise tra più macchine, così finiscono prima: ognuna installa solo il browser che le serve.
+  # Più di tre per il telefono non conviene: provato, basta che una installi WebKit lentamente e il guadagno sparisce.
   # Chromium funziona già su queste macchine; WebKit vuole anche le librerie di sistema, più lente da scaricare
   prove:
     runs-on: ubuntu-latest
@@ -68,19 +69,6 @@ jobs:
           name: prove-fallite-${{ matrix.progetto }}-${{ matrix.parte }}
           path: test-results
           retention-days: 7
-  pubblica-subito:
-    needs: controlla
-    if: github.ref == 'refs/heads/main' && needs.controlla.outputs.percorso == 'rapida'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pagina.outputs.page_url }}
-    steps:
-      - id: pagina
-        uses: actions/deploy-pages@v5
   pubblica:
     needs: [controlla, prove]
     if: github.ref == 'refs/heads/main' && needs.controlla.outputs.percorso == 'completa'

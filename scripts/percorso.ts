@@ -1,4 +1,4 @@
-// Quanto controllare prima di pubblicare, in base ai file cambiati rispetto alla versione online.
+// Se c'è qualcosa da pubblicare, in base ai file cambiati rispetto alla versione online.
 // Lo usano `npm run pubblica` e GitHub, che lo esegue da solo e legge il risultato.
 import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
@@ -6,22 +6,15 @@ import { pathToFileURL } from 'node:url'
 
 /**
  * - `niente`: l'app è identica, non si pubblica
- * - `rapida`: si pubblica dopo i controlli veloci, le prove nel browser finiscono dopo
- * - `completa`: si pubblica solo se passano tutte le prove
+ * - `completa`: si pubblica, solo se passano tutte le prove
  */
-export type Percorso = 'niente' | 'rapida' | 'completa'
+export type Percorso = 'niente' | 'completa'
 
 const FUORI_DALL_APP = /^(test\/|scripts\/|[^/]+\.md$|playwright\.config\.ts$)/
-const PAGINE = /^src\/(app|shared|features)\/.+\.(css|tsx?)$/
-/** Chi importa da `services` legge, salva o sincronizza i dati, oppure aggiorna l'app. */
-const USA_I_SERVIZI = /\/services\//
 
-/** `testi` dà il file com'era e com'è, per chi c'era. Un file che non si riconosce vuole il percorso completo. */
-export function percorso(file: string[], testi: (file: string) => string[]): Percorso {
-  const app = file.filter((f) => !FUORI_DALL_APP.test(f))
-  if (!app.length) return 'niente'
-  return app.every((f) => PAGINE.test(f) && !testi(f).some((t) => USA_I_SERVIZI.test(t))) ? 'rapida' : 'completa'
-}
+/** Un file che non si riconosce fa parte dell'app. */
+export const percorso = (file: string[]): Percorso =>
+  file.every((f) => FUORI_DALL_APP.test(f)) ? 'niente' : 'completa'
 
 const git = (...a: string[]) =>
   execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] })
@@ -49,11 +42,7 @@ export async function percorsoDiAdesso(): Promise<{ scelta: Percorso; file: stri
     const base = await online()
     git('merge-base', '--is-ancestor', base, 'HEAD')
     const file = git('diff', '--name-only', '--no-renames', '-z', base, 'HEAD').split('\0').filter(Boolean)
-    const testo = (versione: string, f: string) => {
-      const c = git('ls-tree', '--name-only', versione, '--', f) && git('show', `${versione}:${f}`)
-      return c ? [c] : []
-    }
-    return { scelta: percorso(file, (f) => [...testo(base, f), ...testo('HEAD', f)]), file }
+    return { scelta: percorso(file), file }
   } catch (e) {
     return { scelta: 'completa', file: [], motivo: 'Non riesco a confrontare con la versione online: ' + e }
   }

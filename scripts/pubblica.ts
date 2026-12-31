@@ -1,4 +1,4 @@
-// npm run pubblica: esegue tutte le prove e, solo se passano, invia i commit a GitHub, che pubblica l'app.
+// npm run pubblica: fa i controlli veloci e invia i commit a GitHub, che pubblica l'app solo se passano tutte le prove.
 import { execSync, spawnSync } from 'node:child_process'
 import { percorsoDiAdesso } from './percorso.ts'
 
@@ -19,7 +19,7 @@ function oxlintBloccato() {
 }
 
 if (git('branch --show-current') !== 'main') ferma('Non sei su main: unisci prima il ramo, poi riprova.')
-// le prove girano sui file così come sono, ma il push invia solo i commit: devono coincidere
+// i controlli girano sui file così come sono, ma il push invia solo i commit: devono coincidere
 if (git('status --porcelain')) ferma('Ci sono modifiche senza commit. Fai commit, poi riprova.')
 try {
   git('fetch -q origin main')
@@ -34,26 +34,27 @@ const { scelta, file, motivo } = await percorsoDiAdesso()
 const soloTesti = file.length > 0 && file.every((f) => /^[^/]+\.md$/.test(f))
 console.log('Da pubblicare:\n' + git('log --format="  %s" origin/main..HEAD') + '\n')
 if (motivo) console.log(motivo + '\n')
+// i gesti con due dita si simulano solo in Chrome: GitHub, che usa WebKit, non li prova. Il resto lo ripete tutto
+const VELOCI = ['npm test', 'npm run prove -- zoom.spec.ts --project=telefono']
 try {
   if (soloTesti) esegui('npx --no-install prettier --check .')
   else if (oxlintBloccato()) {
     console.warn('Windows blocca Oxlint: lo esegue GitHub, che non pubblica se trova un errore. Qui faccio il resto.\n')
-    for (const c of ['npx --no-install prettier --check .', 'npm test', 'npm run prove']) esegui(c)
-  } else esegui('npm run controlla')
+    for (const c of ['npx --no-install prettier --check .', ...VELOCI]) esegui(c)
+  } else for (const c of ['npm run stile', ...VELOCI]) esegui(c)
 } catch {
-  ferma('Le prove non passano: non ho pubblicato nulla.')
+  ferma('I controlli non passano: non ho pubblicato nulla.')
 }
 try {
   esegui('git push origin main')
 } catch {
-  ferma('Prove superate, ma il push non è riuscito.')
+  ferma('Controlli superati, ma il push non è riuscito.')
 }
 const ATTESA = {
   niente: "L'app non cambia: non c'è nulla da pubblicare.",
-  rapida:
-    'Tra circa 1 minuto è online: https://hl99s.github.io/libreria/\n' +
-    'Le prove con il motore di Safari finiscono dopo: se falliscono va corretto e pubblicato di nuovo.',
-  completa: 'È online quando passano tutte le prove, tra 2-3 minuti: https://hl99s.github.io/libreria/',
+  completa:
+    'Ora GitHub esegue tutte le prove: se passano è online tra circa 2 minuti, altrimenti resta la versione di prima.\n' +
+    'https://hl99s.github.io/libreria/',
 }
 console.log('\nInviato. ' + ATTESA[scelta])
 console.log('Andamento: https://github.com/HL99s/libreria/actions')

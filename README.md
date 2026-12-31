@@ -9,7 +9,7 @@ App personale per le collezioni di manga, light novel, Funko Pop e LEGO. React, 
 - `npm run prove`: compila ed esegue le prove nel browser, con Chrome e dati inventati
 - `npm run stile`: cerca errori comuni (Oxlint) e controlla la formattazione (Prettier). `npm run formatta` corregge ciò che può
 - `npm run controlla`: stile e tutte le prove
-- `npm run pubblica`: stile, tutte le prove e, se passano, push su `main`, che mette online l'app
+- `npm run pubblica`: stile, prove sui dati, compilazione e prove dello zoom; se passano, push su `main`, e GitHub mette online l'app dopo tutte le prove
 - `npm run copia`: copia collezioni, copertine e cronologia in `Documents\Backup\Libreria` e toglie le copie precedenti, se quella nuova le comprende
 - `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutto o solo alcune voci, con le loro foto anche se erano state tolte. Da una copia: `npm run ripristina -- "percorso\dati\manga.json"`, che confronta tutte e quattro le collezioni di quella copia
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
@@ -24,10 +24,10 @@ Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per prov
 - `src/domain/`: le regole sulla collezione (conteggi, ricerca, unione tra dispositivi). Dopo una modifica qui eseguire `npm test`
 - `src/services/`: salvataggio nel browser, sincronizzazione con GitHub, copertine, aggiornamenti
 - `src/sw.js`: copia dell'app per aprirla senza rete; versione ed elenco dei file li scrive `vite.config.ts`
-- `scripts/`: i comandi `pubblica`, `copia` e `ripristina`, e `percorso.ts`, che decide quanto controllare prima di pubblicare
+- `scripts/`: i comandi `pubblica`, `copia` e `ripristina`, e `percorso.ts`, che dice se l'app è cambiata e va pubblicata
 - `test/`: tutte le prove. `unit/` per i dati, la sincronizzazione e la scelta del percorso di pubblicazione (`npm test`), `browser/` per l'app compilata e i backup (`npm run prove`)
 
 ## Pubblicazione
-A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Dal ramo `main` pubblica su GitHub Pages, in base a cosa è cambiato rispetto alla versione online (`scripts/percorso.ts`): niente se l'app è identica; subito dopo i controlli veloci se cambiano solo aspetto e pagine; dopo tutte le prove se cambia il resto, a partire dai dati.
+A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Se passano, dal ramo `main` pubblica su GitHub Pages, tranne quando l'app è identica alla versione online (`scripts/percorso.ts`).
 
 Regole per chi modifica il codice: `CLAUDE.md`.
