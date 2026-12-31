@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Button } from '@mantine/core'
 import {
   IconAlertTriangle,
@@ -8,6 +9,7 @@ import {
   IconShoppingBag,
 } from '@tabler/icons-react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { FinestraChiave } from '../shared/Chiave'
 import { useIndietro } from '../shared/indietro'
 import { usePc } from '../shared/schermo'
 import { COLLEZIONI } from '../domain/collezioni'
@@ -30,6 +32,8 @@ const VOCI = [
 ]
 /** Quante stanno nella barra del telefono; le altre sono in "Altro". */
 const SUL_TELEFONO = 3
+/** Gli errori che si risolvono con un'altra chiave: vedi `services/github.ts`. */
+const CHIAVE = /^(Chiave|La chiave) /
 
 /** Navigazione, in basso su telefono e a sinistra su PC, intorno alla pagina aperta. */
 export function Struttura() {
@@ -38,6 +42,7 @@ export function Struttura() {
   const senzaRete = SENZA_RETE.test(errore)
   // mentre si ritenta la scritta torna normale
   const guasto = errore && scritta === errore ? (senzaRete ? 'rete' : 'grave') : undefined
+  const [chiave, setChiave] = useState(false)
   const collezione = useDeposito(ultimaCollezione)
   const { pathname } = useLocation()
   // una serie o un oggetto fanno parte della collezione, anche se la pagina è un'altra
@@ -75,9 +80,15 @@ export function Struttura() {
         {errore && !senzaRete && pathname !== '/impostazioni' && (
           <div className={stile.riquadro} role="status">
             <span>{errore}</span>
-            <Button component={Link} to="/impostazioni" variant="default">
-              Apri le impostazioni
-            </Button>
+            {CHIAVE.test(errore) ? (
+              <Button variant="default" onClick={() => setChiave(true)}>
+                Inserisci una nuova chiave
+              </Button>
+            ) : (
+              <Button component={Link} to="/impostazioni" variant="default">
+                Apri le impostazioni
+              </Button>
+            )}
           </div>
         )}
         <Outlet />
@@ -88,6 +99,7 @@ export function Struttura() {
           {errore}
         </div>
       )}
+      {chiave && <FinestraChiave chiudi={() => setChiave(false)} />}
       <Messaggi />
       <NuovaVersione />
       <ScrollRestoration />

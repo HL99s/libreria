@@ -67,6 +67,8 @@ export async function scollega() {
   try {
     await caches.delete('copertine')
   } finally {
+    // la ricarica conserva lo scorrimento, e la schermata iniziale si aprirebbe a metà
+    scrollTo(0, 0)
     location.reload()
   }
 }

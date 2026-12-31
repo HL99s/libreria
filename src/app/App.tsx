@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { createHashRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { useTorna } from '../shared/indietro'
 import { COLLEZIONI, NOMI_COLLEZIONI } from '../domain/collezioni'
 import { Accesso } from '../features/accesso/Accesso'
 import { PaginaAcquisti } from '../features/acquisti/PaginaAcquisti'
@@ -14,12 +13,6 @@ import { PaginaSerie } from '../features/serie/PaginaSerie'
 import { BarraDemo } from '../demo/BarraDemo'
 import { collegato, soloQui } from '../services/dispositivo'
 import { Struttura } from './Struttura'
-
-/** Aperta dalle Impostazioni: è una pagina come le altre, così "Indietro" funziona. */
-function CambiaChiave() {
-  const torna = useTorna('/impostazioni')
-  return <Accesso entra={torna} annulla={torna} />
-}
 
 // indirizzi dopo "#": GitHub Pages serve solo file, non conosce altri percorsi
 const router = createHashRouter([
@@ -36,15 +29,13 @@ const router = createHashRouter([
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-  // fuori dalla struttura: tornando si sincronizza con la chiave nuova
-  { path: 'chiave', element: <CambiaChiave /> },
 ])
 
 export function App() {
   const [dentro, setDentro] = useState(() => collegato() || soloQui.get())
   function entra() {
-    // scollegato da un'altra scheda mentre era aperta: la chiave verrebbe chiesta due volte
-    if (router.state.location.pathname === '/chiave') void router.navigate('/', { replace: true })
+    // alla schermata iniziale si torna dalle Impostazioni: entrando si vuole la collezione
+    if (router.state.location.pathname === '/impostazioni') void router.navigate('/', { replace: true })
     setDentro(true)
   }
   return (

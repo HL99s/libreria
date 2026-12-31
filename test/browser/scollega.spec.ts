@@ -35,16 +35,18 @@ test('scollega e toglie tutto dal dispositivo, non da GitHub', async ({ page, gi
   await expect(f.getByRole('alert')).toBeEmpty()
   await f.getByRole('button', { name: 'Scollega', exact: true }).click()
   await expect(page.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
+  await page.waitForTimeout(300)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
   expect(await rimasto(page)).toEqual([])
   expect(github.scritture).toBe(0)
   expect(github.dati).toEqual(tutto)
 
   // da qui si prova senza dati veri, e il pulsante non c'è: la collezione sarebbe solo qui
   await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
-  await expect(page.getByRole('link', { name: 'Collega GitHub' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Scollega questo browser' })).toHaveCount(0)
-  await vista(page, 'Collezione')
   await expect(page.getByText('Questa collezione è vuota.')).toBeVisible()
+  await vista(page, 'Impostazioni')
+  await expect(page.getByRole('button', { name: 'Collega GitHub' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Scollega questo browser' })).toHaveCount(0)
 })
 
 test('avvisa delle modifiche non inviate, finché non partono', async ({ page, github }) => {

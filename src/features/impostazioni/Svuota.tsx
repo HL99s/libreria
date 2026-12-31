@@ -10,11 +10,11 @@ export function Svuota({ contenuto, chiudi }: { contenuto: string; chiudi: () =>
       no="Annulla"
       si="Elimina"
       perde
+      esportabile
       chiudi={chiudi}
       conferma={() => void scollega()}
     >
-      Da {questo()} viene tolta tutta la collezione: {contenuto}. È salvata solo qui e non si può annullare: se vuoi
-      tenerne una copia, prima esportala.
+      Da {questo()} viene tolta tutta la collezione: {contenuto}. È salvata solo qui e non si può annullare.
     </Conferma>
   )
 }

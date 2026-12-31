@@ -101,6 +101,7 @@ testConProfilo('la demo non tocca nulla di vero', async ({ page, context, github
   await expect(schede(d)).toHaveCount(8) // con quella aggiunta
   await barra(d).getByRole('button', { name: 'Esci' }).click()
   await expect(barra(d)).toHaveCount(0)
+  await vista(d, 'Collezione')
   await expect(schede(d)).toHaveCount(4)
   expect(await d.evaluate(() => Object.keys(sessionStorage).filter((k) => !k.startsWith('react-router')))).toEqual([])
 })
@@ -144,7 +145,7 @@ test('dalla schermata di accesso, sempre da capo, con il tema scelto', async ({ 
   await page.addInitScript(() => localStorage.setItem('mantine-color-scheme-value', 'dark'))
   await page.goto('/')
   for (let i = 0; i < 2; i++) {
-    await page.getByRole('button', { name: 'Prova la demo' }).click()
+    await page.getByRole('button', { name: 'Apri la demo' }).click()
     await expect(schede(page)).toHaveCount(7)
     await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark')
     await schede(page).first().getByRole('link').click()
@@ -157,5 +158,30 @@ test('dalla schermata di accesso, sempre da capo, con il tema scelto', async ({ 
     expect(a.y + a.height).toBeLessThanOrEqual(b.y)
     await demo.getByRole('button', { name: 'Esci' }).click()
   }
+  await expect(page.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
+})
+
+test('uscendo si torna alla pagina di partenza, e "Indietro" non riapre la demo', async ({ page }) => {
+  await apri(page)
+  await vista(page, 'Riepilogo')
+  await apriDemo(page)
+  await vista(page, 'Collezione')
+  await schede(page).first().getByRole('link').click()
+  // una ricarica, come quella di "Scollega", non fa perdere il conto
+  await page.reload()
+  await vista(page, 'Da comprare')
+  await barra(page).getByRole('button', { name: 'Esci' }).click()
+  for (const pagina of ['Impostazioni', 'Riepilogo', 'Collezione']) {
+    await expect(page.getByRole('heading', { level: 1, name: pagina })).toBeVisible()
+    await expect(barra(page)).toHaveCount(0)
+    if (pagina !== 'Collezione') await page.goBack()
+  }
+})
+
+test('aperta dal suo indirizzo, uscendo si va alla collezione', async ({ page }) => {
+  await page.goto('/?demo')
+  await vista(page, 'Riepilogo')
+  await barra(page).getByRole('button', { name: 'Esci' }).click()
+  await expect(barra(page)).toHaveCount(0)
   await expect(page.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
 })

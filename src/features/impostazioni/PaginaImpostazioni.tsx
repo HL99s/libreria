@@ -1,15 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Button, SegmentedControl, Text, Title, useMantineColorScheme, type MantineColorScheme } from '@mantine/core'
-import { Link } from 'react-router'
 import { apriDemo, inDemo } from '../../demo/barriera'
 import { inBreve } from '../../domain/riepilogo'
 import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
-import { collegato, eliminaDaSolo, questo } from '../../services/dispositivo'
+import { collegato, eliminaDaSolo, questo, soloQui } from '../../services/dispositivo'
 import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
+import { FinestraChiave } from '../../shared/Chiave'
 import { Esporta } from '../../shared/Esporta'
 import { Importa } from '../../shared/Importa'
-import stile from './PaginaImpostazioni.module.css'
+import { Voce } from '../../shared/Voce'
 import { Scollega } from './Scollega'
 import { Svuota } from './Svuota'
 
@@ -18,6 +18,7 @@ export function PaginaImpostazioni() {
   const guasto = useDeposito(problema) === scritta && !!scritta
   // senza keepTransitions inserirebbe un <style>, che la CSP blocca
   const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true })
+  const [chiave, setChiave] = useState(false)
   const [esporta, setEsporta] = useState(false)
   const [importa, setImporta] = useState(false)
   const [scollega, setScollega] = useState(false)
@@ -30,7 +31,7 @@ export function PaginaImpostazioni() {
         Impostazioni
       </Title>
       <Voce
-        titolo="Sincronizzazione"
+        titolo={collegato() ? 'Sincronizzazione' : 'Senza GitHub'}
         testo={
           collegato()
             ? guasto
@@ -56,7 +57,7 @@ export function PaginaImpostazioni() {
         )}
         {/* con una chiave da rifare, riprovare non serve */}
         {chiaveDaRifare() ? (
-          <Button component={Link} to="/chiave">
+          <Button onClick={() => setChiave(true)}>
             {collegato() ? 'Inserisci una nuova chiave' : 'Collega GitHub'}
           </Button>
         ) : (
@@ -117,14 +118,25 @@ export function PaginaImpostazioni() {
           </Button>
         </Voce>
       ) : (
-        contenuto && (
-          <Voce titolo="Elimina la collezione" testo={`Toglie da ${questo()} la collezione, che è salvata solo qui.`}>
-            <Button variant="default" c="var(--rosso-testo)" onClick={() => setSvuota(true)}>
-              Elimina da {questo()}
+        <>
+          <Voce
+            titolo="Schermata iniziale"
+            testo={`Per scegliere di nuovo come usare l'app. La collezione resta in ${questo()}.`}
+          >
+            <Button variant="default" onClick={tornaAllInizio}>
+              Torna alla schermata iniziale
             </Button>
           </Voce>
-        )
+          {contenuto && (
+            <Voce titolo="Elimina la collezione" testo={`Toglie da ${questo()} la collezione, che è salvata solo qui.`}>
+              <Button variant="default" c="var(--rosso-testo)" onClick={() => setSvuota(true)}>
+                Elimina da {questo()}
+              </Button>
+            </Voce>
+          )}
+        </>
       )}
+      {chiave && <FinestraChiave chiudi={() => setChiave(false)} />}
       {esporta && <Esporta chiudi={() => setEsporta(false)} />}
       {importa && <Importa chiudi={() => setImporta(false)} />}
       {svuota && <Svuota contenuto={contenuto} chiudi={() => setSvuota(false)} />}
@@ -133,14 +145,10 @@ export function PaginaImpostazioni() {
   )
 }
 
-function Voce({ titolo, testo, children }: { titolo: string; testo?: string; children: ReactNode }) {
-  return (
-    <section className={stile.voce}>
-      <Title order={2} size="h4">
-        {titolo}
-      </Title>
-      {testo && <Text c="var(--tenue)">{testo}</Text>}
-      {children}
-    </section>
-  )
+/** Non toglie nulla: "Continua senza GitHub" ritrova la collezione com'era. */
+function tornaAllInizio() {
+  soloQui.set(false)
+  // la ricarica conserva lo scorrimento
+  scrollTo(0, 0)
+  location.reload()
 }

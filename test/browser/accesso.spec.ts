@@ -51,9 +51,8 @@ test('dalle impostazioni si collega GitHub', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
   await vista(page, 'Impostazioni')
-  await page.getByRole('link', { name: 'Collega GitHub' }).click()
-  await page.getByLabel('Chiave di accesso', { exact: true }).fill(CHIAVE)
-  await page.getByRole('button', { name: 'Collega' }).click()
+  await page.getByRole('button', { name: 'Collega GitHub' }).click()
+  await inserisci(page, CHIAVE)
   await expect(page.getByRole('button', { name: 'Sincronizza ora' })).toBeVisible()
   await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(4)
@@ -97,23 +96,103 @@ test('la pagina non scorre di lato', async ({ page, github }) => {
   }
 })
 
-test('cambiando la chiave si può tornare indietro', async ({ page }) => {
-  await apri(page)
-  await page.route('https://api.github.com/**', (r) =>
-    r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*' }, json: {} }),
+const senzaAccesso = (page: Page, status: number) =>
+  page.route('https://api.github.com/**', (r) =>
+    r.fulfill({
+      status,
+      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+      json: {},
+    }),
   )
-  await vista(page, 'Impostazioni')
-  await page.getByRole('button', { name: 'Sincronizza ora' }).click()
-  const nuova = page.getByRole('link', { name: 'Inserisci una nuova chiave' })
-  const campo = page.getByLabel('Chiave di accesso', { exact: true })
-  for (const torna of [() => page.goBack(), () => page.getByRole('button', { name: 'Annulla' }).click()]) {
+
+test('con la chiave scaduta se ne inserisce una nuova da dove ci si trova', async ({ page, github }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('chiave')) localStorage.setItem('chiave', 'scaduta')
+  })
+  await page.goto('/')
+  await vista(page, 'Riepilogo')
+  const nuova = page.getByRole('button', { name: 'Inserisci una nuova chiave' })
+  const f = page.getByRole('dialog', { name: 'Nuova chiave' })
+  const chiudi = [
+    () => page.goBack(),
+    () => page.keyboard.press('Escape'),
+    () => f.getByRole('button', { name: 'Annulla' }).click(),
+  ]
+  for (const torna of chiudi) {
     await nuova.click()
-    await expect(campo).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Continua senza GitHub' })).toHaveCount(0)
+    await expect(f).toContainText('il posto di quella di prima')
     await torna()
-    await expect(page.getByRole('heading', { level: 1, name: 'Impostazioni' })).toBeVisible()
-    await expect(nuova).toBeVisible()
+    await expect(f).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1, name: 'Riepilogo' })).toBeVisible()
   }
+  // non chiede nulla: la collezione è già quella di GitHub
+  await nuova.click()
+  await inserisci(page, CHIAVE)
+  await sincronizzata(page)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(nuova).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: 'Riepilogo' })).toBeVisible()
+  expect(github.scritture).toBe(0)
+})
+
+test("l'errore sulla chiave non sposta i pulsanti", async ({ page }) => {
+  await page.goto('/')
+  await senzaAccesso(page, 404)
+  const collega = page.getByRole('button', { name: 'Collega', exact: true })
+  const prima = await collega.boundingBox()
+  await inserisci(page, 'altra')
+  await expect(page.getByRole('alert')).toContainText('non ha accesso al repository')
+  expect(await collega.boundingBox()).toEqual(prima)
+})
+
+test('chiusa la finestra durante il controllo, la chiave non si salva', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
+  await vista(page, 'Impostazioni')
+  await page.getByRole('button', { name: 'Collega GitHub' }).click()
+  let rispondi = () => {}
+  const attesa = new Promise<void>((f) => (rispondi = f))
+  await page.route('https://api.github.com/**', async (r) => {
+    await attesa
+    await r.fallback()
+  })
+  await inserisci(page, CHIAVE)
+  await page.getByRole('dialog').getByRole('button', { name: 'Annulla' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const risposta = page.waitForResponse('https://api.github.com/**')
+  rispondi()
+  await (await risposta).finished()
+  await page.evaluate(() => new Promise((f) => setTimeout(f, 100)))
+  expect(await page.evaluate(() => localStorage.getItem('chiave'))).toBeNull()
+})
+
+test('senza GitHub si torna alla schermata iniziale senza perdere la collezione', async ({ page, github }) => {
+  await soloQui(page)
+  const torna = page.getByRole('button', { name: 'Torna alla schermata iniziale' })
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await torna.click()
+  await expect(page.getByText("c'è già una collezione: 1 serie")).toBeVisible()
+  // dall'inizio, anche se si era in fondo alle Impostazioni
+  await page.waitForTimeout(300)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await page.reload()
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
+  // si arriva alla collezione, non alle Impostazioni da cui si era partiti
+  await expect(schede(page)).toHaveCount(1)
+  // anche da lì, prima di collegare, si chiede; e se ne può fare una copia senza uscire
+  await vista(page, 'Impostazioni')
+  await torna.click()
+  await inserisci(page, CHIAVE)
+  const domanda = page.getByRole('dialog', { name: "Qui c'è già una collezione" })
+  await domanda.getByRole('button', { name: 'Esporta prima la collezione' }).click()
+  const esporta = page.getByRole('dialog', { name: 'Esporta la collezione' })
+  await expect(esporta).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(esporta).toHaveCount(0)
+  await domanda.getByRole('button', { name: 'Elimina e collega' }).click()
+  await sincronizzata(page)
+  await expect(schede(page)).toHaveCount(4)
+  expect(github.scritture).toBe(0)
 })
 
 test('collegando la chiave, ciò che è solo in questo browser si elimina, dopo averlo confermato', async ({
@@ -121,7 +200,7 @@ test('collegando la chiave, ciò che è solo in questo browser si elimina, dopo 
   github,
 }) => {
   await soloQui(page)
-  await page.getByRole('link', { name: 'Collega GitHub' }).click()
+  await page.getByRole('button', { name: 'Collega GitHub' }).click()
   const domanda = page.getByRole('dialog', { name: "Qui c'è già una collezione" })
   let richieste = 0
   page.on('request', (r) => void (richieste += +r.url().startsWith('https://api.github.com/')))
@@ -131,7 +210,6 @@ test('collegando la chiave, ciò che è solo in questo browser si elimina, dopo 
   await page.keyboard.press('Escape')
   await inserisci(page, 'sbagliata')
   await expect(domanda).toContainText('1 serie')
-  await expect(domanda).toContainText('prima esportala')
   await domanda.getByRole('button', { name: 'Annulla' }).click()
   await expect(domanda).toBeHidden()
   expect(richieste).toBe(0)
@@ -160,18 +238,10 @@ test('di una serie già eliminata non si chiede e su GitHub non arriva', async (
   await expect(schede(page)).toHaveCount(0)
   await vista(page, 'Impostazioni')
   await expect(page.getByRole('button', { name: 'Elimina da questo browser' })).toHaveCount(0)
-  await page.getByRole('link', { name: 'Collega GitHub' }).click()
+  await page.getByRole('button', { name: 'Collega GitHub' }).click()
   await inserisci(page, CHIAVE)
   await sincronizzata(page)
   expect(github.scritture).toBe(0)
-})
-
-test('sostituendo la chiave non si chiede nulla: la collezione è già quella di GitHub', async ({ page }) => {
-  await apri(page)
-  await page.goto('/#/chiave')
-  await inserisci(page, CHIAVE)
-  await sincronizzata(page)
-  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('senza GitHub si può svuotare il dispositivo, dopo averlo confermato', async ({ page, context }) => {
