@@ -5,9 +5,11 @@ import type { Dati } from '../domain/tipi'
 import { tipoDi } from '../domain/tipoSerie'
 import { caricaCopertine, pulisciCopertine } from '../services/copertine'
 import { daInviare } from '../services/dispositivo'
-import { sincronizza } from '../services/sincronizza'
+import { controlla, sincronizza } from '../services/sincronizza'
 
-/** Sincronizza all'apertura, quando torna la rete o si riapre l'app, e scarica le copertine che mancano. */
+const OGNI = 120_000
+
+/** Sincronizza all'apertura, quando torna la rete o si riapre l'app e ogni 2 minuti finché è visibile, e scarica le copertine che mancano. */
 export function useSincronizzazione(d: Dati, stato: string, vista: string) {
   useEffect(() => {
     const visibile = () => {
@@ -15,9 +17,14 @@ export function useSincronizzazione(d: Dati, stato: string, vista: string) {
     }
     sincronizza()
     addEventListener('online', sincronizza)
+    // sul PC una finestra coperta solo in parte resta visibile: tornandoci arriva solo questo
+    addEventListener('focus', controlla)
+    const timer = setInterval(controlla, OGNI)
     document.addEventListener('visibilitychange', visibile)
     return () => {
+      clearInterval(timer)
       removeEventListener('online', sincronizza)
+      removeEventListener('focus', controlla)
       document.removeEventListener('visibilitychange', visibile)
     }
   }, [])

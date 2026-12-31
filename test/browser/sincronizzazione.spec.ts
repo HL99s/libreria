@@ -102,3 +102,40 @@ test('un errore da risolvere si nota in ogni pagina, anche su PC', async ({ page
   await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
   if (page.viewportSize()!.width >= 800) await expect(page.locator('#stato')).not.toHaveCSS('color', normale)
 })
+
+test("con l'app aperta e visibile le novità arrivano da sole, anche dopo un errore", async ({ page, github }) => {
+  // fastForward e non runFor, che farebbe scadere anche le richieste in corso
+  await page.clock.install()
+  await apri(page)
+  const cambia = (titolo: string) =>
+    github.altroDispositivo((d) => {
+      d.serie.alba = { ...d.serie.alba, titolo, t: d.serie.alba.t + 1 }
+    })
+  const titolo = (t: string) => page.getByRole('list', { name: 'Serie' }).getByText(t).last()
+  cambia('Alba due')
+  await page.clock.fastForward(125_000)
+  await expect(titolo('Alba due')).toBeVisible()
+
+  // tornando sulla finestra, senza aspettare
+  await sincronizzata(page)
+  cambia('Alba tre')
+  await page.clock.fastForward(35_000)
+  await page.evaluate(() => dispatchEvent(new Event('focus')))
+  await expect(titolo('Alba tre')).toBeVisible()
+
+  await sincronizzata(page)
+  await page.route('https://api.github.com/**', (r) => r.abort())
+  await page.clock.fastForward(125_000)
+  await expect(page.locator('#stato')).toHaveText('Nessuna connessione')
+  await page.unroute('https://api.github.com/**')
+  await github.collega(page)
+  await page.clock.fastForward(125_000)
+  await sincronizzata(page)
+
+  // non mentre è nascosta
+  let richieste = 0
+  page.on('request', (r) => void (richieste += +r.url().includes('api.github.com')))
+  await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }))
+  for (let i = 0; i < 5; i++) await page.clock.fastForward(125_000)
+  expect(richieste).toBe(0)
+})

@@ -32,6 +32,8 @@ const RITENTA = 45_000
 let timer: ReturnType<typeof setTimeout> | undefined
 let inCorso = false
 let ancora = false
+/** Quando è finita l'ultima. */
+let ultima = 0
 
 export function programma() {
   if (!chiave.get()) return stato.set(SCOLLEGATO)
@@ -134,8 +136,17 @@ export async function sincronizza() {
     if (!(e instanceof Errore)) console.error(e)
   }
   inCorso = false
+  ultima = Date.now()
   if (ancora) {
     ancora = false
     programma()
   }
+}
+
+/**
+ * Con l'app aperta e visibile: ciò che cambia su un altro dispositivo arriva senza uscire e rientrare, e dopo un errore
+ * si riprova. Con una chiave da rifare non serve.
+ */
+export function controlla() {
+  if (!document.hidden && !inCorso && !chiaveDaRifare() && Date.now() - ultima > 30_000) sincronizza()
 }
