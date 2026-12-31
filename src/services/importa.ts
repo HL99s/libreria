@@ -53,13 +53,15 @@ export async function leggiCopia(f: File) {
 }
 export type CopiaLetta = Awaited<ReturnType<typeof leggiCopia>>
 
-/** Restituisce la collezione di prima. Se non ci sta, non cambia nulla e lancia un errore. */
-export async function importa(c: CopiaLetta): Promise<Dati> {
+/** Restituisce la collezione di prima. Se non ci sta o la si ferma, non cambia nulla e lancia un errore. */
+export async function importa(c: CopiaLetta, fermo: AbortSignal): Promise<Dati> {
   const aggiunte: string[] = []
   try {
     // prima dei dati: appena compaiono, la pagina le cerca
-    for (const [nome, byte] of c.foto)
+    for (const [nome, byte] of c.foto) {
       if (await conservaCopertina(nome, new Blob([byte], { type: 'image/jpeg' }))) aggiunte.push(nome)
+      fermo.throwIfAborted()
+    }
     return sostituisciTutto((d) => sostituisci(d, c.dati, c.presenti))
   } catch (e) {
     await Promise.all(aggiunte.map(togliCopertina)).catch(() => {})

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, FileButton, Stack, Text } from '@mantine/core'
 import { COLLEZIONI, NOMI_COLLEZIONI, parte } from '../domain/collezioni'
 import { cosaCambia, FileNonValido, sostituisci } from '../domain/importazione'
@@ -19,6 +19,13 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
   const [esporta, setEsporta] = useState(false)
   // così si può scegliere di nuovo lo stesso file
   const azzera = useRef<() => void>(null)
+  // chiusa la finestra non si importa più
+  const fermo = useRef(new AbortController())
+  useEffect(() => {
+    const c = new AbortController()
+    fermo.current = c
+    return () => c.abort()
+  }, [])
   const ora = useDeposito(dati)
   const piena = !!inBreve(ora)
 
@@ -40,7 +47,7 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
   }
   const conferma = (c: CopiaLetta) =>
     prova(async () => {
-      const prima = await importa(c)
+      const prima = await importa(c, fermo.current.signal)
       avvisa('Collezione importata', () => {
         // collegata la chiave nel frattempo, la collezione è un'altra
         if (!collegato()) rimetti(prima)
@@ -74,7 +81,8 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
               {piena ? 'Sostituisci' : 'Importa'}
             </Button>
           )}
-          <Button variant="default" onClick={chiudi}>
+          {/* finita la lettura, al suo posto arriva il pulsante che importa */}
+          <Button variant="default" disabled={lavoro && !copia} onClick={chiudi}>
             Annulla
           </Button>
         </Stack>

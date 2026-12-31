@@ -89,6 +89,60 @@ test('la collezione vuota propone di importare solo se lo sono tutte, e senza Gi
   await expect(importa).toHaveCount(0)
 })
 
+test('annullando, durante o dopo, la collezione resta vuota', async ({ page }) => {
+  await senzaGitHub(page)
+  // la prima foto resta in attesa, come con tante foto su un telefono
+  await page.evaluate(() => {
+    const vero = Cache.prototype.put
+    const via = new Promise((f) => addEventListener('via', f))
+    Cache.prototype.put = async function (...x) {
+      await via
+      await vero.apply(this, x)
+      document.body.dataset.foto = String(+(document.body.dataset.foto || 0) + 1)
+    }
+  })
+  const f = await scegli(page, copia())
+  await f.getByRole('button', { name: 'Importa', exact: true }).click()
+  await f.getByRole('button', { name: 'Annulla' }).click()
+  await expect(f).toHaveCount(0)
+  await page.evaluate(() => dispatchEvent(new Event('via')))
+  // la seconda foto non si salva e la prima si toglie
+  await expect
+    .poll(() =>
+      page.evaluate(async () => [
+        document.body.dataset.foto,
+        (await (await caches.open('copertine')).keys()).length,
+        localStorage.getItem('manga'),
+      ]),
+    )
+    .toEqual(['1', 0, null])
+
+  await scegli(page, copia())
+  await f.getByRole('button', { name: 'Importa', exact: true }).click()
+  await expect(schede(page)).toHaveCount(4)
+  await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
+  await expect(page.getByRole('button', { name: 'Importa una copia' })).toBeVisible()
+})
+
+// letto il file compaiono altri pulsanti, e "Sostituisci" arriva dove c'era "Annulla"
+test('mentre legge il file "Annulla" non si può premere', async ({ page }) => {
+  await senzaGitHub(page, solo())
+  await vista(page, 'Impostazioni')
+  await page.evaluate(() => {
+    const vero = Blob.prototype.arrayBuffer
+    Blob.prototype.arrayBuffer = async function () {
+      await new Promise((f) => addEventListener('via', f))
+      return vero.call(this)
+    }
+  })
+  const f = await scegli(page, copia())
+  const annulla = f.getByRole('button', { name: 'Annulla' })
+  await expect(annulla).toBeDisabled()
+  await page.evaluate(() => dispatchEvent(new Event('via')))
+  await expect(f.getByRole('button', { name: 'Sostituisci' })).toBeVisible()
+  await expect(annulla).toBeEnabled()
+})
+
 test('un file sbagliato o troppo per la memoria non cambia nulla', async ({ page }) => {
   await senzaGitHub(page, solo())
   await vista(page, 'Impostazioni')
