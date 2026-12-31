@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Button, PasswordInput, Text, Title } from '@mantine/core'
+import { inBreve } from '../../domain/riepilogo'
+import { dati, svuota } from '../../services/archivio'
 import { chiave, soloQui } from '../../services/dispositivo'
-import { collega } from '../../services/github'
+import { controllaChiave } from '../../services/github'
+import { Conferma } from '../../shared/Conferma'
 import stile from './Accesso.module.css'
 
 interface Props {
@@ -13,14 +16,26 @@ interface Props {
 export function Accesso({ entra, annulla }: Props) {
   const [errore, setErrore] = useState('')
   const [attesa, setAttesa] = useState(false)
+  /** La chiave scritta, in attesa della conferma a eliminare ciò che c'è già in questo browser. */
+  const [daConfermare, setDaConfermare] = useState<string | null>(null)
 
-  async function invia(e: FormEvent<HTMLFormElement>) {
+  function invia(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const k = String(new FormData(e.currentTarget).get('password')).trim()
     setErrore('')
+    // con una chiave da sostituire la collezione qui è già quella di GitHub
+    if (!chiave.get() && inBreve(dati.get())) setDaConfermare(k)
+    else void collega(k)
+  }
+
+  async function collega(k: string) {
+    setDaConfermare(null)
     setAttesa(true)
+    // altrimenti ciò che è solo qui si unirebbe alla collezione vera
+    if (!chiave.get()) svuota()
     try {
-      await collega(k)
+      await controllaChiave(k)
+      chiave.set(k)
       entra()
     } catch (x) {
       setErrore((x as Error).message)
@@ -91,6 +106,19 @@ export function Accesso({ entra, annulla }: Props) {
         >
           Continua senza GitHub
         </Button>
+      )}
+      {daConfermare !== null && (
+        <Conferma
+          titolo="Qui c'è già una collezione"
+          no="Annulla"
+          si="Elimina e collega"
+          perde
+          chiudi={() => setDaConfermare(null)}
+          conferma={() => void collega(daConfermare)}
+        >
+          In questo browser c'è una collezione che non è su GitHub: {inBreve(dati.get())}. Per collegarti viene
+          eliminata subito, prima di controllare la chiave, e non si può recuperare. Quella su GitHub non cambia.
+        </Conferma>
       )}
     </main>
   )

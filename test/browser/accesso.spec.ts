@@ -1,4 +1,20 @@
-import { collezione, oggetti, apri, CHIAVE, expect, schede, test, vista } from './base'
+import type { Page } from '@playwright/test'
+import { collezione, oggetti, apri, CHIAVE, expect, schede, sincronizzata, test, vista } from './base'
+
+/** Senza GitHub, con una serie inserita solo in questo browser. */
+async function soloQui(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
+  await page.getByRole('button', { name: 'Aggiungi serie' }).click()
+  await page.getByRole('dialog').getByLabel('Titolo', { exact: true }).fill('Prova')
+  await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Prova' })).toBeVisible()
+  await vista(page, 'Impostazioni')
+}
+async function inserisci(page: Page, chiave: string) {
+  await page.getByLabel('Chiave di accesso', { exact: true }).fill(chiave)
+  await page.getByRole('button', { name: 'Collega', exact: true }).click()
+}
 
 test('rifiuta le chiavi sbagliate e ricorda quella buona', async ({ page }) => {
   await page.goto('/')
@@ -98,4 +114,87 @@ test('cambiando la chiave si può tornare indietro', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1, name: 'Impostazioni' })).toBeVisible()
     await expect(nuova).toBeVisible()
   }
+})
+
+test('collegando la chiave, ciò che è solo in questo browser si elimina, dopo averlo confermato', async ({
+  page,
+  github,
+}) => {
+  await soloQui(page)
+  await page.getByRole('link', { name: 'Collega GitHub' }).click()
+  const domanda = page.getByRole('dialog', { name: "Qui c'è già una collezione" })
+  let richieste = 0
+  page.on('request', (r) => void (richieste += +r.url().startsWith('https://api.github.com/')))
+  // prima si conferma, poi si controlla la chiave
+  await inserisci(page, '  ') // anche se non c'è scritto nulla di utile, altrimenti il pulsante sembrerebbe rotto
+  await expect(domanda).toBeVisible()
+  await page.keyboard.press('Escape')
+  await inserisci(page, 'sbagliata')
+  await expect(domanda).toContainText('1 serie')
+  await domanda.getByRole('button', { name: 'Annulla' }).click()
+  await expect(domanda).toBeHidden()
+  expect(richieste).toBe(0)
+  expect(await page.evaluate(() => localStorage.getItem('manga'))).toContain('Prova')
+  // si elimina subito, anche se poi la chiave è sbagliata
+  await page.getByRole('button', { name: 'Collega', exact: true }).click()
+  await domanda.getByRole('button', { name: 'Elimina e collega' }).click()
+  await expect(page.getByRole('alert')).toContainText('non valida o scaduta')
+  await expect(domanda).toBeHidden()
+  expect(await page.evaluate(() => ['chiave', 'manga'].map((k) => localStorage.getItem(k)))).toEqual([null, null])
+  // non c'è più nulla da eliminare, quindi non lo si chiede di nuovo
+  await inserisci(page, CHIAVE)
+  await sincronizzata(page)
+  await vista(page, 'Collezione')
+  await expect(schede(page)).toHaveCount(4)
+  await expect(schede(page).filter({ hasText: 'Prova' })).toHaveCount(0)
+  expect(github.scritture).toBe(0)
+})
+
+test('di una serie già eliminata non si chiede e su GitHub non arriva', async ({ page, github }) => {
+  await soloQui(page)
+  await vista(page, 'Collezione')
+  await schede(page).getByRole('link').click()
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  await page.getByRole('button', { name: 'Elimina serie' }).click()
+  await expect(schede(page)).toHaveCount(0)
+  await vista(page, 'Impostazioni')
+  await expect(page.getByRole('button', { name: 'Svuota questo dispositivo' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Collega GitHub' }).click()
+  await inserisci(page, CHIAVE)
+  await sincronizzata(page)
+  expect(github.scritture).toBe(0)
+})
+
+test('sostituendo la chiave non si chiede nulla: la collezione è già quella di GitHub', async ({ page }) => {
+  await apri(page)
+  await page.goto('/#/chiave')
+  await inserisci(page, CHIAVE)
+  await sincronizzata(page)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('senza GitHub si può svuotare il dispositivo, dopo averlo confermato', async ({ page, context }) => {
+  await soloQui(page)
+  const altra = await context.newPage()
+  await altra.goto('/')
+  await expect(schede(altra)).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Svuota questo dispositivo' }).click()
+  const domanda = page.getByRole('dialog', { name: 'Svuota questo dispositivo' })
+  await expect(domanda).toContainText('1 serie')
+  await domanda.getByRole('button', { name: 'Annulla' }).click()
+  await expect(domanda).toBeHidden()
+  await vista(page, 'Collezione')
+  await expect(schede(page)).toHaveCount(1)
+
+  await vista(page, 'Impostazioni')
+  await page.getByRole('button', { name: 'Svuota questo dispositivo' }).click()
+  await domanda.getByRole('button', { name: 'Svuota', exact: true }).click()
+  // anche l'altra scheda, che altrimenti riscriverebbe la collezione
+  for (const p of [page, altra]) await expect(p.getByLabel('Chiave di accesso', { exact: true })).toBeVisible()
+  expect(
+    await page.evaluate(() =>
+      ['manga', 'oggetti', 'soloQui', 'daInviare'].filter((k) => localStorage.getItem(k) !== null),
+    ),
+  ).toEqual([])
 })

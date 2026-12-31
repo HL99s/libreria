@@ -1,6 +1,7 @@
-import { attive, completa, copie, daComprare, dividi, extraContati, possedute, regolari } from './serie'
+import { elencoOggetti } from './oggetti'
+import { attive, completa, copie, daComprare, dividi, elenco, extraContati, possedute, regolari } from './serie'
 import { norm } from './testi'
-import { REGULAR, type Serie } from './tipi'
+import { REGULAR, type Dati, type Serie } from './tipi'
 
 const ALTRE = 'Altre'
 const EXTRA = 'Extra'
@@ -20,6 +21,18 @@ function conta(nomi: string[]): Riga[] {
   const m = new Map<string, number>()
   for (const n of nomi) m.set(n, (m.get(n) || 0) + 1)
   return [...m]
+}
+
+/** "2 serie, 1 Funko Pop e 3 set LEGO"; vuoto se non c'è nulla. Comprende ciò che è da comprare. */
+export function inBreve(d: Dati): string {
+  const parti = [
+    [elenco(d).length, 'serie'],
+    [elencoOggetti(d, 'funko').length, 'Funko Pop'],
+    [elencoOggetti(d, 'lego').length, 'set LEGO'],
+  ]
+    .filter(([n]) => n)
+    .map((x) => x.join(' '))
+  return new Intl.ListFormat('it').format(parti)
 }
 
 export function riepilogo(l: Serie[]) {

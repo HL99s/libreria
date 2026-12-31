@@ -27,15 +27,25 @@ export function salva(d: Dati) {
   dati.set(d)
 }
 
+function togliCopia() {
+  localStorage.removeItem('manga')
+  localStorage.removeItem('oggetti')
+  daInviare.set(false)
+}
+
+/** Toglie la collezione inserita senza GitHub, prima di collegare la chiave. */
+export function svuota() {
+  togliCopia()
+  dati.set({ versione: 1, serie: {} })
+}
+
 /**
  * Toglie da questo dispositivo la chiave, la collezione e le copertine; su GitHub non cambia nulla.
  * Ricarica la pagina, così non resta niente nemmeno in memoria.
  */
 export async function scollega() {
   chiave.togli()
-  localStorage.removeItem('manga')
-  localStorage.removeItem('oggetti')
-  daInviare.set(false)
+  togliCopia()
   soloQui.set(false)
   try {
     await caches.delete('copertine')
@@ -47,8 +57,8 @@ export async function scollega() {
 /** Riceve le modifiche fatte in un'altra scheda del browser, che altrimenti verrebbero sovrascritte. */
 export function seguiAltreSchede() {
   addEventListener('storage', (e) => {
-    // scollegato da un'altra scheda: questa ha ancora la collezione in memoria e potrebbe riscriverla
-    if (e.key === 'chiave' && !e.newValue) return location.reload()
+    // scollegato o svuotato da un'altra scheda: questa ha ancora la collezione in memoria e potrebbe riscriverla
+    if ((e.key === 'chiave' || e.key === 'manga') && !e.newValue) return location.reload()
     if ((e.key !== 'manga' && e.key !== 'oggetti') || !e.newValue) return
     const altra = leggi()
     const uniti = unisci(dati.get(), altra)

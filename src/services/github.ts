@@ -43,8 +43,8 @@ export const codifica = (t: string) => inBase64(new TextEncoder().encode(t))
 export const decodifica = (b: string) =>
   new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), (c) => c.charCodeAt(0)))
 
-/** Controlla la chiave e la salva; altrimenti lancia un Errore. */
-export async function collega(k: string) {
+/** Lancia un Errore se la chiave non va bene. Non la salva. */
+export async function controllaChiave(k: string) {
   if (!/^[\w-]+$/.test(k)) throw new Errore('La chiave contiene caratteri non validi')
   const r = await chiama(API, {}, k)
   if (r.status === 404)
@@ -52,5 +52,4 @@ export async function collega(k: string) {
       "La chiave non ha accesso al repository libreria-dati: controlla di averlo selezionato quando l'hai creata",
     )
   if (!r.ok) throw new Errore('GitHub ha risposto con un errore (' + r.status + ')')
-  chiave.set(k)
 }

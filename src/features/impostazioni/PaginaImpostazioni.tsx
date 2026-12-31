@@ -1,11 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { Button, SegmentedControl, Text, Title, useMantineColorScheme, type MantineColorScheme } from '@mantine/core'
 import { Link } from 'react-router'
+import { inBreve } from '../../domain/riepilogo'
+import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
 import { collegato } from '../../services/dispositivo'
 import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
 import stile from './PaginaImpostazioni.module.css'
 import { Scollega } from './Scollega'
+import { Svuota } from './Svuota'
 
 export function PaginaImpostazioni() {
   const scritta = useDeposito(stato)
@@ -13,6 +16,8 @@ export function PaginaImpostazioni() {
   // senza keepTransitions inserirebbe un <style>, che la CSP blocca
   const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true })
   const [scollega, setScollega] = useState(false)
+  const [svuota, setSvuota] = useState(false)
+  const contenuto = inBreve(useDeposito(dati))
 
   return (
     <>
@@ -62,14 +67,22 @@ export function PaginaImpostazioni() {
           ]}
         />
       </Voce>
-      {/* senza chiave la collezione è solo qui: toglierla vorrebbe dire perderla */}
-      {collegato() && (
+      {collegato() ? (
         <Voce titolo="Questo dispositivo" testo="Toglie da questo browser la chiave e la copia della collezione.">
           <Button variant="default" c="var(--rosso-testo)" onClick={() => setScollega(true)}>
             Scollega questo dispositivo
           </Button>
         </Voce>
+      ) : (
+        contenuto && (
+          <Voce titolo="Questo dispositivo" testo="Toglie da questo browser la collezione, che è salvata solo qui.">
+            <Button variant="default" c="var(--rosso-testo)" onClick={() => setSvuota(true)}>
+              Svuota questo dispositivo
+            </Button>
+          </Voce>
+        )
       )}
+      {svuota && <Svuota contenuto={contenuto} chiudi={() => setSvuota(false)} />}
       {scollega && <Scollega chiudi={() => setScollega(false)} />}
     </>
   )

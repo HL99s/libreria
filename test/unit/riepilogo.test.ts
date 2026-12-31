@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { riepilogo } from '../../src/domain/riepilogo'
+import { inBreve, riepilogo } from '../../src/domain/riepilogo'
 
 describe('riepilogo', () => {
   const s = serie({ titolo: 'Città', editore: 'J-POP', vol: { 1: [1, 7] }, ed: { '1|Variant Funside': [1, 8] } })
@@ -41,4 +41,16 @@ describe('riepilogo', () => {
     // stesso numero della copertina
     expect(r.top).toEqual([['Città', 3]])
   })
+})
+
+it("in breve: conta ciò che c'è, non le voci eliminate", () => {
+  const oggetto = { nome: 'X', eliminato: false, t: 1 }
+  expect(
+    inBreve({
+      versione: 1,
+      serie: { a: serie(), b: serie(), c: serie({ eliminata: true }) },
+      oggetti: { f: { ...oggetto, tipo: 'funko' }, l: { ...oggetto, tipo: 'lego', cercato: true } },
+    }),
+  ).toBe('2 serie, 1 Funko Pop e 1 set LEGO')
+  expect(inBreve({ versione: 1, serie: { c: serie({ eliminata: true }) } })).toBe('')
 })
