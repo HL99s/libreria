@@ -166,7 +166,12 @@ test('regular, speciale ed entrambe si distinguono senza aprire il volume', asyn
 
 test('un tocco segna un volume, e si può annullare', async ({ page, github }) => {
   await apriSerie(page, 'drago')
+  // un volume saltato si apre come quelli scelti a mano: sembrano uguali, e reagiscono allo stesso modo
   await page.getByRole('button', { name: 'Volume 3: manca, da comprare' }).click()
+  const volume = page.getByRole('dialog', { name: 'Volume 3' })
+  await expect(volume).toContainText('È qui perché stai completando la serie.')
+  await expect(volume.getByRole('button', { name: /^Togli/ })).toHaveCount(0)
+  await volume.getByRole('button', { name: 'Segna come comprato: Regular' }).click()
   await expect(page.getByText("Dall'1 al 5 (mancano 2 e 4)")).toBeVisible()
   await sincronizzata(page)
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
@@ -228,7 +233,7 @@ test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, g
     await expect(f).toBeVisible()
   }
   await apriFinestra()
-  await expect(f.getByLabel('Numero del volume')).toHaveValue('6')
+  await expect(f.getByLabel('Dal volume')).toHaveValue('6')
   // il box non c'è: è un extra, non un'edizione di un volume
   await expect(f.getByRole('radiogroup', { name: 'Edizione' }).getByRole('radio')).toHaveCount(5)
   await expect(f.getByRole('radio', { name: 'Box' })).toHaveCount(0)
@@ -243,7 +248,7 @@ test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, g
   await expect(page.getByRole('button', { name: 'Volume 6: manca, da comprare' })).toBeVisible()
   // ciò che si ha già non si aggiunge di nuovo
   await apriFinestra()
-  await f.getByLabel('Numero del volume').fill('5')
+  await f.getByLabel('Dal volume').fill('5')
   await expect(f).toContainText('Hai già questo volume')
   await expect(f.getByRole('button', { name: 'Aggiungi alla collezione' })).toBeDisabled()
   await f.getByText('Limited', { exact: true }).click()
@@ -377,6 +382,121 @@ test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', asy
   await expect(drago.getByRole('button')).toHaveCount(2)
 })
 
+test('da comprare: segnandone uno più avanti non compaiono i saltati sotto il dito', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    d.serie.drago.cerca = { '9|Regular': [1, Date.now()], '9|Limited': [1, Date.now()] }
+    d.serie.drago.editore = 'Editore Tre'
+    d.serie.drago.t = Date.now()
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await vista(page, 'Da comprare')
+  const drago = page.getByRole('listitem').filter({ hasText: 'Drago' })
+  await expect(drago).toContainText('Editore Tre')
+  // la regular viene prima delle altre edizioni
+  await expect(drago.getByRole('button')).toHaveText(['2', '3', '4', '9', '9 Limited'])
+  const nono = drago.getByRole('button', { name: 'volume 9 Regular' })
+  const posto = await nono.boundingBox()
+  await nono.click()
+  await expect(nono).toHaveAccessibleName(/^Comprato/)
+  await expect(drago.getByRole('button')).toHaveCount(5)
+  expect(await nono.boundingBox()).toEqual(posto)
+  // aprendo la scheda e tornando indietro la spunta c'è ancora
+  await drago.getByRole('link', { name: 'Drago di carta' }).click()
+  await page.getByRole('button', { name: 'Indietro' }).click()
+  await expect(nono).toHaveAccessibleName(/^Comprato/)
+  await nono.click()
+  await expect(nono).toHaveAccessibleName(/^Segna/)
+  await page.waitForTimeout(600) // altrimenti varrebbe come un doppio tocco
+  await nono.click()
+  // da un'altra sezione l'elenco si aggiorna
+  await vista(page, 'Collezione')
+  await vista(page, 'Da comprare')
+  await expect(drago.getByRole('button')).toHaveText(['2', '3', '4', '6', '7', '8', '9 Limited'])
+})
+
+test('più volumi in una volta, con un solo "Annulla"', async ({ page }) => {
+  await apriSerie(page, 'alba')
+  const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
+  await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
+  // toccando la casella si sostituisce il numero proposto
+  const dal = f.getByLabel('Dal volume')
+  const selezionato = (l: typeof dal) =>
+    expect.poll(() => l.evaluate((e: HTMLInputElement) => e.value.slice(e.selectionStart!, e.selectionEnd!)))
+  await dal.click()
+  await selezionato(dal).toBe('5')
+  await page.keyboard.type('3')
+  await expect(dal).toHaveValue('3')
+  await expect(f.getByLabel('Al volume', { exact: true })).toHaveValue('3')
+  await f.getByLabel('Al volume', { exact: true }).click()
+  await selezionato(f.getByLabel('Al volume', { exact: true })).toBe('3')
+  await page.keyboard.type('2')
+  await expect(f).toContainText('Il secondo numero è più piccolo del primo.')
+  await f.getByLabel('Al volume', { exact: true }).fill('8')
+  await expect(f).toContainText('Gli altri ci sono già.')
+  await f.getByRole('button', { name: 'Aggiungi 4 volumi' }).click()
+  await expect(messaggio(page)).toContainText('Volumi 5-8 segnati')
+  await expect(page.getByText('Hai 8 volumi')).toBeVisible()
+  await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
+  await expect(page.getByText('Hai 4 volumi')).toBeVisible()
+})
+
+test('una serie con dei volumi si elimina solo dopo averlo confermato', async ({ page }) => {
+  const f = await modificaSerie(page, 'alba')
+  const domanda = page.getByRole('dialog', { name: 'Eliminare la serie?' })
+  await f.getByRole('button', { name: 'Elimina serie' }).click()
+  await expect(domanda).toContainText('Elimini anche i 4 volumi che contiene.')
+  await page.keyboard.press('Escape')
+  await expect(domanda).toBeHidden()
+  await expect(f).toBeVisible()
+  await f.getByRole('button', { name: 'Elimina serie' }).click()
+  await domanda.getByRole('button', { name: 'Elimina', exact: true }).click()
+  await expect(messaggio(page)).toContainText('Serie eliminata')
+  await cerca(page, '')
+  await expect(schede(page)).toHaveCount(3)
+})
+
+test("un'edizione speciale si toglie anche dal suo elenco", async ({ page }) => {
+  await apriSerie(page, 'eco')
+  const speciali = page.getByRole('region', { name: 'Edizioni speciali', exact: true }).getByRole('listitem')
+  await speciali.getByRole('button', { name: /^Limited/ }).click()
+  await page.getByRole('button', { name: 'Togli dalla collezione' }).click()
+  await expect(speciali).toHaveText(['Variant'])
+  await expect(messaggio(page)).toContainText('Volume 1 Limited tolto')
+})
+
+test("una ricerca senza risultati dice se la serie è nascosta dai filtri o in un'altra collezione", async ({
+  page,
+}) => {
+  await page.getByText('Complete', { exact: true }).click()
+  await cerca(page, 'alba')
+  await page.getByRole('button', { name: 'Senza filtri: 1' }).click()
+  await expect(page.getByRole('searchbox')).toHaveValue('alba')
+  await expect(schede(page)).toHaveCount(1)
+  await cerca(page, 'cometa')
+  await page.getByRole('link', { name: 'Light novel: 1' }).click()
+  await expect(page.getByRole('searchbox')).toHaveValue('cometa')
+  await expect(schede(page)).toHaveCount(1)
+})
+
+test("un'edizione solo da comprare non sembra posseduta", async ({ page, github }) => {
+  github.altroDispositivo((d) => (d.serie.alba.cerca = { '5|Deluxe': [1, Date.now()] }))
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await cerca(page, 'deluxe')
+  await expect(schede(page)).toHaveText([/Alba.*Da comprare: 5 Deluxe/])
+  await expect(schede(page)).not.toContainText('Trovata per')
+})
+
+test('con un modulo cambiato il browser chiede conferma prima di ricaricare', async ({ page }) => {
+  const f = await modificaSerie(page, 'alba')
+  const chiede = () => page.evaluate(() => !dispatchEvent(new Event('beforeunload', { cancelable: true })))
+  expect(await chiede()).toBe(false)
+  await f.getByLabel('Editore').fill('Editore Tre')
+  expect(await chiede()).toBe(true)
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(f).toBeHidden()
+  expect(await chiede()).toBe(false)
+})
+
 test('"Indietro" chiude la finestra senza lasciare la pagina', async ({ page }) => {
   await apriSerie(page, 'alba')
   await page.getByRole('button', { name: 'Volume 1: Regular' }).click()
@@ -508,16 +628,32 @@ test('riepilogo', async ({ page }) => {
     'Funko Pop0',
     'set LEGO0',
   ])
-  await expect(page.locator('main dl').last().locator('> div')).toHaveText([
-    'serie5',
-    'volumi diversi11',
-    'copie in tutto13',
-    'edizioni speciali3',
+  const totali = page.locator('main dl').last()
+  await expect(totali.locator('> div')).toHaveText([
+    'serie4',
+    'volumi diversi10',
     'serie completa1',
     'volumi da comprare4',
   ])
-  await expect(sezione('Copie per edizione').getByRole('listitem')).toHaveText(['Regular10', 'Variant2', 'Limited1'])
-  await expect(sezione('Serie per editore').getByRole('listitem')).toHaveText(['Editore Due2', 'Editore Uno1'])
+  await expect(sezione('Edizioni speciali').getByRole('listitem')).toHaveText(['Variant2', 'Limited1'])
+  // a pari numero in ordine alfabetico
+  await expect(sezione('Serie per editore').getByRole('listitem')).toHaveText(['Editore Due1', 'Editore Uno1'])
+  // ogni voce apre ciò che ha contato
+  await totali.getByRole('link', { name: 'serie completa' }).click()
+  await expect(schede(page)).toHaveText([/Bosco/])
+  await page.goBack()
+  await sezione('Serie per editore')
+    .getByRole('link', { name: /Editore Uno/ })
+    .click()
+  await expect(schede(page)).toHaveText([/Alba/])
+  await page.goBack()
+  // la scelta tra manga e light novel si ritrova tornando indietro
+  await page.getByRole('radiogroup', { name: 'Quali serie' }).getByText('Light novel').click()
+  await expect(totali.locator('> div').first()).toHaveText('serie1')
+  await sezione('Serie con più volumi').getByRole('link', { name: 'Cometa' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Cometa' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('radio', { name: 'Light novel' })).toBeChecked()
 })
 
 test('cronologia dei volumi aggiunti', async ({ page, github }) => {
@@ -602,7 +738,9 @@ test('manga e novel con lo stesso nome si distinguono', async ({ page, github })
   }
   await vista(page, 'Riepilogo')
   const top = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Serie con più volumi' }) })
-  await expect(top).toContainText('Cometa (novel)')
+  await expect(top.getByRole('link', { name: /Cometa/ })).toHaveAttribute('href', '#/serie/cometa2')
+  await page.getByRole('radiogroup', { name: 'Quali serie' }).getByText('Light novel').click()
+  await expect(top.getByRole('link', { name: /Cometa/ })).toHaveAttribute('href', '#/serie/cometa')
 })
 
 test('una serie resta nella sua collezione, anche scrivendo "(novel)" nel titolo', async ({ page, github }) => {
@@ -696,6 +834,20 @@ test('filtri attivi e ordine si leggono sotto la ricerca, che si svuota con un t
   await expect(page.getByRole('searchbox')).toHaveValue('')
   await expect(schede(page)).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Svuota la ricerca' })).toHaveCount(0)
+})
+
+test('i Funko e i LEGO caricati insieme stanno nella collezione iniziale', async ({ page, github }) => {
+  const pezzo = { nome: 'Molo', aggiunta: '2026-12-28', eliminato: false, t: 1 }
+  github.altroDispositivo((d) => {
+    d.oggetti = { a: { ...pezzo, tipo: 'funko' }, b: { ...pezzo, tipo: 'lego' } }
+  })
+  await page.reload()
+  await sincronizzata(page)
+  await vista(page, 'Cronologia')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Collezione iniziale'])
+  await expect(page.getByRole('region', { name: 'Collezione iniziale' })).toContainText(
+    '13 volumi · 1 Funko Pop · 1 LEGO',
+  )
 })
 
 test('scorrendo la cronologia il mese resta in vista', async ({ page, github }) => {

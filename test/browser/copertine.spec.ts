@@ -55,7 +55,7 @@ test('si sostituiscono e si tolgono', async ({ page, github }) => {
 test('editore e data di aggiunta', async ({ page }) => {
   const f = await modificaSerie(page, 'alba')
   await f.getByLabel('Editore').fill('Editore Tre')
-  await f.getByLabel('In libreria dal').fill('2020-05-01')
+  await f.getByLabel('Nella collezione dal').fill('2020-05-01')
   await f.getByRole('button', { name: 'Salva' }).click()
   await expect(page.getByText('Manga · Editore Tre')).toBeVisible()
   await expect(page.getByText('1 maggio 2020')).toBeVisible()
@@ -128,4 +128,32 @@ test('si ingrandiscono anche Funko e LEGO', async ({ page, github }) => {
     await grande.getByRole('button', { name: 'Chiudi' }).click()
     await expect(grande).toBeHidden()
   }
+})
+
+test("scegliendo la foto sbagliata si rimette quella di prima, e l'errore non resta sotto i pulsanti", async ({
+  page,
+  github,
+}) => {
+  const f = await modificaSerie(page, 'alba')
+  await f.locator('input[type=file]').setInputFiles('public/icona-512.png')
+  github.guastoCopertine = 500
+  const salva = f.getByRole('button', { name: 'Salva' })
+  await salva.click()
+  const errore = f.getByText(/rinuncia alla foto nuova e salva il resto/)
+  await expect(errore).toBeInViewport({ ratio: 1 })
+  // ciò che si vede in quel punto è l'errore, non qualcosa che lo copre
+  expect(
+    await errore.evaluate((e) => {
+      const { x, y, width, height } = e.getBoundingClientRect()
+      return e.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    }),
+  ).toBe(true)
+  await f.getByRole('button', { name: 'Rimetti quella di prima' }).click()
+  await expect(errore).toBeHidden()
+  await f.getByLabel('Editore').fill('Editore Tre')
+  await salva.click()
+  await expect(f).toBeHidden()
+  await sincronizzata(page)
+  expect(github.dati.serie.alba).toMatchObject({ cop: 'alba-a.jpg', editore: 'Editore Tre' })
+  expect(github.copertine).toEqual([])
 })

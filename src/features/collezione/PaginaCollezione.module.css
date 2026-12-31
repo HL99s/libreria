@@ -14,3 +14,4 @@
 .scelta { max-width: 560px; margin-bottom: 14px; }
 .scelta label { padding-inline: 2px; }
 .filtri { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.voglio { color: var(--comprare); }

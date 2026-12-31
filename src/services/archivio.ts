@@ -77,7 +77,11 @@ export async function scollega() {
 export function seguiAltreSchede() {
   addEventListener('storage', (e) => {
     // scollegato o svuotato da un'altra scheda: questa ha ancora la collezione in memoria e potrebbe riscriverla
-    if ((e.key === 'chiave' || e.key === 'manga') && !e.newValue) return location.reload()
+    if ((e.key === 'chiave' || e.key === 'manga') && !e.newValue) {
+      // senza la conferma di un modulo aperto, che permetterebbe di restare
+      addEventListener('beforeunload', (x) => x.stopImmediatePropagation(), { capture: true })
+      return location.reload()
+    }
     if ((e.key !== 'manga' && e.key !== 'oggetti') || !e.newValue) return
     const altra = leggi()
     const uniti = unisci(dati.get(), altra)

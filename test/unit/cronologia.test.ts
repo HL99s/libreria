@@ -33,7 +33,7 @@ describe('cronologia', () => {
   it('conta come le copertine e tiene a parte le importazioni', () => {
     const { mesi, iniziali } = cronologia(voci)
     expect(mesi.map((m) => m.copie)).toEqual([1, 5]) // il box non conta
-    expect(iniziali).toBe(2)
+    expect(iniziali.copie).toBe(2)
   })
   it('un volume rimesso con "Annulla" resta nel giorno in cui era entrato', () => {
     const { mesi } = cronologia([['a', serie({ vol: { 1: [1, il(5, 1), il(4, 2)] } })]])

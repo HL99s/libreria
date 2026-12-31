@@ -93,7 +93,7 @@ test('la nuova versione aspetta che si chiudano le altre finestre, poi è obblig
   await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())!.waiting)
   await page.waitForTimeout(300)
   await expect(popup).toBeHidden()
-  await altra.getByLabel('Numero del volume').press('Escape')
+  await altra.getByLabel('Dal volume').press('Escape')
   await expect(altra).toBeHidden()
   await expect(popup).toBeVisible()
   // non si chiude in nessun modo, nemmeno riaprendo l'app

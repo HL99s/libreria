@@ -3,6 +3,9 @@ import { giorno } from './testi'
 import { posseduto, type VoceOggetto } from './oggetti'
 import { REGULAR, type Serie, type TipoOggetto, type Voce } from './tipi'
 
+/** Il giorno in cui Funko e LEGO sono stati caricati tutti insieme: come per i volumi, non dice quando sono entrati. */
+const CARICAMENTO = '2026-12-28'
+
 interface Aggiunta {
   id: string
   s: Serie
@@ -36,13 +39,15 @@ export interface Gruppo {
   speciali: [number, string][]
   extra: string[]
 }
-export interface Mese {
-  /** AAAA-MM */
-  mese: string
+export interface Quanti {
   /** Contate come sulle copertine: ogni edizione vale una, i box degli extra nessuna. */
   copie: number
   /** Quanti Funko e LEGO. */
   oggetti: Record<TipoOggetto, number>
+}
+export interface Mese extends Quanti {
+  /** AAAA-MM */
+  mese: string
   giorni: Giorno[]
 }
 interface Giorno {
@@ -53,10 +58,10 @@ interface Giorno {
 }
 
 /**
- * Dal più recente al più vecchio. `iniziali` = le copie importate tutte insieme.
+ * Dal più recente al più vecchio. `iniziali` = ciò che è stato importato tutto insieme.
  * I Funko e i LEGO hanno solo il giorno; quelli senza data non si mostrano.
  */
-export function cronologia(voci: Voce[], oggetti: VoceOggetto[] = []): { mesi: Mese[]; iniziali: number } {
+export function cronologia(voci: Voce[], oggetti: VoceOggetto[] = []): { mesi: Mese[]; iniziali: Quanti } {
   const x = aggiunte(voci)
   const vale = (a: Aggiunta) => (a.n || !contenitore(a.e) ? 1 : 0)
   const giorni = new Map<string, Giorno>()
@@ -73,7 +78,13 @@ export function cronologia(voci: Voce[], oggetti: VoceOggetto[] = []): { mesi: M
     else gruppo.speciali.push([a.n, a.e])
     oggi.copie += vale(a)
   }
-  for (const v of oggetti) if (v[1].aggiunta && posseduto(v[1])) delGiorno(v[1].aggiunta).oggetti.push(v)
+  const iniziali: Quanti = { copie: x.importate.reduce((n, a) => n + vale(a), 0), oggetti: { funko: 0, lego: 0 } }
+  for (const v of oggetti) {
+    const { aggiunta, tipo } = v[1]
+    if (!aggiunta || !posseduto(v[1])) continue
+    if (aggiunta === CARICAMENTO) iniziali.oggetti[tipo]++
+    else delGiorno(aggiunta).oggetti.push(v)
+  }
   for (const { serie } of giorni.values())
     for (const g of serie) {
       g.regular.sort((p, q) => p - q)
@@ -89,5 +100,5 @@ export function cronologia(voci: Voce[], oggetti: VoceOggetto[] = []): { mesi: M
     mese.copie += g.copie
     for (const [, o] of g.oggetti) mese.oggetti[o.tipo]++
   }
-  return { mesi, iniziali: x.importate.reduce((n, a) => n + vale(a), 0) }
+  return { mesi, iniziali }
 }

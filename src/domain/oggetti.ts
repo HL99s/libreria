@@ -12,9 +12,10 @@ export const PAROLE = {
     uno: 'Funko Pop',
     tanti: 'Funko Pop',
     aggiungi: 'Aggiungi Funko',
+    modifica: 'Modifica Funko',
     gruppo: 'Serie',
   },
-  lego: { uno: 'set', tanti: 'set', aggiungi: 'Aggiungi set', gruppo: 'Tema' },
+  lego: { uno: 'set', tanti: 'set', aggiungi: 'Aggiungi set', modifica: 'Modifica set', gruppo: 'Tema' },
 }
 
 const perNome = (a: Oggetto, b: Oggetto) =>
@@ -56,11 +57,14 @@ export function filtraOggetti(l: VoceOggetto[], cerca: string, gruppo: string, o
 export const gruppi = (l: VoceOggetto[]) =>
   [...new Set(l.flatMap(([, o]) => o.gruppo || []))].sort((a, b) => a.localeCompare(b, 'it'))
 
-const impronta = (o: Pick<Oggetto, 'nome' | 'numero' | 'edizione'>) =>
-  [o.nome, (o.numero || '').replace(/^0+(?=\d)/, ''), o.edizione || ''].map(norm).join('|')
+type Chi = Pick<Oggetto, 'tipo' | 'nome' | 'numero' | 'edizione'>
+/** Il numero di un set LEGO è solo suo, comunque si scriva il nome. Quello di un Funko si ripete tra linee diverse. */
+function impronta(o: Chi) {
+  const numero = (o.numero || '').replace(/^0+(?=\d)/, '')
+  return (o.tipo === 'lego' && numero ? [numero] : [o.nome, numero, o.edizione || '']).map(norm).join('|')
+}
 /** Lo stesso pezzo, già nella collezione o da comprare. */
-export const uguale = (l: VoceOggetto[], o: Pick<Oggetto, 'nome' | 'numero' | 'edizione'>) =>
-  l.find(([, x]) => impronta(x) === impronta(o))
+export const uguale = (l: VoceOggetto[], o: Chi) => l.find(([, x]) => impronta(x) === impronta(o))
 
 // ---- modifiche: restituiscono sempre un oggetto nuovo ----
 

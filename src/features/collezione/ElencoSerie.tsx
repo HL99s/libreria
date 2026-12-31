@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Button } from '@mantine/core'
 import { Link, useNavigate } from 'react-router'
 import { useVoci } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
@@ -11,6 +10,7 @@ import { ordineSalvato } from '../../services/dispositivo'
 import { ModuloSerie } from '../serie/ModuloSerie'
 import { BarraFiltri } from './BarraFiltri'
 import { Conteggio } from './Conteggio'
+import { Nessuna } from './Nessuna'
 import stile from './PaginaCollezione.module.css'
 import { leggiOrdine, useRicerca } from './useRicerca'
 import { Vuota } from './Vuota'
@@ -31,6 +31,7 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
   const voci = ordina(filtra(tutte, filtri), ordine)
   const volumi = voci.reduce((a, [, s]) => a + copie(s), 0)
   const p = parole(filtri.cerca)
+  const { cerca, stato, genere, target, altri } = filtri
 
   return (
     <>
@@ -68,23 +69,27 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
                     <Fascetta serie={s} />
                   </Copertina>
                   <span className={stile.titolo}>{senzaTipo(s.titolo)}</span>
-                  {per && <span className={stile.nota}>Trovata per: {per}</span>}
+                  {per.ho && <span className={stile.nota}>Trovata per: {per.ho}</span>}
+                  {per.voglio && <span className={`${stile.nota} ${stile.voglio}`}>Da comprare: {per.voglio}</span>}
                 </Link>
               </li>
             )
           })}
         </ul>
       ) : tutte.length ? (
-        <div className={stile.vuoto}>
-          <p>
-            {filtri.stato === 'seguite' && !tutte.some(([, s]) => STATI.seguite.vale(s))
+        <Nessuna
+          quale={tipo}
+          cerca={cerca}
+          filtrata={stato !== 'tutte' || !!genere || !!target || altri.length > 0}
+          testo="Nessuna serie trovata."
+          motivo={
+            stato === 'seguite' && !tutte.some(([, s]) => STATI.seguite.vale(s))
               ? 'Non stai completando nessuna serie. Aprine una e attiva "Sto completando questa serie".'
-              : 'Nessuna serie trovata.'}
-          </p>
-          <Button variant="default" onClick={azzera}>
-            Togli ricerca e filtri
-          </Button>
-        </div>
+              : undefined
+          }
+          togliFiltri={() => togli('stato', 'genere', 'target', ...altri)}
+          azzera={azzera}
+        />
       ) : (
         <Vuota prima="la prima serie" />
       )}

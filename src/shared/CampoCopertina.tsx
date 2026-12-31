@@ -33,7 +33,10 @@ export function useSceltaCopertina() {
     try {
       nome = await inviaCopertina(collezione, titolo, scelta.blob)
     } catch (x) {
-      setGuasto((x instanceof Errore ? x.message : 'Copertina non inviata') + '. Riprova, oppure chiudi senza salvare.')
+      setGuasto(
+        (x instanceof Errore ? x.message : 'Copertina non inviata') +
+          '. Riprova, oppure rinuncia alla foto nuova e salva il resto.',
+      )
     }
     if (!montata.current) return false
     setInvio(false)
@@ -101,10 +104,21 @@ export function CampoCopertina({ titolo, file, originale, nome = 'copertina', co
                 </Button>
               )}
             </FileButton>
-            {src && (
-              <Button variant="subtle" color="gray" c="var(--inchiostro)" onClick={() => scegli(null)}>
-                Togli
+            {scelta !== undefined && file ? (
+              <Button variant="subtle" color="gray" c="var(--inchiostro)" onClick={() => scegli(undefined)}>
+                Rimetti quella di prima
               </Button>
+            ) : (
+              src && (
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  c="var(--inchiostro)"
+                  onClick={() => scegli(file ? null : undefined)}
+                >
+                  Togli
+                </Button>
+              )
             )}
           </Group>
         ) : (

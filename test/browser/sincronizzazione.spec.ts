@@ -98,9 +98,15 @@ test('un errore da risolvere si nota in ogni pagina, anche su PC', async ({ page
   github.scrivi('dati/novel.json', '{rotto')
   await page.evaluate(() => dispatchEvent(new Event('online')))
   const avviso = page.getByRole('main').getByRole('status').filter({ hasText: 'File dei dati illeggibile' })
-  await expect(avviso.getByRole('link', { name: 'Apri le impostazioni' })).toBeVisible()
+  const riprova = avviso.getByRole('button', { name: 'Riprova' })
+  await expect(riprova).toBeVisible()
   await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
   if (page.viewportSize()!.width >= 800) await expect(page.locator('#stato')).not.toHaveCSS('color', normale)
+  // si riprova da lì, senza passare dalle Impostazioni
+  github.scrivi('dati/novel.json', { versione: 1, serie: {} })
+  await riprova.click()
+  await expect(avviso).toBeHidden()
+  await sincronizzata(page)
 })
 
 test("con l'app aperta e visibile le novità arrivano da sole, anche dopo un errore", async ({ page, github }) => {
@@ -159,4 +165,37 @@ test("un tocco appena aperta l'app non rimette la scheda di prima", async ({ pag
   await expect
     .poll(() => github.dati.serie.alba, { timeout: 15_000 })
     .toMatchObject({ titolo: 'Alba nuova', cop: 'alba-b.jpg', segui: true })
+})
+
+test("al primo collegamento non dice che la collezione è vuota finché non l'ha scaricata", async ({ page }) => {
+  let guasta = true
+  await page.route('https://api.github.com/**', (r) => (guasta ? r.abort() : r.fallback()))
+  await page.addInitScript((k) => localStorage.setItem('chiave', k), 'chiave_buona')
+  await page.goto('/')
+  await expect(page.getByText('La collezione non è ancora arrivata da GitHub.')).toBeVisible()
+  await expect(page.getByText(/Questa collezione è vuota/)).toHaveCount(0)
+  guasta = false
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await sincronizzata(page)
+  await expect(page.getByRole('list', { name: 'Serie' }).getByRole('listitem')).toHaveCount(4)
+})
+
+test('le Impostazioni dicono dove sta la collezione, la versione e come creare una chiave', async ({
+  page,
+  github,
+}) => {
+  await apri(page)
+  await vista(page, 'Impostazioni')
+  await expect(page.getByText('Le modifiche si inviano da sole.')).toBeVisible()
+  await expect(page.getByText(/^Versione [0-9a-f]{7} del \d/)).toBeVisible()
+  await github.collega(page)
+  await page.route('https://api.github.com/**', (r) =>
+    r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }),
+  )
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await page.getByRole('main').getByRole('button', { name: 'Inserisci una nuova chiave' }).click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Crea la chiave su GitHub' })).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/settings\/personal-access-tokens\/new\?/,
+  )
 })

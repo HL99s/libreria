@@ -1,41 +1,40 @@
-import { useRef, useState, type MouseEvent } from 'react'
-import { Button, Text, Title } from '@mantine/core'
+import { useRef, type MouseEvent } from 'react'
+import { Button, Stack, Text, Title } from '@mantine/core'
 import { IconCheck } from '@tabler/icons-react'
 import { Link } from 'react-router'
-import { useOggetti, useVoci } from '../../shared/collezione'
+import { ultimaCollezione, useOggetti, useVoci } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
 import { chiudiMessaggio } from '../../shared/messaggio'
 import { COLLEZIONI } from '../../domain/collezioni'
-import { daComprare, edizioni } from '../../domain/serie'
+import { daComprare, edizioni, primaDiComprare } from '../../domain/serie'
 import { senzaTipo, tipoDi } from '../../domain/tipoSerie'
 import { REGULAR, type Serie } from '../../domain/tipi'
+import { useDeposito } from '../../services/deposito'
 import { segnaComprato } from '../serie/azioni'
 import { OggettiDaComprare } from './OggettiDaComprare'
 import stile from './PaginaAcquisti.module.css'
+import { oggettiComprati, volumiComprati, type Comprato } from './spunte'
 
-interface Comprato {
-  id: string
-  n: number
-  e: string
-  annulla: () => void
-}
-
-/** Un volume comprato resta al suo posto, spuntato, finché non si lascia la pagina: così sotto il dito non ne arriva un altro. */
+/** Un volume comprato resta al suo posto, spuntato, finché non si passa a un'altra sezione: così sotto il dito non ne arriva un altro. */
 export function PaginaAcquisti() {
   const voci = useVoci()
-  const [comprati, setComprati] = useState<Comprato[]>([])
+  const comprati = useDeposito(volumiComprati)
+  const collezione = useDeposito(ultimaCollezione)
   const ultimoTocco = useRef({ chiave: '', quando: 0 })
   const acquisti = voci.map(([id, s]) => ({ id, s, volumi: volumiDi(id, s) })).filter((x) => x.volumi.length)
 
-  const oggetti = useOggetti().some(([, o]) => o.cercato)
+  const presi = useDeposito(oggettiComprati)
+  const oggetti = useOggetti().some(([id, o]) => o.cercato || presi[id])
+  const vuota = !acquisti.length && !oggetti
 
   function volumiDi(id: string, s: Serie) {
-    const mancano = daComprare(s).map(([n, e]) => ({ n, e, preso: undefined as Comprato | undefined }))
-    const presi = comprati
-      .filter((c) => c.id === id && edizioni(s, c.n).includes(c.e))
-      .filter((c) => !mancano.some((x) => x.n === c.n && x.e === c.e))
-      .map((c) => ({ n: c.n, e: c.e, preso: c }))
-    return [...mancano, ...presi].sort((a, b) => a.n - b.n || a.e.localeCompare(b.e, 'it'))
+    const presi = comprati.filter((c) => c.id === id && edizioni(s, c.n).includes(c.e))
+    // comprando un volume più avanti ne risulterebbero saltati altri, che comparirebbero sotto il dito
+    const prima = primaDiComprare(
+      s,
+      presi.map((c) => [c.n, c.e]),
+    )
+    return daComprare(prima).map(([n, e]) => ({ n, e, preso: presi.find((c) => c.n === n && c.e === e) }))
   }
 
   function tocca(ev: MouseEvent, id: string, n: number, e: string, preso?: Comprato) {
@@ -48,18 +47,30 @@ export function PaginaAcquisti() {
     if (preso) {
       preso.annulla()
       chiudiMessaggio()
-      setComprati(altri)
-    } else setComprati([...altri, { id, n, e, annulla: segnaComprato(id, n, e) }])
+      volumiComprati.set(altri)
+    } else volumiComprati.set([...altri, { id, n, e, annulla: segnaComprato(id, n, e) }])
   }
 
   return (
     <div className={stile.pagina}>
       <Title order={1}>Da comprare</Title>
       <Text mt={4} mb="lg" c="var(--tenue)">
-        {acquisti.length || oggetti
-          ? 'Quando hai comprato qualcosa, toccalo qui. Se hai sbagliato, toccalo di nuovo.'
-          : 'Non c\'è niente da comprare. Apri una serie, tocca "Aggiungi" e scegli "Da comprare", oppure attiva "Sto completando questa serie" per aggiungere quelli saltati. Per Funko e LEGO, scegli "Da comprare" quando li aggiungi.'}
+        {vuota
+          ? "Non c'è niente da comprare."
+          : 'Quando hai comprato qualcosa, toccalo qui. Se hai sbagliato, toccalo di nuovo.'}
       </Text>
+      {vuota && (
+        <Stack maw={640} align="flex-start">
+          <p>
+            Per un volume, apri la sua serie, tocca "Aggiungi" e scegli "Da comprare". Per avere qui tutti quelli
+            saltati, nella serie attiva "Sto completando questa serie".
+          </p>
+          <p>Per un Funko Pop o un LEGO, scegli "Da comprare" mentre lo aggiungi alla collezione.</p>
+          <Button component={Link} to={collezione} variant="default">
+            Vai alla collezione
+          </Button>
+        </Stack>
+      )}
       {(['manga', 'novel'] as const).map((tipo) => {
         const serie = acquisti.filter((x) => tipoDi(x.s) === tipo)
         return (
@@ -78,6 +89,7 @@ export function PaginaAcquisti() {
                       <Link to={'/serie/' + id} className={stile.titolo}>
                         {senzaTipo(s.titolo)}
                       </Link>
+                      {s.editore && <p className={stile.nota}>{s.editore}</p>}
                       <div className={stile.volumi}>
                         {volumi.map(({ n, e, preso }) => (
                           <Button

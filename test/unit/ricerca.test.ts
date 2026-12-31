@@ -8,7 +8,11 @@ describe('ricerca', () => {
   it('cerca senza accenti nei titoli e nelle edizioni', () => {
     expect(trovata(s, parole('citta funside'))).toBe(true)
     expect(trovata(s, parole('citta box'))).toBe(false)
-    expect(trovataPer(s, parole('citta funside'))).toBe('1 Variant Funside')
+    expect(trovataPer(s, parole('citta funside'))).toEqual({ ho: '1 Variant Funside', voglio: '' })
+    expect(trovataPer({ ...s, cerca: { '2|Deluxe': [1, 9] } }, parole('deluxe'))).toEqual({
+      ho: '',
+      voglio: '2 Deluxe',
+    })
   })
   it("non distingue l'apostrofo dritto da quello curvo dell'iPhone", () => {
     expect(trovata(serie({ titolo: "Alba d'acciaio" }), parole('d\u2019acciaio'))).toBe(true)

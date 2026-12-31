@@ -182,6 +182,7 @@ test('dalla schermata di accesso, sempre da capo, con il tema scelto', async ({ 
     await schede(page).first().getByRole('link').click()
     await page.getByRole('button', { name: 'Modifica' }).click()
     await page.getByRole('button', { name: 'Elimina serie' }).click()
+    await page.getByRole('button', { name: 'Elimina', exact: true }).click()
     await expect(schede(page)).toHaveCount(6)
     // la scritta non copre "Annulla" né la barra
     const [annulla, demo] = [page.getByRole('status').getByRole('button', { name: 'Annulla' }), barra(page)]

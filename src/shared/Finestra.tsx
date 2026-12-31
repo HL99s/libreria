@@ -10,6 +10,8 @@ interface Props {
   chiudi: () => void
   /** Contiene campi da compilare: sul telefono occupa tutto lo schermo e un clic fuori non la chiude. */
   modulo?: boolean
+  /** Sul PC è larga il doppio, per un modulo su due colonne. */
+  larga?: boolean
   /** Ha un'altra finestra sopra: Esc deve chiudere solo quella. */
   coperta?: boolean
   /** Non si chiude in nessun modo: né con la X, né con Esc, né con un tocco fuori o "Indietro". */
@@ -21,15 +23,16 @@ interface Props {
 export const Fondo = ({ children }: { children: ReactNode }) => <div className={stile.fondo}>{children}</div>
 
 /** Finestra sopra la pagina: è aperta finché esiste. */
-export function Finestra({ titolo, chiudi, modulo = false, coperta = false, obbligatoria = false, children }: Props) {
+export function Finestra({ titolo, chiudi, modulo, larga, coperta, obbligatoria, children }: Props) {
   useChiudiConIndietro(chiudi)
   useTornaFuoco()
-  const piena = !usePc() && modulo
+  const piena = !usePc() && !!modulo
   return (
     <Modal
       opened
       onClose={chiudi}
       centered
+      size={larga ? 860 : undefined}
       closeOnClickOutside={!modulo && !obbligatoria}
       closeOnEscape={!coperta && !obbligatoria}
       withCloseButton={!obbligatoria}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@mantine/core'
 import {
   IconAlertTriangle,
@@ -10,13 +10,14 @@ import {
 } from '@tabler/icons-react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { FinestraChiave } from '../shared/Chiave'
+import { ultimaCollezione } from '../shared/collezione'
 import { useIndietro } from '../shared/indietro'
 import { usePc } from '../shared/schermo'
 import { COLLEZIONI } from '../domain/collezioni'
-import { ultimaCollezione } from '../features/collezione/useRicerca'
+import { dimenticaSpunte } from '../features/acquisti/spunte'
 import { dati } from '../services/archivio'
 import { useDeposito } from '../services/deposito'
-import { problema, SENZA_RETE, stato } from '../services/sincronizza'
+import { problema, SENZA_RETE, sincronizza, stato } from '../services/sincronizza'
 import { Altro } from './Altro'
 import { Messaggi } from './Messaggi'
 import { NuovaVersione } from './NuovaVersione'
@@ -50,6 +51,11 @@ export function Struttura() {
   const inCollezione = Object.values(COLLEZIONI).some((c) => c.a === pathname)
   useSincronizzazione(useDeposito(dati), scritta, pathname)
   useIndietro()
+  // aprendo una scheda da "Da comprare" e tornando indietro le spunte si ritrovano
+  const spunteUtili = dettaglio || pathname === '/comprare'
+  useEffect(() => {
+    if (!spunteUtili) dimenticaSpunte()
+  }, [spunteUtili])
   const pc = usePc()
 
   return (
@@ -85,8 +91,8 @@ export function Struttura() {
                 Inserisci una nuova chiave
               </Button>
             ) : (
-              <Button component={Link} to="/impostazioni" variant="default">
-                Apri le impostazioni
+              <Button variant="default" loading={!guasto} onClick={() => void sincronizza()}>
+                Riprova
               </Button>
             )}
           </div>

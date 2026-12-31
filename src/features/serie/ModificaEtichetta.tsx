@@ -4,7 +4,7 @@ import { Finestra } from '../../shared/Finestra'
 import { comeScritta, edizioni, etichette } from '../../domain/serie'
 import { daElenco, norm } from '../../domain/testi'
 import type { Serie } from '../../domain/tipi'
-import { rinominaEtichetta, togliExtra } from './azioni'
+import { rinominaEtichetta, togliExtra, togliVolume } from './azioni'
 
 interface Props {
   id: string
@@ -15,7 +15,7 @@ interface Props {
   chiudi: () => void
 }
 
-/** Cambia nome a un'edizione speciale o a un extra. Un extra si può anche togliere. */
+/** Cambia nome a un'edizione speciale o a un extra, o lo toglie. */
 export function ModificaEtichetta({ id, serie: s, n, nome, chiudi }: Props) {
   const [testo, setTesto] = useState(nome)
   const nomi = daElenco(testo)
@@ -52,22 +52,18 @@ export function ModificaEtichetta({ id, serie: s, n, nome, chiudi }: Props) {
             {errore}
           </Text>
           <Group justify="space-between">
-            {/* un'edizione si toglie dall'elenco del suo volume */}
-            {n ? (
-              <span />
-            ) : (
-              <Button
-                variant="subtle"
-                color="red"
-                c="var(--rosso-testo)"
-                onClick={() => {
-                  togliExtra(id, nome)
-                  chiudi()
-                }}
-              >
-                Togli dalla collezione
-              </Button>
-            )}
+            <Button
+              variant="subtle"
+              color="red"
+              c="var(--rosso-testo)"
+              onClick={() => {
+                if (n) togliVolume(id, n, nome)
+                else togliExtra(id, nome)
+                chiudi()
+              }}
+            >
+              Togli dalla collezione
+            </Button>
             <Button type="submit" disabled={nomi.length !== 1 || doppia}>
               Salva
             </Button>

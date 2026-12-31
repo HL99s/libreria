@@ -3,16 +3,13 @@ import { useLocation, useSearchParams } from 'react-router'
 import { ORDINI_OGGETTI, type OrdineOggetti } from '../../domain/oggetti'
 import { GENERI, TARGET } from '../../domain/generi'
 import { ALTRI_FILTRI, ORDINI, STATI, type Filtri, type Ordine } from '../../domain/ricerca'
-import { deposito } from '../../services/deposito'
 import { ordineOggettiSalvato, ordineSalvato } from '../../services/dispositivo'
+import { ultimaCollezione } from '../../shared/collezione'
 
 const scelta = <T extends object>(voci: T, k: string | null, base: keyof T) =>
   k && Object.hasOwn(voci, k) ? (k as keyof T) : base
 
 const traQueste = (elenco: string[], v: string | null) => (v && elenco.includes(v) ? v : '')
-
-/** Indirizzo dell'ultima collezione aperta, con ricerca e filtri: ci si torna passando da un'altra pagina. */
-export const ultimaCollezione = deposito('/')
 
 function useIndirizzo() {
   const { pathname } = useLocation()

@@ -1,37 +1,53 @@
 import { useState, type FormEvent } from 'react'
-import { Button, Chip, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Chip, Group, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra, Fondo } from '../../shared/Finestra'
 import { cercate, comeScritta, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
 import { daElenco, norm } from '../../domain/testi'
 import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../domain/tipi'
 import stile from './AggiungiVolume.module.css'
-import { aggiungiExtra, segnaVolume, vogliVolume } from './azioni'
+import { aggiungiExtra, aggiungiVolumi } from './azioni'
 
 const ALTRA = 'Altra'
 
 interface Props {
   id: string
   serie: Serie
-  /** Il volume di cui aggiungere un'edizione; se manca si sceglie il numero. */
+  /** Il volume di cui aggiungere un'edizione; se manca si scelgono i numeri. */
   volume?: number
   chiudi: () => void
 }
 
-/** Aggiunge un volume o una sua edizione, alla collezione o tra quelli da comprare, oppure un extra della serie. */
+/** Aggiunge dei volumi o un'edizione, alla collezione o tra quelli da comprare, oppure un extra della serie. */
 export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const [cosa, setCosa] = useState('volume')
   const [extra, setExtra] = useState('')
-  const [numero, setNumero] = useState<number | string>(volume ?? ultimoSegnato(s) + 1)
-  const [dove, setDove] = useState('ho')
+  const [dal, setDal] = useState<number | string>(volume ?? ultimoSegnato(s) + 1)
+  /** `null` finché non lo si cambia: segue il primo. */
+  const [al, setAl] = useState<number | string | null>(null)
+  const [dove, setDove] = useState<'ho' | 'voglio'>('ho')
   const [edizione, setEdizione] = useState(
     () => (volume && EDIZIONI_COMUNI.find((e) => !edizioni(s, volume).includes(e))) || REGULAR,
   )
   const [altra, setAltra] = useState('')
-  const n = Number(numero)
+  const primo = Number(dal)
+  const ultimo = Number(al ?? dal)
+  const numeri = primo > 0 ? Array.from({ length: Math.max(0, ultimo - primo + 1) }, (_, i) => primo + i) : []
   const domanda = volume ? 'Dove la aggiungi?' : 'Dove lo aggiungi?'
-  const scelte = edizione === ALTRA ? daElenco(altra).map((e) => comeScritta(s, n, e)) : [edizione]
-  const ho = scelte.length > 0 && scelte.every((e) => edizioni(s, n).includes(e))
-  const inLista = dove === 'voglio' && scelte.length > 0 && scelte.every((e) => cercate(s, n).includes(e))
+  const scelte = edizione === ALTRA ? daElenco(altra) : [edizione]
+  const voci = numeri.flatMap((n) => scelte.map((e): [number, string] => [n, comeScritta(s, n, e)]))
+  const mancano = voci.filter(([n, e]) => !edizioni(s, n).includes(e))
+  const nuove = dove === 'ho' ? mancano : mancano.filter(([n, e]) => !cercate(s, n).includes(e))
+  const quanti = new Set(nuove.map(([n]) => n)).size
+  const tanti = numeri.length > 1
+
+  function avviso() {
+    if (primo > 0 && ultimo > 0 && ultimo < primo) return 'Il secondo numero è più piccolo del primo.'
+    if (!voci.length) return ''
+    if (!mancano.length)
+      return volume ? 'Hai già questa edizione.' : tanti ? 'Hai già questi volumi.' : 'Hai già questo volume.'
+    if (!nuove.length) return tanti ? 'Li hai già, o sono in "Da comprare".' : 'È già in "Da comprare".'
+    return quanti < numeri.length ? 'Gli altri ci sono già.' : ''
+  }
 
   const extraAperto = cosa === 'extra'
   const nuoviExtra = daElenco(extra)
@@ -40,8 +56,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   function aggiungi(e: FormEvent) {
     e.preventDefault()
     if (extraAperto) aggiungiExtra(id, nuoviExtra)
-    else if (dove === 'ho') segnaVolume(id, n, scelte)
-    else vogliVolume(id, n, scelte)
+    else aggiungiVolumi(id, nuove, dove)
     chiudi()
   }
 
@@ -64,15 +79,23 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
           <div className={stile.strati}>
             <div className={`${stile.parte} ${extraAperto ? stile.nascosto : ''}`}>
               {!volume && (
-                <NumberInput
-                  label="Numero del volume"
-                  min={1}
-                  max={999}
-                  allowDecimal={false}
-                  clampBehavior="strict"
-                  value={numero}
-                  onChange={setNumero}
-                />
+                <Group grow>
+                  {[
+                    { label: 'Dal volume', value: dal, onChange: setDal },
+                    { label: 'Al volume', value: al ?? dal, onChange: setAl },
+                  ].map((x) => (
+                    <NumberInput
+                      key={x.label}
+                      {...x}
+                      min={1}
+                      max={999}
+                      allowDecimal={false}
+                      clampBehavior="strict"
+                      // scrivendo si sostituisce il numero proposto, invece di allungarlo
+                      selectAllOnFocus
+                    />
+                  ))}
+                </Group>
               )}
               <Input.Wrapper label={domanda} labelElement="div">
                 <SegmentedControl
@@ -80,7 +103,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
                   aria-label={domanda}
                   mt={4}
                   value={dove}
-                  onChange={setDove}
+                  onChange={(v) => setDove(v as typeof dove)}
                   data={[
                     { value: 'ho', label: 'Nella collezione' },
                     { value: 'voglio', label: 'Da comprare' },
@@ -107,22 +130,16 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
                   onChange={(e) => setAltra(e.currentTarget.value)}
                 />
                 <Text role="status" size="sm" className={stile.avviso} data-accanto={edizione === ALTRA || undefined}>
-                  {ho
-                    ? volume
-                      ? 'Hai già questa edizione.'
-                      : 'Hai già questo volume.'
-                    : inLista
-                      ? 'È già in "Da comprare".'
-                      : ''}
+                  {avviso()}
                 </Text>
               </div>
               <Fondo>
-                <Button
-                  fullWidth
-                  type={extraAperto ? 'button' : 'submit'}
-                  disabled={!n || !scelte.length || ho || inLista}
-                >
-                  {dove === 'ho' ? 'Aggiungi alla collezione' : 'Aggiungi a "Da comprare"'}
+                <Button fullWidth type={extraAperto ? 'button' : 'submit'} disabled={!nuove.length}>
+                  {tanti && quanti
+                    ? `Aggiungi ${quanti} ${quanti === 1 ? 'volume' : 'volumi'}`
+                    : dove === 'ho'
+                      ? 'Aggiungi alla collezione'
+                      : 'Aggiungi a "Da comprare"'}
                 </Button>
               </Fondo>
             </div>
@@ -130,7 +147,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
               <div className={`${stile.parte} ${extraAperto ? '' : stile.nascosto}`}>
                 <TextInput
                   label="Nome dell'extra"
-                  description="Ad esempio un fanbook. Più di uno: separali con una virgola."
+                  description="Ad esempio un fanbook o un box, che non conta come volume. Più di uno: separali con una virgola."
                   autoComplete="off"
                   value={extra}
                   error={extraDoppi.length > 0 && `Hai già: ${extraDoppi.join(', ')}.`}

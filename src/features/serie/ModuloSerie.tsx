@@ -2,17 +2,18 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Button, Chip, Group, Input, NativeSelect, Stack, Text, TextInput } from '@mantine/core'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { Conferma } from '../../shared/Conferma'
-import { tornaAlCampo } from '../../shared/campo'
+import { tornaAlCampo, useAvvisaUscita } from '../../shared/campo'
 import { Finestra, Fondo } from '../../shared/Finestra'
 import { useVoci } from '../../shared/collezione'
 import { usePc } from '../../shared/schermo'
 import { GENERI, inOrdine, MASSIMO_GENERI, TARGET } from '../../domain/generi'
-import { campiDi, salvaSerie, type CampiSerie } from '../../domain/serie'
+import { campiDi, copie, etichette, salvaSerie, type CampiSerie } from '../../domain/serie'
 import { norm, oggi } from '../../domain/testi'
 import { conTipo, senzaTipo, tipoDi, type Tipo } from '../../domain/tipoSerie'
 import { testo as inJson } from '../../domain/unione'
 import { dati } from '../../services/archivio'
 import { cambia, nuovoId } from '../../services/modifiche'
+import stile from './ModuloSerie.module.css'
 
 const vuoti = (titolo: string): CampiSerie => ({
   titolo,
@@ -56,6 +57,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
   const campoTitolo = useRef<HTMLInputElement>(null)
   const copertina = useSceltaCopertina()
   const [uscita, setUscita] = useState(false)
+  const [elimina, setElimina] = useState(false)
   const editori = [...new Set(voci.flatMap(([, s]) => s.editore || []))].sort()
   const metti = (c: Partial<CampiSerie>) => setCampi((x) => ({ ...x, ...c }))
   const testo = (nome: 'editore' | 'altri' | 'aggiunta') => ({
@@ -66,7 +68,13 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
 
   const cambiato =
     copertina.cambiata || Object.entries(campi).some(([k, v]) => inJson(v) !== inJson(iniziali[k as keyof CampiSerie]))
+  useAvvisaUscita(cambiato)
   const esci = () => (cambiato ? setUscita(true) : chiudi())
+
+  // com'è adesso, non all'apertura: possono essere arrivati altri volumi
+  const attuale = id ? dati.get().serie[id] : undefined
+  const volumi = attuale ? copie(attuale) : 0
+  const piena = volumi > 0 || (!!attuale && etichette(attuale.ed, '').length > 0)
 
   function sbagliato(testo: string) {
     setErrore(testo)
@@ -90,61 +98,77 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
   }
 
   return (
-    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={esci} modulo coperta={uscita}>
+    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={esci} modulo larga coperta={uscita || elimina}>
       <form onSubmit={salva}>
         <Stack>
-          <TextInput
-            ref={campoTitolo}
-            label="Titolo"
-            data-autofocus={pc || undefined}
-            maxLength={120}
-            autoComplete="off"
-            value={campi.titolo}
-            error={errore}
-            onChange={(e) => {
-              metti({ titolo: e.currentTarget.value })
-              setErrore('')
-            }}
-          />
-          <CampoCopertina titolo={campi.titolo} file={aperta?.cop} originale={aperta?.copOr} copertina={copertina} />
-          <TextInput label="Editore" maxLength={60} list="editori" {...testo('editore')} />
-          <datalist id="editori">
-            {editori.map((e) => (
-              <option key={e} value={e} />
-            ))}
-          </datalist>
-          <NativeSelect
-            label="Target"
-            data={[{ value: '', label: 'Non indicato' }, ...TARGET]}
-            value={campi.target}
-            onChange={(e) => metti({ target: e.currentTarget.value })}
-          />
-          <Input.Wrapper label="Generi" labelElement="div" description={`Al massimo ${MASSIMO_GENERI}.`}>
-            <Chip.Group multiple value={campi.generi} onChange={(v) => metti({ generi: inOrdine(v) })}>
-              <Group gap="xs" mt="xs" role="group" aria-label="Generi">
-                {/* anche quelli fuori dall'elenco, altrimenti non si potrebbero togliere */}
-                {inOrdine([...GENERI, ...iniziali.generi]).map((g) => (
-                  <Chip key={g} value={g} disabled={campi.generi.length >= MASSIMO_GENERI && !campi.generi.includes(g)}>
-                    {g}
-                  </Chip>
-                ))}
-              </Group>
-            </Chip.Group>
-          </Input.Wrapper>
-          <TextInput
-            label="Altri titoli"
-            description="Servono solo a trovarla con la ricerca."
-            maxLength={200}
-            {...testo('altri')}
-          />
-          <TextInput label="In libreria dal" type="date" {...testo('aggiunta')} />
-          <Text role="alert" c="var(--rosso-testo)" hidden={!copertina.guasto}>
-            {copertina.guasto}
-          </Text>
+          <div className={stile.campi}>
+            <TextInput
+              ref={campoTitolo}
+              label="Titolo"
+              data-autofocus={pc || undefined}
+              maxLength={120}
+              autoComplete="off"
+              value={campi.titolo}
+              error={errore}
+              onChange={(e) => {
+                metti({ titolo: e.currentTarget.value })
+                setErrore('')
+              }}
+            />
+            <CampoCopertina titolo={campi.titolo} file={aperta?.cop} originale={aperta?.copOr} copertina={copertina} />
+            <TextInput label="Editore" maxLength={60} list="editori" {...testo('editore')} />
+            <datalist id="editori">
+              {editori.map((e) => (
+                <option key={e} value={e} />
+              ))}
+            </datalist>
+            <NativeSelect
+              label="Target"
+              data={[{ value: '', label: 'Non indicato' }, ...TARGET]}
+              value={campi.target}
+              onChange={(e) => metti({ target: e.currentTarget.value })}
+            />
+            <Input.Wrapper
+              className={stile.generi}
+              label="Generi"
+              labelElement="div"
+              description={`Al massimo ${MASSIMO_GENERI}.`}
+            >
+              <Chip.Group multiple value={campi.generi} onChange={(v) => metti({ generi: inOrdine(v) })}>
+                <Group gap="xs" mt="xs" role="group" aria-label="Generi">
+                  {/* anche quelli fuori dall'elenco, altrimenti non si potrebbero togliere */}
+                  {inOrdine([...GENERI, ...iniziali.generi]).map((g) => (
+                    <Chip
+                      key={g}
+                      value={g}
+                      disabled={campi.generi.length >= MASSIMO_GENERI && !campi.generi.includes(g)}
+                    >
+                      {g}
+                    </Chip>
+                  ))}
+                </Group>
+              </Chip.Group>
+            </Input.Wrapper>
+            <TextInput
+              label="Altri titoli"
+              description="Servono solo a trovarla con la ricerca."
+              maxLength={200}
+              {...testo('altri')}
+            />
+            <TextInput label="Nella collezione dal" type="date" {...testo('aggiunta')} />
+          </div>
           <Fondo>
+            <Text role="alert" mb="xs" c="var(--rosso-testo)" hidden={!copertina.guasto}>
+              {copertina.guasto}
+            </Text>
             <Group justify="space-between">
               {id ? (
-                <Button variant="subtle" color="red" c="var(--rosso-testo)" onClick={suElimina}>
+                <Button
+                  variant="subtle"
+                  color="red"
+                  c="var(--rosso-testo)"
+                  onClick={() => (piena ? setElimina(true) : suElimina?.())}
+                >
                   Elimina serie
                 </Button>
               ) : (
@@ -157,6 +181,22 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
           </Fondo>
         </Stack>
       </form>
+      {elimina && (
+        <Conferma
+          titolo="Eliminare la serie?"
+          no="Annulla"
+          si="Elimina"
+          perde
+          chiudi={() => setElimina(false)}
+          conferma={() => suElimina?.()}
+        >
+          {volumi === 0
+            ? 'Elimini anche gli extra che contiene.'
+            : volumi === 1
+              ? 'Elimini anche il volume che contiene.'
+              : `Elimini anche i ${volumi} volumi che contiene.`}
+        </Conferma>
+      )}
       {uscita && (
         <Conferma
           titolo="Modifiche non salvate"

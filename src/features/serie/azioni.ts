@@ -11,6 +11,7 @@ import {
   togli,
   voglia,
 } from '../../domain/serie'
+import { inTesto } from '../../domain/testi'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { dati } from '../../services/archivio'
 import { cambia } from '../../services/modifiche'
@@ -24,13 +25,22 @@ function cambiaVolumi(id: string, f: (s: Serie) => Serie, testo: string) {
   return annulla
 }
 
-const nome = (n: number, e: string[]) => `Volume ${[n, ...e.filter((x) => x !== REGULAR)].join(' ')}`
+const unici = <T>(l: T[]) => [...new Set(l)]
 
-export const segnaVolume = (id: string, n: number, e = [REGULAR]) =>
-  cambiaVolumi(id, (s) => e.reduce((x, i) => compra(x, n, i), s), `${nome(n, e)} segnato`)
-
-export const vogliVolume = (id: string, n: number, e: string[]) =>
-  cambiaVolumi(id, (s) => e.reduce((x, i) => voglia(x, n, i), s), `${nome(n, e)} aggiunto a "Da comprare"`)
+/** Numeri ed edizioni che entrano nella collezione, o tra quelli da comprare. Si annullano tutti insieme. */
+export function aggiungiVolumi(id: string, voci: [number, string][], dove: 'ho' | 'voglio' = 'ho') {
+  const numeri = unici(voci.map(([n]) => n))
+  const speciali = unici(voci.map(([, e]) => e)).filter((e) => e !== REGULAR)
+  const [nome, fine] = numeri.length === 1 ? ['Volume', 'o'] : ['Volumi', 'i']
+  const fatto = dove === 'ho' ? `segnat${fine}` : `aggiunt${fine} a "Da comprare"`
+  const metti = dove === 'ho' ? compra : voglia
+  return cambiaVolumi(
+    id,
+    (s) => voci.reduce((x, [n, e]) => metti(x, n, e), s),
+    [nome, inTesto(numeri), ...speciali, fatto].join(' '),
+  )
+}
+export const segnaVolume = (id: string, n: number, e = REGULAR) => aggiungiVolumi(id, [[n, e]])
 
 /** Restituisce la funzione che annulla. */
 export function segnaComprato(id: string, n: number, e: string) {
@@ -48,7 +58,7 @@ export function togliVolume(id: string, n: number, e: string) {
 }
 
 export const nonVogliVolume = (id: string, n: number, e: string) =>
-  cambiaVolumi(id, (s) => nonVoglia(s, n, e), `${nome(n, [e])} tolto da "Da comprare"`)
+  cambiaVolumi(id, (s) => nonVoglia(s, n, e), `Volume ${n}${e === REGULAR ? '' : ' ' + e} tolto da "Da comprare"`)
 
 export const aggiungiExtra = (id: string, nomi: string[]) =>
   cambiaVolumi(id, (s) => nomi.reduce((x, e) => segnaExtra(x, e, true), s), `Aggiunto agli extra: ${nomi.join(', ')}`)

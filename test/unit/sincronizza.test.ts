@@ -216,7 +216,7 @@ describe('sincronizzazione', () => {
       memoria.delete('chiave')
       return vera(u, o)
     })
-    expect((await avvia()).stato).toBe('Solo su questo dispositivo')
+    expect((await avvia()).stato).toBe('Senza GitHub')
     expect(memoria.has('manga')).toBe(false)
   })
 })

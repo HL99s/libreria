@@ -1,13 +1,21 @@
-.dati { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 12px 16px; margin: 0; padding: 12px 0; border-block: 1px solid var(--linea); }
-.collezioni { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-.dati div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.dati { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px 16px; margin: 0; padding: 12px 0; border-block: 1px solid var(--linea); }
+.dati div { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .dati dt { color: var(--tenue); font-size: 14px; }
+/* si tocca tutto il riquadro, non solo la scritta */
+.dati a { color: inherit; text-decoration: none; }
+.dati a::after { position: absolute; inset: -6px; border-radius: 8px; content: ''; }
+.dati a:hover { text-decoration: underline; }
+.scelta { display: flex; max-width: 420px; margin: 32px 0 16px; }
 .dati dd { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.sezioni { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px 40px; margin-top: 24px; }
-.righe { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+/* a colonne e non a griglia: accanto a un elenco lungo non resta il vuoto */
+.sezioni { columns: 3 300px; column-gap: 40px; margin-top: 24px; }
+.sezioni section { break-inside: avoid; padding-bottom: 24px; }
+.righe { list-style: none; margin: 0; padding: 0; }
 /* su una riga sola; il numero ha larghezza fissa, così le barre finiscono tutte allo stesso punto */
-.barra { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr) 2.6em; align-items: center; gap: 10px; font-size: 15px; line-height: 1.25; }
+.barra { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr) 2.6em; align-items: center; gap: 10px; min-height: 40px; margin: 0 -8px; padding: 2px 8px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 15px; line-height: 1.25; }
 .barra span { overflow-wrap: anywhere; }
 .barra b { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
 .binario { height: 8px; border-radius: 0 4px 4px 0; background: var(--linea); overflow: hidden; }
 .binario i { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--mantine-color-verde-6); }
+@media (hover: hover) { a.barra:hover { background: var(--piano); } }
+@media (min-width: 800px) { .barra { min-height: 32px; } }

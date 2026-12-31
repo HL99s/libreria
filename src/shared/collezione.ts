@@ -2,7 +2,10 @@ import { elencoOggetti } from '../domain/oggetti'
 import { elenco } from '../domain/serie'
 import type { TipoOggetto } from '../domain/tipi'
 import { dati } from '../services/archivio'
-import { useDeposito } from '../services/deposito'
+import { deposito, useDeposito } from '../services/deposito'
+
+/** Indirizzo dell'ultima collezione aperta, con ricerca e filtri: ci si torna passando da un'altra pagina. */
+export const ultimaCollezione = deposito('/')
 
 /** Tutte le serie non eliminate, in ordine di titolo. */
 export const useVoci = () => elenco(useDeposito(dati))

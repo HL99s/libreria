@@ -1,4 +1,4 @@
-import { attive, completa, copie, dividi, haSpeciali, seguita } from './serie'
+import { attive, completa, copie, daComprare, dividi, haSpeciali, seguita } from './serie'
 import { norm } from './testi'
 import { MAPPE, type Serie, type Voce } from './tipi'
 
@@ -54,16 +54,15 @@ export function trovata(s: Serie, p: string[]) {
   return p.every((x) => t.includes(x))
 }
 
-/** Edizioni che spiegano perché la serie è stata trovata. */
+/** Edizioni che spiegano perché la serie è stata trovata, divise tra possedute e da comprare. */
 export function trovataPer(s: Serie, p: string[]) {
   const t = norm(scheda(s).join(' '))
   const resto = p.filter((x) => !t.includes(x))
-  if (!resto.length) return ''
-  const l = attive(s.ed)
-    .map(dividi)
-    .filter(([, e]) => resto.some((x) => norm(e).includes(x)))
-    .map(([n, e]) => (n ? n + ' ' : '') + e)
-  return l.slice(0, 3).join(', ') + (l.length > 3 ? '…' : '')
+  const scrivi = (voci: [number | string, string][]) => {
+    const l = voci.filter(([, e]) => resto.some((x) => norm(e).includes(x))).map(([n, e]) => (n ? n + ' ' : '') + e)
+    return l.slice(0, 3).join(', ') + (l.length > 3 ? '…' : '')
+  }
+  return { ho: scrivi(attive(s.ed).map(dividi)), voglio: scrivi(daComprare(s)) }
 }
 
 export function filtra(l: Voce[], f: Filtri): Voce[] {

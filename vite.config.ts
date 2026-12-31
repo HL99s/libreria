@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -47,8 +48,21 @@ function serviceWorker(): Plugin {
   }
 }
 
+/** Si legge nelle Impostazioni, per capire se un dispositivo è aggiornato. */
+function commit() {
+  try {
+    const [codice, quando] = execFileSync('git', ['log', '-1', '--format=%h %cI'], { encoding: 'utf8' })
+      .trim()
+      .split(' ')
+    return { codice: codice.slice(0, 7), quando }
+  } catch {
+    return null
+  }
+}
+
 export default defineConfig({
   base: './',
+  define: { __COMMIT__: JSON.stringify(commit()) },
   plugins: [react(), sicurezza(), serviceWorker(), temaMantine()],
   css: { modules: { generateScopedName: '[name]__[local]' } },
   build: { modulePreload: false, assetsInlineLimit: 0 },

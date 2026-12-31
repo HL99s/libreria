@@ -1,90 +1,127 @@
 import type { ReactNode } from 'react'
-import { Title } from '@mantine/core'
+import { SegmentedControl, Title } from '@mantine/core'
+import { Link, useSearchParams } from 'react-router'
 import { useOggetti, useVoci } from '../../shared/collezione'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { posseduto } from '../../domain/oggetti'
-import { riepilogo, type Riga } from '../../domain/riepilogo'
+import { riepilogo, type Riga as Conto } from '../../domain/riepilogo'
 import { copie } from '../../domain/serie'
 import { tipoDi, type Tipo } from '../../domain/tipoSerie'
 import type { TipoOggetto } from '../../domain/tipi'
 import stile from './PaginaRiepilogo.module.css'
 
 const numero = (n: number) => n.toLocaleString('it-IT')
+const TIPI: Tipo[] = ['manga', 'novel']
 
+/** Quanto c'è in ogni collezione. Ogni voce apre l'elenco che ha contato. */
 export function PaginaRiepilogo() {
-  const serie = useVoci().map(([, s]) => s)
+  const serie = useVoci()
   const oggetti = useOggetti().map(([, o]) => o)
-  const r = riepilogo(serie)
-  const volumi = (t: Tipo) => serie.filter((s) => tipoDi(s) === t).reduce((a, s) => a + copie(s), 0)
+  const [indirizzo, setIndirizzo] = useSearchParams()
+  const di = (t: Tipo) => serie.filter(([, s]) => tipoDi(s) === t)
+  const volumi = (t: Tipo) => di(t).reduce((a, [, s]) => a + copie(s), 0)
   const pezzi = (t: TipoOggetto) => oggetti.filter((o) => o.tipo === t && posseduto(o)).length
+  const presenti = TIPI.filter((t) => di(t).length)
+  // manga e light novel stanno in due elenchi: contati insieme, il numero non sarebbe quello che si apre
+  const tipo = presenti.find((t) => t === indirizzo.get('di')) ?? presenti[0]
+  const r = tipo && riepilogo(di(tipo))
+  const elenco = (filtri = {}) => `${COLLEZIONI[tipo].a}?${new URLSearchParams(filtri)}`
   return (
     <>
       <Title order={1} mb="lg">
         Riepilogo
       </Title>
-      <dl className={`${stile.dati} ${stile.collezioni}`} aria-label="Collezioni">
-        <Dato n={volumi('manga')} testo="volumi manga" uno="volume manga" />
-        <Dato n={volumi('novel')} testo="volumi light novel" uno="volume light novel" />
-        <Dato n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
-        <Dato n={pezzi('lego')} testo="set LEGO" />
+      <dl className={stile.dati} aria-label="Collezioni">
+        <Dato a={COLLEZIONI.manga.a} n={volumi('manga')} testo="volumi manga" uno="volume manga" />
+        <Dato a={COLLEZIONI.novel.a} n={volumi('novel')} testo="volumi light novel" uno="volume light novel" />
+        <Dato a={COLLEZIONI.funko.a} n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
+        <Dato a={COLLEZIONI.lego.a} n={pezzi('lego')} testo="set LEGO" />
       </dl>
-      <Title order={2} size="h3" mt="xl" mb="sm">
-        Manga e light novel
-      </Title>
-      <dl className={stile.dati} aria-label="Manga e light novel">
-        <Dato n={r.serie} testo="serie" />
-        <Dato n={r.volumi} testo="volumi diversi" uno="volume" />
-        <Dato n={r.copie} testo="copie in tutto" uno="copia in tutto" />
-        <Dato n={r.speciali} testo="edizioni speciali" uno="edizione speciale" />
-        <Dato n={r.complete} testo="serie complete" uno="serie completa" />
-        <Dato n={r.comprare} testo="volumi da comprare" uno="volume da comprare" />
-      </dl>
-      <div className={stile.sezioni}>
-        <Barre titolo="Copie per edizione" righe={r.edizioni} />
-        <Barre titolo="Serie per genere" righe={r.generi} />
-        <Barre titolo="Serie per target" righe={r.target} />
-        <Barre titolo="Serie per editore" righe={r.editori} />
-        <Barre titolo="Serie con più volumi" righe={r.top} />
-      </div>
+      {r && (
+        <>
+          {presenti.length > 1 ? (
+            <SegmentedControl
+              className={stile.scelta}
+              aria-label="Quali serie"
+              value={tipo}
+              onChange={(v) => setIndirizzo({ di: v }, { replace: true, preventScrollReset: true })}
+              data={TIPI.map((value) => ({ value, label: COLLEZIONI[value].nome }))}
+            />
+          ) : (
+            <Title order={2} size="h3" mt="xl" mb="sm">
+              {COLLEZIONI[tipo].nome}
+            </Title>
+          )}
+          <dl className={stile.dati} aria-label={COLLEZIONI[tipo].nome}>
+            <Dato a={elenco()} n={r.serie} testo="serie" />
+            <Dato n={r.volumi} testo="volumi diversi" uno="volume" />
+            <Dato a={elenco({ stato: 'complete' })} n={r.complete} testo="serie complete" uno="serie completa" />
+            <Dato a="/comprare" n={r.comprare} testo="volumi da comprare" uno="volume da comprare" />
+          </dl>
+          <div className={stile.sezioni}>
+            <Barre
+              titolo="Serie con più volumi"
+              righe={r.top.map(({ id, titolo, copie }) => ({ nome: titolo, n: copie, a: '/serie/' + id }))}
+            />
+            <Barre titolo="Edizioni speciali ed extra" righe={righe(r.edizioni)} />
+            <Barre titolo="Serie per target" righe={righe(r.target, (target) => elenco({ target }))} />
+            <Barre titolo="Serie per genere" righe={righe(r.generi, (genere) => elenco({ genere }))} />
+            <Barre titolo="Serie per editore" righe={righe(r.editori, (cerca) => elenco({ cerca }))} />
+          </div>
+        </>
+      )}
     </>
   )
 }
 
-/** `uno` se con 1 la scritta cambia. */
-function Dato({ n, testo, uno = testo }: { n: number; testo: string; uno?: string }) {
+/** `uno` se con 1 la scritta cambia; `a` è la pagina che si apre. */
+function Dato({ n, testo, uno = testo, a }: { n: number; testo: string; uno?: string; a?: string }) {
+  const scritta = n === 1 ? uno : testo
   return (
     <div>
-      <dt>{n === 1 ? uno : testo}</dt>
+      <dt>{a && n > 0 ? <Link to={a}>{scritta}</Link> : scritta}</dt>
       <dd>{numero(n)}</dd>
     </div>
   )
 }
 
-function Sezione({ titolo, children }: { titolo: string; children: ReactNode }) {
+interface Voce {
+  nome: string
+  n: number
+  a?: string
+}
+const righe = (l: Conto[], a?: (nome: string) => string): Voce[] => l.map(([nome, n]) => ({ nome, n, a: a?.(nome) }))
+
+function Barre({ titolo, righe }: { titolo: string; righe: Voce[] }) {
+  if (!righe.length) return null
+  const max = Math.max(...righe.map((x) => x.n))
   return (
     <section>
-      <Title order={2} size="h4" mb="sm">
+      <Title order={2} size="h4" mb="xs">
         {titolo}
       </Title>
-      <ul className={stile.righe}>{children}</ul>
+      <ul className={stile.righe}>
+        {righe.map(({ nome, n, a }) => (
+          <li key={a ?? nome}>
+            <Riga a={a}>
+              <span>{nome}</span>
+              <span className={stile.binario} aria-hidden="true">
+                <i style={{ width: (n / max) * 100 + '%' }} />
+              </span>
+              <b>{numero(n)}</b>
+            </Riga>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
 
-function Barre({ titolo, righe }: { titolo: string; righe: Riga[] }) {
-  if (!righe.length) return null
-  const max = Math.max(...righe.map((x) => x[1]))
-  return (
-    <Sezione titolo={titolo}>
-      {righe.map(([nome, n]) => (
-        <li key={nome} className={stile.barra}>
-          <span>{nome}</span>
-          <span className={stile.binario} aria-hidden="true">
-            <i style={{ width: (n / max) * 100 + '%' }} />
-          </span>
-          <b>{numero(n)}</b>
-        </li>
-      ))}
-    </Sezione>
+const Riga = ({ a, children }: { a?: string; children: ReactNode }) =>
+  a ? (
+    <Link to={a} className={stile.barra}>
+      {children}
+    </Link>
+  ) : (
+    <div className={stile.barra}>{children}</div>
   )
-}

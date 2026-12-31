@@ -36,7 +36,7 @@ test('rifiuta le chiavi sbagliate e ricorda quella buona', async ({ page }) => {
 test('senza chiave funziona solo sul dispositivo', async ({ page, github }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Continua senza GitHub' }).click()
-  await expect(page.locator('#stato')).toHaveText('Solo su questo dispositivo')
+  await expect(page.locator('#stato')).toHaveText('Senza GitHub')
   await page.getByRole('button', { name: 'Aggiungi serie' }).click()
   await page.getByRole('dialog').getByLabel('Titolo', { exact: true }).fill('Prova')
   await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()

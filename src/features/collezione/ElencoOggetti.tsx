@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, NativeSelect } from '@mantine/core'
+import { NativeSelect } from '@mantine/core'
 import { Link, useNavigate } from 'react-router'
 import { useOggetti } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
@@ -10,6 +10,7 @@ import { ModuloOggetto } from '../oggetti/ModuloOggetto'
 import { CampoRicerca } from './CampoRicerca'
 import { Conteggio } from './Conteggio'
 import { Filtri } from './Filtri'
+import { Nessuna } from './Nessuna'
 import stile from './PaginaCollezione.module.css'
 import { leggiOrdineOggetti, useRicercaOggetti } from './useRicerca'
 import { Vuota } from './Vuota'
@@ -92,12 +93,14 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
           ))}
         </ul>
       ) : tutti.length ? (
-        <div className={stile.vuoto}>
-          <p>Nessun risultato.</p>
-          <Button variant="default" onClick={azzera}>
-            Togli ricerca e filtri
-          </Button>
-        </div>
+        <Nessuna
+          quale={tipo}
+          cerca={cerca}
+          filtrata={!!gruppo}
+          testo="Nessun risultato."
+          togliFiltri={() => togli('gruppo')}
+          azzera={azzera}
+        />
       ) : (
         <Vuota prima={`il primo ${parole.uno}`} />
       )}

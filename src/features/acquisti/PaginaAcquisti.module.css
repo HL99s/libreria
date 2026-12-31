@@ -10,6 +10,9 @@
 .spunta { position: absolute; top: 3px; right: 3px; }
 .volume { max-width: 100%; height: auto; min-height: 42px; }
 .volume span { white-space: normal; overflow-wrap: anywhere; }
+.scritte { display: grid; justify-items: center; }
+.scritte > * { grid-area: 1 / 1; }
+.scritte > [data-nascosta] { visibility: hidden; }
 .sezione + .sezione { margin-top: 28px; }
 .nota { color: var(--tenue); font-size: 14px; }
 @media (min-width: 800px) { .pagina { padding-bottom: 0; } }

@@ -30,30 +30,32 @@ export function PaginaImpostazioni() {
         Impostazioni
       </Title>
       <Voce
+        affiancata
         titolo={collegato() ? 'Sincronizzazione' : 'Senza GitHub'}
         testo={
           collegato()
-            ? guasto
-              ? 'La collezione è salvata su questo dispositivo. La copia su GitHub potrebbe non essere aggiornata.'
-              : 'La collezione è salvata su questo dispositivo e su GitHub.'
+            ? `La collezione è in ${questo()} e su GitHub. Le modifiche si inviano da sole.`
             : `La collezione è solo in ${questo()}: se ne cancelli i dati la perdi. Ogni tanto esportala.`
         }
+        nota={
+          collegato() ? (
+            <Text
+              role="status"
+              fw={600}
+              c={guasto ? (SENZA_RETE.test(scritta) ? 'var(--comprare)' : 'var(--rosso-testo)') : undefined}
+            >
+              {scritta}
+            </Text>
+          ) : (
+            eliminaDaSolo() && (
+              <Text fw={600} c="var(--comprare)">
+                Se per 7 giorni usi il browser senza toccare questa app, Safari elimina la collezione. L'app aggiunta
+                alla schermata Home non ha questo limite, ma parte vuota: esporta qui e importa lì.
+              </Text>
+            )
+          )
+        }
       >
-        {!collegato() && eliminaDaSolo() && (
-          <Text fw={600} c="var(--comprare)">
-            Se per 7 giorni usi il browser senza toccare questa app, Safari elimina la collezione. L'app aggiunta alla
-            schermata Home non ha questo limite, ma parte vuota: esporta qui e importa lì.
-          </Text>
-        )}
-        {collegato() && (
-          <Text
-            role="status"
-            fw={600}
-            c={guasto ? (SENZA_RETE.test(scritta) ? 'var(--comprare)' : 'var(--rosso-testo)') : undefined}
-          >
-            {scritta}
-          </Text>
-        )}
         {/* con una chiave da rifare, riprovare non serve */}
         {chiaveDaRifare() ? (
           <Button onClick={() => setChiave(true)}>
@@ -65,7 +67,7 @@ export function PaginaImpostazioni() {
           </Button>
         )}
       </Voce>
-      <Voce titolo="Tema">
+      <Voce affiancata titolo="Tema">
         <SegmentedControl
           aria-label="Tema"
           size="md"
@@ -80,6 +82,7 @@ export function PaginaImpostazioni() {
       </Voce>
       {(contenuto || !collegato()) && (
         <Voce
+          affiancata
           titolo="Copia della collezione"
           testo={
             collegato()
@@ -102,6 +105,7 @@ export function PaginaImpostazioni() {
       )}
       {collegato() ? (
         <Voce
+          affiancata
           titolo="Scollega"
           testo={`Toglie da ${questo()} la chiave e la copia della collezione. Su GitHub non cambia nulla.`}
         >
@@ -112,6 +116,7 @@ export function PaginaImpostazioni() {
       ) : (
         <>
           <Voce
+            affiancata
             titolo="Schermata iniziale"
             testo={`Per scegliere di nuovo come usare l'app. La collezione resta in ${questo()}.`}
           >
@@ -120,13 +125,23 @@ export function PaginaImpostazioni() {
             </Button>
           </Voce>
           {contenuto && (
-            <Voce titolo="Elimina la collezione" testo={`Toglie da ${questo()} la collezione, che è salvata solo qui.`}>
+            <Voce
+              affiancata
+              titolo="Elimina la collezione"
+              testo={`Toglie da ${questo()} la collezione, che è salvata solo qui.`}
+            >
               <Button variant="default" c="var(--rosso-testo)" onClick={() => setSvuota(true)}>
                 Elimina da {questo()}
               </Button>
             </Voce>
           )}
         </>
+      )}
+      {__COMMIT__ && (
+        <Text size="sm" c="var(--tenue)" mt="lg">
+          Versione {__COMMIT__.codice} del{' '}
+          {new Date(__COMMIT__.quando).toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' })}
+        </Text>
       )}
       {chiave && <FinestraChiave chiudi={() => setChiave(false)} />}
       {esporta && <Esporta chiudi={() => setEsporta(false)} />}

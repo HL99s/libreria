@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Button, Title } from '@mantine/core'
 import { IconCheck } from '@tabler/icons-react'
 import { Link } from 'react-router'
@@ -7,12 +7,14 @@ import { Copertina } from '../../shared/Copertina'
 import { chiudiMessaggio } from '../../shared/messaggio'
 import { COLLEZIONI } from '../../domain/collezioni'
 import type { TipoOggetto } from '../../domain/tipi'
+import { useDeposito } from '../../services/deposito'
 import { segnaOggettoComprato } from '../oggetti/azioni'
 import stile from './PaginaAcquisti.module.css'
+import { oggettiComprati } from './spunte'
 
-/** Come i volumi, un pezzo comprato resta al suo posto finché non si lascia la pagina. */
+/** Come i volumi, un pezzo comprato resta al suo posto finché non si passa a un'altra sezione. */
 export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
-  const [comprati, setComprati] = useState<Record<string, () => void>>({})
+  const comprati = useDeposito(oggettiComprati)
   const ultimoTocco = useRef({ id: '', quando: 0 })
   const voci = useOggetti(tipo).filter(([id, o]) => o.cercato || comprati[id])
 
@@ -24,7 +26,7 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
     if (preso) {
       comprati[id]()
       chiudiMessaggio()
-    } else setComprati({ ...comprati, [id]: segnaOggettoComprato(id) })
+    } else oggettiComprati.set({ ...comprati, [id]: segnaOggettoComprato(id) })
   }
 
   return (
@@ -49,11 +51,16 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
                   </p>
                   <Button
                     mt={8}
+                    px="sm"
                     variant={o.cercato ? 'default' : 'filled'}
                     aria-label={`${o.cercato ? 'Segna come comprato' : 'Comprato, tocca per annullare'}: ${o.nome}`}
                     onClick={(e) => tocca(id, !o.cercato, e.timeStamp)}
                   >
-                    Comprato
+                    {/* una sopra l'altra: il pulsante resta largo uguale */}
+                    <span className={stile.scritte}>
+                      <span data-nascosta={!o.cercato || undefined}>Segna come comprato</span>
+                      <span data-nascosta={o.cercato || undefined}>Comprato</span>
+                    </span>
                     {!o.cercato && <IconCheck size={13} stroke={3} className={stile.spunta} aria-hidden="true" />}
                   </Button>
                 </div>

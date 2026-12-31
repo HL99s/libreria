@@ -3,13 +3,14 @@ import { flushSync } from 'react-dom'
 import { Button, Text, Title } from '@mantine/core'
 import { Link, useParams } from 'react-router'
 import { BarraPagina } from '../../shared/BarraPagina'
-import { useOggetto } from '../../shared/collezione'
+import { ultimaCollezione, useOggetto } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
 import { useTorna } from '../../shared/indietro'
 import { Ingrandibile } from '../../shared/Ingrandibile'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { PAROLE } from '../../domain/oggetti'
 import { dataEstesa } from '../../domain/testi'
+import { useDeposito } from '../../services/deposito'
 import { eliminaConAvviso, segnaOggettoComprato } from './azioni'
 import { ModuloOggetto } from './ModuloOggetto'
 import stile from './PaginaOggetto.module.css'
@@ -18,14 +19,15 @@ import stile from './PaginaOggetto.module.css'
 export function PaginaOggetto() {
   const { id = '' } = useParams()
   const o = useOggetto(id)
+  const collezione = useDeposito(ultimaCollezione)
   const [modifica, setModifica] = useState(false)
   const torna = useTorna(o ? COLLEZIONI[o.tipo].a : '/')
 
   if (!o)
     return (
       <>
-        <Title order={1}>Non trovato</Title>
-        <Button component={Link} to="/" mt="md">
+        <Title order={1}>Funko o LEGO non trovato</Title>
+        <Button component={Link} to={collezione} mt="md">
           Vai alla collezione
         </Button>
       </>
@@ -62,7 +64,7 @@ export function PaginaOggetto() {
             </Text>
             {o.cercato && (
               <Button mt="xs" onClick={() => segnaOggettoComprato(id)}>
-                Comprato
+                Segna come comprato
               </Button>
             )}
           </header>

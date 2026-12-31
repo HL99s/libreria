@@ -67,7 +67,7 @@ test.describe('con una collezione', () => {
       'Nella collezione dal9 febbraio 2027',
     ])
     await page.getByRole('button', { name: 'Modifica' }).click()
-    const f = page.getByRole('dialog', { name: 'Bardo' })
+    const f = page.getByRole('dialog', { name: 'Modifica Funko' })
     await expect(f).toBeVisible()
     await page.goBack() // chiude solo la finestra
     await expect(f).toBeHidden()
@@ -96,7 +96,11 @@ test.describe('con una collezione', () => {
     await f.getByLabel('Numero').fill('10001')
     await f.getByRole('button', { name: 'Aggiungi', exact: true }).click()
     await expect(f).toContainText('È già nella collezione.')
+    // è lo stesso set anche se il nome è scritto in un altro modo
     await f.getByLabel('Nome').fill('Molo')
+    await f.getByRole('button', { name: 'Aggiungi', exact: true }).click()
+    await expect(f).toContainText('È già nella collezione: Faro.')
+    await f.getByLabel('Numero').fill('10002')
     await f.getByLabel('Pezzi').fill('250')
     await f.getByRole('button', { name: 'Aggiungi', exact: true }).click()
     await expect(f).toBeHidden()
@@ -107,7 +111,7 @@ test.describe('con una collezione', () => {
 
     await voci(page).filter({ hasText: 'Molo' }).getByRole('link').click()
     await page.getByRole('button', { name: 'Modifica' }).click()
-    f = page.getByRole('dialog', { name: 'Molo' })
+    f = page.getByRole('dialog', { name: 'Modifica set' })
     await f.getByLabel('Note').fill('In vetrina')
     await f.locator('input[type=file]').setInputFiles('public/icona-512.png')
     await f.getByRole('button', { name: 'Salva' }).click()
@@ -118,18 +122,18 @@ test.describe('con una collezione', () => {
 
     await voci(page).filter({ hasText: 'Gru' }).getByRole('link').click()
     await page.getByRole('button', { name: 'Modifica' }).click()
-    await page.getByRole('dialog', { name: 'Gru' }).getByRole('button', { name: 'Elimina' }).click()
+    await page.getByRole('dialog', { name: 'Modifica set' }).getByRole('button', { name: 'Elimina' }).click()
     await expect(voci(page)).toHaveCount(2)
     await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
     await expect(voci(page)).toHaveCount(3)
     await sincronizzata(page)
     expect(inFile(github.file['dati/lego.json'].testo).find((o) => o.nome === 'Molo')).toMatchObject({
-      numero: '10001',
+      numero: '10002',
       pezzi: 250,
       note: 'In vetrina',
       cop: github.copertine[0].replace('lego/', ''),
     })
-    expect(github.copertine[0]).toMatch(/^lego\/molo-10001-\w+\.jpg$/)
+    expect(github.copertine[0]).toMatch(/^lego\/molo-10002-\w+\.jpg$/)
     expect(inFile(github.file['dati/funko.json'].testo)).toHaveLength(3)
   })
 
@@ -165,6 +169,49 @@ test.describe('con una collezione', () => {
     await expect(mese).toBeVisible()
   })
 
+  test('un doppione si può correggere', async ({ page, github }) => {
+    github.altroDispositivo((d) => (d.oggetti!.bardo2 = { ...d.oggetti!.bardo, t: Date.now() }))
+    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await page.goto('/#/oggetto/bardo2')
+    await page.getByRole('button', { name: 'Modifica' }).click()
+    const f = page.getByRole('dialog', { name: 'Modifica Funko' })
+    await f.getByLabel('Note').fill('Doppio')
+    await f.getByRole('button', { name: 'Salva' }).click()
+    await expect(f).toBeHidden()
+    await expect(page.locator('main dl')).toContainText('NoteDoppio')
+  })
+
+  test('il pulsante di un pezzo da comprare dice cosa fa, e resta largo uguale', async ({ page }) => {
+    await vista(page, 'Da comprare')
+    const cuoco = page.getByRole('button', { name: /comprato.*Cuoco/i })
+    await expect(cuoco.getByText('Segna come comprato')).toBeVisible()
+    const largo = async () => (await cuoco.boundingBox())!.width
+    const prima = await largo()
+    await cuoco.click()
+    await expect(cuoco.getByText('Segna come comprato')).toBeHidden()
+    await expect(cuoco.getByText('Comprato', { exact: true })).toBeVisible()
+    expect(await largo()).toBe(prima)
+    // aprendo la scheda e tornando la spunta resta; da un'altra sezione no
+    await page.getByRole('link', { name: 'Cuoco' }).click()
+    await page.getByRole('button', { name: 'Indietro' }).click()
+    await expect(cuoco.getByText('Comprato', { exact: true })).toBeVisible()
+    await vista(page, 'Riepilogo')
+    await vista(page, 'Da comprare')
+    await expect(cuoco).toHaveCount(0)
+  })
+
+  test("una ricerca senza risultati dice se il pezzo è da comprare o in un'altra collezione", async ({ page }) => {
+    await collezioneAperta(page, 'Funko Pop')
+    await cerca(page, 'cuoco')
+    await expect(page.getByRole('link', { name: 'Da comprare: 1' })).toHaveAttribute('href', '#/comprare')
+    await cerca(page, 'faro')
+    await page.getByRole('link', { name: 'LEGO: 1' }).click()
+    await expect(page.getByRole('searchbox')).toHaveValue('faro')
+    await expect(voci(page)).toHaveCount(1)
+    await cerca(page, 'zzz')
+    await expect(page.getByText('Nessun risultato.')).toBeVisible()
+  })
+
   test('ciò che si ha già non si può spostare tra le cose da comprare', async ({ page }) => {
     const dove = page.getByRole('dialog').getByRole('radiogroup', { name: 'Dove' })
     for (const [collezione, nome] of [
@@ -188,7 +235,7 @@ test.describe('con una collezione', () => {
     await vista(page, 'Da comprare')
     await page.getByRole('link', { name: 'Cuoco' }).click()
     await page.getByRole('button', { name: 'Modifica' }).click()
-    const f = page.getByRole('dialog', { name: 'Cuoco' })
+    const f = page.getByRole('dialog', { name: 'Modifica Funko' })
     await expect(f.getByRole('button', { name: 'Salva' })).toBeInViewport({ ratio: 1 })
     await page.waitForTimeout(400) // la fine dell'apertura
     const prima = await f.boundingBox()
@@ -202,7 +249,7 @@ test.describe('con una collezione', () => {
   test('si segna come comprato anche dalla sua pagina, e si può annullare', async ({ page, github }) => {
     await vista(page, 'Da comprare')
     await page.getByRole('link', { name: 'Cuoco' }).click()
-    const comprato = page.getByRole('main').getByRole('button', { name: 'Comprato', exact: true })
+    const comprato = page.getByRole('main').getByRole('button', { name: 'Segna come comprato' })
     await comprato.click()
     await expect(comprato).toHaveCount(0)
     await expect(page.locator('main dl')).toContainText('Nella collezione dal')

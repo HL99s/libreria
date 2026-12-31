@@ -16,7 +16,7 @@ import type { Dati } from '../domain/tipi'
 import { testo, unisci } from '../domain/unione'
 
 const indirizzo = (c: Collezione) => API + '/contents/' + COLLEZIONI[c].file
-const SCOLLEGATO = 'Solo su questo dispositivo'
+const SCOLLEGATO = 'Senza GitHub'
 
 /** Scritta sulla sincronizzazione. */
 export const stato = deposito('')

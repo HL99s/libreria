@@ -22,13 +22,16 @@ export const dividi = (k: string): [string, string] => {
   return [k.slice(0, i), k.slice(i + 1)]
 }
 
+/** La regular per prima, poi in ordine alfabetico. */
+const perEdizione = (a: string, b: string) => +(b === REGULAR) - +(a === REGULAR) || a.localeCompare(b, 'it')
+
 /** Etichette segnate per un volume; con '' gli extra della serie. */
 export const etichette = (m: Mappa | undefined, n: number | '') =>
   attive(m)
     .map(dividi)
     .filter(([x]) => x === String(n))
     .map(([, e]) => e)
-    .sort((a, b) => +(b === REGULAR) - +(a === REGULAR) || a.localeCompare(b, 'it'))
+    .sort(perEdizione)
 
 export const regolari = (s: Serie) =>
   attive(s.vol)
@@ -84,7 +87,21 @@ export function daComprare(s: Serie): [number, string][] {
   const numeri = new Set(attive(s.cerca).map((k) => +dividi(k)[0]))
   const l = [...numeri].flatMap((n) => cercate(s, n).map((e): [number, string] => [n, e]))
   if (seguita(s)) for (const n of mancanti(s)) if (!l.some((x) => x[0] === n)) l.push([n, REGULAR])
-  return l.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], 'it'))
+  return l.sort((a, b) => a[0] - b[0] || perEdizione(a[1], b[1]))
+}
+
+/** La serie come se questi volumi, appena comprati, fossero ancora da comprare. Solo da mostrare, non da salvare. */
+export function primaDiComprare(s: Serie, comprati: [number, string][]): Serie {
+  const vol = { ...s.vol }
+  const ed = { ...s.ed }
+  const cerca = { ...s.cerca }
+  for (const [n, e] of comprati) {
+    if (!edizioni(s, n).includes(e)) continue
+    if (e === REGULAR) delete vol[n]
+    else delete ed[n + '|' + e]
+    cerca[n + '|' + e] = [1, 0]
+  }
+  return { ...s, vol, ed, cerca }
 }
 
 /** Il numero più alto tra i volumi posseduti e quelli da comprare. */

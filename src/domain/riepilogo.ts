@@ -1,7 +1,8 @@
 import { elencoOggetti } from './oggetti'
-import { attive, completa, copie, daComprare, dividi, elenco, extraContati, possedute, regolari } from './serie'
+import { attive, completa, copie, daComprare, dividi, elenco, extraContati, possedute } from './serie'
 import { norm } from './testi'
-import { REGULAR, type Dati, type Serie } from './tipi'
+import { senzaTipo } from './tipoSerie'
+import type { Dati, Serie, Voce } from './tipi'
 
 const ALTRE = 'Altre'
 const EXTRA = 'Extra'
@@ -35,32 +36,33 @@ export function inBreve(d: Dati): string {
   return new Intl.ListFormat('it').format(parti)
 }
 
-export function riepilogo(l: Serie[]) {
+/** Le serie di una collezione, contate in vari modi. */
+export function riepilogo(voci: Voce[]) {
+  const l = voci.map(([, s]) => s)
   const somma = (f: (s: Serie) => number) => l.reduce((a, s) => a + f(s), 0)
-  const regular = somma((s) => regolari(s).length)
   const speciali = l
     .flatMap((s) => attive(s.ed).map(dividi))
     .filter(([n]) => n)
     .map(([, e]) => GRUPPI.find(([, x]) => x.test(norm(e)))?.[0] || ALTRE)
-  const ordineGruppi = [REGULAR, ...GRUPPI.map(([g]) => g), EXTRA, ALTRE]
+  const ordineGruppi = [...GRUPPI.map(([g]) => g), EXTRA, ALTRE]
   return {
     serie: l.length,
     volumi: somma((s) => possedute(s).length),
-    copie: somma(copie),
-    speciali: speciali.length,
     complete: l.filter(completa).length,
     comprare: somma((s) => daComprare(s).length),
-    edizioni: [[REGULAR, regular] as Riga, ...conta(speciali), [EXTRA, somma((s) => extraContati(s).length)] as Riga]
+    /** Le copie che non sono regular. */
+    edizioni: [...conta(speciali), [EXTRA, somma((s) => extraContati(s).length)] as Riga]
       .filter((x) => x[1])
       .sort((a, b) => ordineGruppi.indexOf(a[0]) - ordineGruppi.indexOf(b[0]))
       .sort((a, b) => +(a[0] === ALTRE) - +(b[0] === ALTRE) || perValore(a, b)),
-    editori: conta(l.flatMap((s) => s.editore || [])).sort(perValore),
+    editori: conta(l.flatMap((s) => s.editore || [])).sort(perNome),
     generi: conta(l.flatMap((s) => s.generi || [])).sort(perNome),
     target: conta(l.flatMap((s) => s.target || [])).sort(perNome),
-    top: l
-      .map((s): Riga => [s.titolo, copie(s)])
-      .filter((x) => x[1])
-      .sort(perValore)
+    /** Quelle con più volumi. */
+    top: voci
+      .map(([id, s]) => ({ id, titolo: senzaTipo(s.titolo), copie: copie(s) }))
+      .filter((x) => x.copie)
+      .sort((a, b) => b.copie - a.copie)
       .slice(0, 5),
   }
 }

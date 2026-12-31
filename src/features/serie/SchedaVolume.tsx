@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Button, Stack, Text, Title } from '@mantine/core'
 import { IconPencil, IconPlus } from '@tabler/icons-react'
 import { Finestra } from '../../shared/Finestra'
-import { aggiuntoIl, cercate, edizioni } from '../../domain/serie'
+import { aggiuntoIl, cercate, daComprare, edizioni } from '../../domain/serie'
 import { dataEstesa, giorno } from '../../domain/testi'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { nonVogliVolume, segnaVolume, togliVolume } from './azioni'
@@ -22,7 +22,9 @@ interface Props {
 /** Le edizioni di un volume. Ogni azione chiude la finestra, così si vede il messaggio con "Annulla". */
 export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi, modifica }: Props) {
   const ho = edizioni(s, n)
-  const voglio = cercate(s, n)
+  const scelte = cercate(s, n)
+  // anche un volume saltato, se si sta completando la serie
+  const voglio = daComprare(s).flatMap(([x, e]) => (x === n ? e : []))
   const quando = aggiuntoIl(s, n)
   const fai = (azione: () => void) => () => {
     azione()
@@ -55,21 +57,23 @@ export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi, modifica }: Pr
           </Elenco>
         )}
         {voglio.length > 0 && (
-          <Elenco titolo="Da comprare">
+          <Elenco titolo="Da comprare" nota={scelte.length ? '' : 'È qui perché stai completando la serie.'}>
             {voglio.map((e) => (
               <li key={e}>
                 <span>{e}</span>
-                <Button aria-label={`Segna come comprato: ${e}`} onClick={fai(() => segnaVolume(id, n, [e]))}>
+                <Button aria-label={`Segna come comprato: ${e}`} onClick={fai(() => segnaVolume(id, n, e))}>
                   Comprato
                 </Button>
-                <Button
-                  variant="default"
-                  c="var(--rosso-testo)"
-                  aria-label={`Togli ${e} da quelli da comprare`}
-                  onClick={fai(() => nonVogliVolume(id, n, e))}
-                >
-                  Togli
-                </Button>
+                {scelte.includes(e) && (
+                  <Button
+                    variant="default"
+                    c="var(--rosso-testo)"
+                    aria-label={`Togli ${e} da quelli da comprare`}
+                    onClick={fai(() => nonVogliVolume(id, n, e))}
+                  >
+                    Togli
+                  </Button>
+                )}
               </li>
             ))}
           </Elenco>

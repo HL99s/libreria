@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Text, Title } from '@mantine/core'
 import { Link, useParams } from 'react-router'
-import { useSerie } from '../../shared/collezione'
+import { ultimaCollezione, useSerie } from '../../shared/collezione'
 import { BarraPagina } from '../../shared/BarraPagina'
 import { Copertina } from '../../shared/Copertina'
 import { useTorna } from '../../shared/indietro'
@@ -10,6 +10,7 @@ import { Ingrandibile } from '../../shared/Ingrandibile'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { dataEstesa } from '../../domain/testi'
 import { senzaTipo, tipoDi } from '../../domain/tipoSerie'
+import { useDeposito } from '../../services/deposito'
 import { AggiungiVolume } from './AggiungiVolume'
 import { eliminaSerie } from './azioni'
 import { GrigliaVolumi } from './GrigliaVolumi'
@@ -23,6 +24,7 @@ import { StatoSerie } from './StatoSerie'
 export function PaginaSerie() {
   const { id = '' } = useParams()
   const s = useSerie(id)
+  const collezione = useDeposito(ultimaCollezione)
   const [modifica, setModifica] = useState(false)
   const [volume, setVolume] = useState<number | null>(null)
   /** Finestra per aggiungere: `true` = un volume da scegliere o un extra, un numero = un'altra edizione di quel volume. */
@@ -35,7 +37,7 @@ export function PaginaSerie() {
     return (
       <>
         <Title order={1}>Serie non trovata</Title>
-        <Button component={Link} to="/" mt="md">
+        <Button component={Link} to={collezione} mt="md">
           Vai alla collezione
         </Button>
       </>
@@ -69,7 +71,7 @@ export function PaginaSerie() {
             <StatoSerie id={id} serie={s} />
             {s.aggiunta && (
               <Text size="sm" c="var(--tenue)" ta="right" mt="lg">
-                In libreria dal {dataEstesa(s.aggiunta)}
+                Nella collezione dal {dataEstesa(s.aggiunta)}
               </Text>
             )}
           </Sezione>

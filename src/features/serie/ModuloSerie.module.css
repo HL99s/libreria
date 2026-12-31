@@ -1,0 +1,7 @@
+.campi { display: grid; gap: var(--mantine-spacing-md); }
+/* sul PC i generi, che sono la parte più alta, stanno a destra: il modulo si vede quasi sempre senza scorrere */
+@media (min-width: 800px) {
+  .campi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: 32px; }
+  .campi > * { grid-column: 1; }
+  .campi > .generi { grid-area: 1 / 2 / -1; }
+}

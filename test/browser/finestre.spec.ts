@@ -30,7 +30,7 @@ test('"Aggiungi" resta della stessa misura', async ({ page }) => {
   // sullo schermo di un iPhone sta tutto senza scorrere
   expect.soft(await f.evaluate((e) => e.scrollHeight - e.clientHeight), 'da scorrere').toBeLessThanOrEqual(0)
   // con l'avviso
-  await f.getByLabel('Numero del volume').fill('3')
+  await f.getByLabel('Dal volume').fill('3')
   await f.getByLabel("Nome dell'edizione").fill('variant natale')
   await f.getByLabel("Nome dell'edizione").fill('Variant Natale')
   await expect(f.getByText('Hai già questo volume.')).toBeVisible()
@@ -39,7 +39,7 @@ test('"Aggiungi" resta della stessa misura', async ({ page }) => {
   expect.soft(await misura(f), 'da comprare').toBe(m)
   await f.getByRole('radiogroup', { name: 'Cosa aggiungi?' }).getByText('Extra').click()
   await expect(f.getByLabel("Nome dell'extra")).toBeVisible()
-  await expect(f.getByLabel('Numero del volume')).toBeHidden()
+  await expect(f.getByLabel('Dal volume')).toBeHidden()
   expect.soft(await misura(f), 'extra').toBe(m)
   await expect(f.getByRole('button', { name: 'Aggiungi agli extra' })).toBeInViewport({ ratio: 1 })
   // Invio aggiunge l'extra, non il volume rimasto nascosto
@@ -216,7 +216,7 @@ test('nei moduli le spiegazioni stanno sotto la casella, non dentro', async ({ p
   await page.getByRole('button', { name: 'Aggiungi un volume o un extra' }).click()
   const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
   await f.getByRole('radiogroup', { name: 'Cosa aggiungi?' }).getByText('Extra').click()
-  await controlla(f, "Nome dell'extra", 'Ad esempio un fanbook.')
+  await controlla(f, "Nome dell'extra", 'Ad esempio un fanbook o un box')
   await page.keyboard.press('Escape')
   await collezioneAperta(page, 'Funko Pop')
   await page.getByRole('button', { name: 'Aggiungi Funko' }).click()

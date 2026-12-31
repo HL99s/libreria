@@ -1,27 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
 import { inBreve, riepilogo } from '../../src/domain/riepilogo'
+import type { Serie, Voce } from '../../src/domain/tipi'
+
+const voci = (...l: Serie[]) => l.map((s, i): Voce => [String(i), s])
 
 describe('riepilogo', () => {
   const s = serie({ titolo: 'Città', editore: 'J-POP', vol: { 1: [1, 7] }, ed: { '1|Variant Funside': [1, 8] } })
   it('conta serie, volumi e copie', () => {
-    const r = riepilogo([s, serie({ titolo: 'B', vol: { 1: [1, 7] } })])
+    const r = riepilogo(voci(s, serie({ titolo: 'B', vol: { 1: [1, 7] } })))
     expect(r).toMatchObject({
       serie: 2,
       volumi: 2,
-      copie: 3,
-      speciali: 1,
-      edizioni: [
-        ['Regular', 2],
-        ['Variant', 1],
-      ],
+      edizioni: [['Variant', 1]],
     })
   })
   it('una serie conta in ognuno dei suoi generi', () => {
-    const r = riepilogo([
-      serie({ generi: ['Commedia', 'Sport'], target: 'Shonen' }),
-      serie({ generi: ['Sport'] }),
-      serie({ generi: ['Azione'] }),
+    const r = riepilogo(
+      voci(
+        serie({ generi: ['Commedia', 'Sport'], target: 'Shonen', editore: 'Zeta' }),
+        serie({ generi: ['Sport'], editore: 'Alfa' }),
+        serie({ generi: ['Azione'] }),
+      ),
+    )
+    // a pari numero in ordine alfabetico
+    expect(r.editori).toEqual([
+      ['Alfa', 1],
+      ['Zeta', 1],
     ])
     expect(r.generi).toEqual([
       ['Sport', 2],
@@ -31,15 +36,14 @@ describe('riepilogo', () => {
     expect(r.target).toEqual([['Shonen', 1]])
   })
   it('gli extra entrano nelle copie, tranne i box, e hanno la loro riga', () => {
-    const r = riepilogo([{ ...s, ed: { ...s.ed, '|Fanbook': [1, 7], '|Box': [1, 7] } }])
-    expect(r).toMatchObject({ volumi: 1, copie: 3, speciali: 1 })
+    const r = riepilogo(voci({ ...s, ed: { ...s.ed, '|Fanbook': [1, 7], '|Box': [1, 7] } }))
+    expect(r.volumi).toBe(1)
     expect(r.edizioni).toEqual([
-      ['Regular', 1],
       ['Variant', 1],
       ['Extra', 1],
     ])
     // stesso numero della copertina
-    expect(r.top).toEqual([['Città', 3]])
+    expect(r.top).toEqual([{ id: '0', titolo: 'Città', copie: 3 }])
   })
 })
 

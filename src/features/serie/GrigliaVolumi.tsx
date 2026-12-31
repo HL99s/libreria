@@ -1,7 +1,7 @@
 import { useRef, type MouseEvent } from 'react'
 import { Button, UnstyledButton } from '@mantine/core'
 import { IconPencil, IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
-import { cercate, completa, daComprare, edizioni, etichette, possedute, ultimoSegnato } from '../../domain/serie'
+import { completa, daComprare, edizioni, etichette, possedute, ultimoSegnato } from '../../domain/serie'
 import { situazione } from '../../domain/situazione'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { segnaVolume } from './azioni'
@@ -24,7 +24,7 @@ function tipoDi(edizioni: string[]) {
   return regular && speciale ? 'entrambe' : speciale ? 'speciale' : regular ? 'regular' : undefined
 }
 
-/** Un tocco su un volume che manca lo segna; su uno posseduto, o scelto da comprare, ne apre le edizioni. */
+/** Un tocco su un volume che manca lo segna; su uno posseduto o da comprare ne apre le edizioni. */
 export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props) {
   const segnato = useRef({ n: 0, quando: 0 })
   const speciali = possedute(s)
@@ -43,7 +43,7 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
   function tocca(ev: MouseEvent, n: number) {
     // un doppio tocco vale uno: il secondo aprirebbe la finestra del volume appena segnato
     if (segnato.current.n === n && ev.timeStamp - segnato.current.quando < 500) return
-    if (edizioni(s, n).length || cercate(s, n).length) apri(n)
+    if (edizioni(s, n).length || voluti.has(n)) apri(n)
     else segna(ev, n)
   }
 
@@ -140,7 +140,7 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
                         {e.map((x) => (
                           <li key={x}>
                             <UnstyledButton
-                              aria-label={`${x}, volume ${n}: cambia nome`}
+                              aria-label={`${x}, volume ${n}: cambia nome o togli`}
                               onClick={() => modifica(n, x)}
                             >
                               {x}

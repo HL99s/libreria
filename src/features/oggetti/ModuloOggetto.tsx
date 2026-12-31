@@ -1,13 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Button, Group, Input, SegmentedControl, Stack, Text, Textarea, TextInput } from '@mantine/core'
-import { tornaAlCampo } from '../../shared/campo'
+import { tornaAlCampo, useAvvisaUscita } from '../../shared/campo'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { useOggetti } from '../../shared/collezione'
 import { Conferma } from '../../shared/Conferma'
 import { Finestra, Fondo } from '../../shared/Finestra'
 import { usePc } from '../../shared/schermo'
 import { campiOggetto, gruppi, PAROLE, salvaOggetto, uguale, type CampiOggetto } from '../../domain/oggetti'
-import { oggi } from '../../domain/testi'
+import { norm, oggi } from '../../domain/testi'
 import type { TipoOggetto } from '../../domain/tipi'
 import { dati } from '../../services/archivio'
 import { nuovoId } from '../../services/modifiche'
@@ -48,6 +48,8 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
   })
   const cambiato = copertina.cambiata || Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiOggetto])
 
+  useAvvisaUscita(cambiato)
+
   function sbagliato(testo: string) {
     setErrore(testo)
     tornaAlCampo(campoNome.current)
@@ -58,11 +60,19 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
     if (copertina.occupata) return
     const puliti = { ...campi, nome: campi.nome.trim(), numero: campi.numero.replace(/^\s*#\s*/, '').trim() }
     if (!puliti.nome) return sbagliato('Scrivi il nome.')
-    const gia = uguale(
-      voci.filter(([k]) => k !== id),
-      { ...puliti, edizione: puliti.edizione.trim() },
-    )
-    if (gia) return sbagliato(gia[1].cercato ? 'È già tra quelli da comprare.' : 'È già nella collezione.')
+    // un doppione arrivato da un altro dispositivo si deve poter correggere: conta solo se cambia che pezzo è
+    const altro = !id || (['nome', 'numero', 'edizione'] as const).some((k) => campi[k] !== iniziali[k])
+    const gia =
+      altro &&
+      uguale(
+        voci.filter(([k]) => k !== id),
+        { ...puliti, tipo, edizione: puliti.edizione.trim() },
+      )
+    if (gia) {
+      const { nome, cercato } = gia[1]
+      const come = norm(nome) === norm(puliti.nome) ? '' : `: ${nome}`
+      return sbagliato(`È già ${cercato ? 'tra quelli da comprare' : 'nella collezione'}${come}.`)
+    }
     const codice = id ?? nuovoId()
     const cop = await copertina.invia(tipo, puliti.nome + ' ' + puliti.numero)
     if (cop === false) return
@@ -75,7 +85,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
 
   return (
     <Finestra
-      titolo={id ? aperto!.nome : parole.aggiungi}
+      titolo={id ? parole.modifica : parole.aggiungi}
       chiudi={() => (cambiato ? setUscita(true) : chiudi())}
       modulo
       coperta={uscita}
@@ -132,10 +142,10 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
           )}
           <TextInput label="Nella collezione dal" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
           <Textarea label="Note" rows={2} maxLength={500} {...testo('note')} />
-          <Text role="alert" c="var(--rosso-testo)" hidden={!copertina.guasto}>
-            {copertina.guasto}
-          </Text>
           <Fondo>
+            <Text role="alert" mb="xs" c="var(--rosso-testo)" hidden={!copertina.guasto}>
+              {copertina.guasto}
+            </Text>
             <Group justify="space-between">
               {id ? (
                 <Button variant="subtle" color="red" c="var(--rosso-testo)" onClick={suElimina}>

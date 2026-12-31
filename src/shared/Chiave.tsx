@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Button, PasswordInput, Stack, Text } from '@mantine/core'
+import { Anchor, Button, PasswordInput, Stack, Text } from '@mantine/core'
 import { inDemo } from '../demo/barriera'
 import { inBreve } from '../domain/riepilogo'
 import { dati, svuota } from '../services/archivio'
@@ -8,6 +8,9 @@ import { controllaChiave } from '../services/github'
 import { sincronizza } from '../services/sincronizza'
 import { Conferma } from './Conferma'
 import { Finestra } from './Finestra'
+
+/** Il modulo di GitHub già compilato: resta da scegliere il repository, che l'indirizzo non può indicare. */
+const CREA = 'https://github.com/settings/personal-access-tokens/new?name=libreria&contents=write&expires_in=366'
 
 interface Props {
   /** La chiave va bene ed è salvata. */
@@ -74,6 +77,14 @@ export function ModuloChiave({ fatto, chiudi }: Props) {
           tabIndex={-1}
           aria-hidden="true"
         />
+        {chiudi && !inDemo && (
+          <Text size="sm">
+            <Anchor inherit href={CREA} target="_blank" rel="noreferrer">
+              Crea la chiave su GitHub
+            </Anchor>
+            : in "Repository access" scegli solo libreria-dati, poi incollala qui.
+          </Text>
+        )}
         <PasswordInput
           size="md"
           label="Chiave di accesso"
