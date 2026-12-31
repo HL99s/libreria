@@ -1,4 +1,5 @@
 // npm run copia: salva sul PC collezioni, copertine e cronologia, e toglie le copie precedenti.
+// npm run pulisci: toglie da GitHub le foto che nessuna scheda usa da almeno 30 giorni.
 // npm run ripristina: riporta le collezioni, o solo alcune voci, a una versione precedente.
 import { execFileSync } from 'node:child_process'
 import {
@@ -17,6 +18,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { runnerImport } from 'vite'
 import type { Archivio, Collezione } from '../src/domain/collezioni'
+import { daTogliere, GIORNI } from './pulizia.ts'
 
 const DATI = process.env.LIBRERIA_DATI || 'https://github.com/HL99s/libreria-dati.git'
 const CARTELLA = process.env.LIBRERIA_BACKUP || join(homedir(), 'Documents', 'Backup', 'Libreria')
@@ -39,6 +41,17 @@ function scarica() {
     })
   } catch (e) {
     throw new Ferma('Non riesco a scaricare i dati da GitHub:\n' + (e as { stderr: string }).stderr)
+  }
+}
+
+function invia() {
+  try {
+    git('push', '-q', 'origin', 'HEAD')
+  } catch (e) {
+    throw new Ferma(
+      "Non ho cambiato nulla: GitHub ha rifiutato l'invio. Se un dispositivo ha appena sincronizzato, riprova.\n" +
+        (e as { stderr: string }).stderr,
+    )
   }
 }
 
@@ -123,6 +136,24 @@ async function copia() {
     rmSync(parziale, { recursive: true, force: true })
     throw e
   }
+}
+
+/** Le foto tolte restano nella cronologia: `ripristina` le recupera insieme alla scheda. */
+async function pulisci() {
+  await copia() // scarica anche il repository
+  const via = daTogliere(repo)
+  if (!via.length)
+    return console.log(`\nNessuna foto da togliere: sono tutte in uso, o lo erano negli ultimi ${GIORNI} giorni.`)
+  console.log(`\nFoto non usate da almeno ${GIORNI} giorni:\n${via.map((f) => '  ' + f).join('\n')}`)
+  process.stdout.write(`\nScrivi "si" per toglierle (${via.length}): `)
+  const rl = createInterface({ input: process.stdin })
+  const risposta = (await rl[Symbol.asyncIterator]().next()).value ?? ''
+  rl.close()
+  if (!/^s[iì]$/i.test(risposta.trim())) return console.log('Non ho cambiato nulla.')
+  git('rm', '-q', '--', ...via)
+  git('commit', '-qm', via.length === 1 ? 'Toglie una foto non più usata' : `Toglie ${via.length} foto non più usate`)
+  invia()
+  console.log(`\nFatto: foto tolte, ${via.length}. Restano nella cronologia.`)
 }
 
 /** Moduli dell'app: li carica Vite, perché Node da solo non risolve gli import senza estensione. */
@@ -266,14 +297,7 @@ async function ripristina(percorso?: string) {
     const mancanti = scelte.filter((c) => c.foto && !existsSync(join(repo, c.foto)))
     const perse = mancanti.filter((c) => !recupera(c.foto!, copia))
     git('commit', '-qm', `Ripristina ${scelte.length === 1 ? 'una voce' : scelte.length + ' voci'}`)
-    try {
-      git('push', '-q', 'origin', 'HEAD')
-    } catch (e) {
-      throw new Ferma(
-        "Non ho cambiato nulla: GitHub ha rifiutato l'invio. Se un dispositivo ha appena sincronizzato, riprova.\n" +
-          (e as { stderr: string }).stderr,
-      )
-    }
+    invia()
     console.log(
       `\nFatto: ora hai ${m.serie.elenco(attuale).length} serie e ${m.oggetti.elencoOggetti(attuale).length} oggetti. I dispositivi si aggiornano alla prossima sincronizzazione.`,
     )
@@ -289,7 +313,8 @@ try {
   const [comando, file] = process.argv.slice(2)
   if (comando === 'copia') await copia()
   else if (comando === 'ripristina') await ripristina(file)
-  else throw new Ferma('Usa npm run copia oppure npm run ripristina.')
+  else if (comando === 'pulisci') await pulisci()
+  else throw new Ferma('Usa npm run copia, npm run ripristina o npm run pulisci.')
 } catch (e) {
   console.error('\n' + (e instanceof Ferma ? e.message : (e as Error).stack))
   process.exitCode = 1

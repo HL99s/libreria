@@ -12,6 +12,7 @@ App personale per le collezioni di manga, light novel, Funko Pop e LEGO. React, 
 - `npm run pubblica`: stile, prove sui dati, compilazione e prove dello zoom; se passano, push su `main`, e GitHub mette online l'app dopo tutte le prove
 - `npm run copia`: copia collezioni, copertine e cronologia in `Documents\Backup\Libreria` e toglie le copie precedenti, se quella nuova le comprende
 - `npm run ripristina`: mostra le versioni precedenti e cosa cambierebbe, poi riporta tutto o solo alcune voci, con le loro foto anche se erano state tolte. Da una copia: `npm run ripristina -- "percorso\dati\manga.json"`, che confronta tutte e quattro le collezioni di quella copia
+- `npm run pulisci`: fa una copia, elenca le foto che nessuna scheda usa da almeno 30 giorni e, se si conferma, le toglie da GitHub. Restano nella cronologia
 - `npm run build`: controllo dei tipi e versione da pubblicare in `dist/`
 
 Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per provare senza toccarli: `http://localhost:5173/?demo`, con dati inventati e un GitHub finto.

@@ -17,6 +17,7 @@
     "controlla": "npm run stile && npm test && npm run prove",
     "pubblica": "node scripts/pubblica.ts",
     "copia": "node scripts/salvataggi.ts copia",
+    "pulisci": "node scripts/salvataggi.ts pulisci",
     "ripristina": "node scripts/salvataggi.ts ripristina"
   },
   "dependencies": {
