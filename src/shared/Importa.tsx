@@ -5,7 +5,7 @@ import { cosaCambia, FileNonValido, sostituisci } from '../domain/importazione'
 import { inBreve } from '../domain/riepilogo'
 import { dati } from '../services/archivio'
 import { useDeposito } from '../services/deposito'
-import { collegato } from '../services/dispositivo'
+import { collegato, questo } from '../services/dispositivo'
 import { importa, leggiCopia, rimetti, type CopiaLetta } from '../services/importa'
 import { Esporta } from './Esporta'
 import { Finestra } from './Finestra'
@@ -53,7 +53,7 @@ export function Importa({ chiudi, fatto }: Props) {
       })
       fatto?.()
       chiudi()
-    }, "Non sono riuscito a importare: forse in questo browser non c'è abbastanza spazio. Non è cambiato nulla.")
+    }, `Non sono riuscito a importare: forse in ${questo()} non c'è abbastanza spazio. Non è cambiato nulla.`)
 
   return (
     <Finestra titolo="Importa una copia" chiudi={chiudi} coperta={esporta}>
