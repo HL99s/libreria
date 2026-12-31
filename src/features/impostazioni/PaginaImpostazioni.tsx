@@ -6,6 +6,7 @@ import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
 import { collegato } from '../../services/dispositivo'
 import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
+import { Esporta } from './Esporta'
 import stile from './PaginaImpostazioni.module.css'
 import { Scollega } from './Scollega'
 import { Svuota } from './Svuota'
@@ -15,6 +16,7 @@ export function PaginaImpostazioni() {
   const guasto = useDeposito(problema) === scritta && !!scritta
   // senza keepTransitions inserirebbe un <style>, che la CSP blocca
   const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true })
+  const [esporta, setEsporta] = useState(false)
   const [scollega, setScollega] = useState(false)
   const [svuota, setSvuota] = useState(false)
   const contenuto = inBreve(useDeposito(dati))
@@ -67,6 +69,13 @@ export function PaginaImpostazioni() {
           ]}
         />
       </Voce>
+      {contenuto && (
+        <Voce titolo="Copia della collezione" testo="Salva in un file tutte le collezioni, con o senza le foto.">
+          <Button variant="default" onClick={() => setEsporta(true)}>
+            Esporta la collezione
+          </Button>
+        </Voce>
+      )}
       {collegato() ? (
         <Voce titolo="Questo dispositivo" testo="Toglie da questo browser la chiave e la copia della collezione.">
           <Button variant="default" c="var(--rosso-testo)" onClick={() => setScollega(true)}>
@@ -82,6 +91,7 @@ export function PaginaImpostazioni() {
           </Voce>
         )
       )}
+      {esporta && <Esporta chiudi={() => setEsporta(false)} />}
       {svuota && <Svuota contenuto={contenuto} chiudi={() => setSvuota(false)} />}
       {scollega && <Scollega chiudi={() => setScollega(false)} />}
     </>

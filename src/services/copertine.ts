@@ -27,7 +27,8 @@ function ascolta(f: () => void) {
 export const useCopertina = (nome?: string) =>
   useSyncExternalStore(ascolta, () => (nome ? immagini.get(nome) : undefined))
 
-async function prendi(collezione: Collezione, nome: string) {
+/** Dal dispositivo o, se manca, da GitHub; `undefined` se non c'è. */
+export async function leggiCopertina(collezione: Collezione, nome: string) {
   const c = await caches.open('copertine')
   let r = await c.match(copia(nome))
   if (!r) {
@@ -40,7 +41,11 @@ async function prendi(collezione: Collezione, nome: string) {
     r = comeJpeg(await w.blob())
     await c.put(copia(nome), r.clone())
   }
-  mostra(nome, new Blob([await r.arrayBuffer()], { type: 'image/jpeg' }))
+  return new Blob([await r.arrayBuffer()], { type: 'image/jpeg' })
+}
+async function prendi(collezione: Collezione, nome: string) {
+  const blob = await leggiCopertina(collezione, nome)
+  if (blob) mostra(nome, blob)
 }
 
 /** Scarica quelle che mancano, quattro alla volta. */
