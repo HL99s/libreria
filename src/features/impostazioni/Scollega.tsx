@@ -29,7 +29,7 @@ export function Scollega({ chiudi }: { chiudi: () => void }) {
           cambia nulla. Per ricollegarti servirà di nuovo la chiave.
         </p>
         <Text role="alert" c="var(--rosso-testo)" mih={avvisato ? '3.1em' : undefined}>
-          {perse && 'Ci sono modifiche non ancora inviate a GitHub: se scolleghi ora le perdi.'}
+          {perse && 'Ci sono modifiche non ancora inviate a GitHub: se scolleghi ora, le perdi.'}
         </Text>
         <Stack gap="xs">
           <Button

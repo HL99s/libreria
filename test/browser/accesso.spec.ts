@@ -364,7 +364,7 @@ test('senza GitHub si può svuotare il dispositivo, dopo averlo confermato', asy
 })
 
 test("senza GitHub avvisa che Safari elimina la collezione, tranne che nell'app sulla Home", async ({ page }) => {
-  const avviso = page.getByText('Safari elimina la collezione')
+  const avviso = page.getByText('la collezione viene eliminata')
   const safari =
     'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile Safari/604.1'
   const chrome = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/150.0.0.0 Safari/537.36'

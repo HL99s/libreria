@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { situazione } from '../../src/domain/situazione'
+import { conE, situazione } from '../../src/domain/situazione'
 import type { Mappa, Serie } from '../../src/domain/tipi'
 
 const segna = (...k: (string | number)[]): Mappa => Object.fromEntries(k.map((x) => [x, [1, 1]]))
@@ -8,6 +8,10 @@ const di = (vol: number[], ed: string[] = [], x: Partial<Serie> = {}) => {
   const { totale, diCui, numeri } = situazione(serie({ vol: segna(...vol), ed: segna(...ed), ...x }))
   return [[totale, diCui].filter(Boolean).join(' '), numeri]
 }
+
+it('gli elenchi finiscono con "e"', () => {
+  expect(['', '5-8', '1, 3', '1, 3-4, 6'].map(conE)).toEqual(['', '5-8', '1 e 3', '1, 3-4 e 6'])
+})
 
 describe('situazione', () => {
   it('dice il totale e da cosa è composto', () => {

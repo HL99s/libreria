@@ -8,7 +8,7 @@ import { Copertina } from '../../shared/Copertina'
 import { useTorna } from '../../shared/indietro'
 import { Ingrandibile } from '../../shared/Ingrandibile'
 import { COLLEZIONI } from '../../domain/collezioni'
-import { dataEstesa } from '../../domain/testi'
+import { conGiorno } from '../../domain/testi'
 import { senzaTipo, tipoDi } from '../../domain/tipoSerie'
 import { useDeposito } from '../../services/deposito'
 import { AggiungiVolume } from './AggiungiVolume'
@@ -71,7 +71,7 @@ export function PaginaSerie() {
             <StatoSerie id={id} serie={s} />
             {s.aggiunta && (
               <Text size="sm" c="var(--tenue)" ta="right" mt="lg">
-                Nella collezione dal {dataEstesa(s.aggiunta)}
+                Nella collezione {conGiorno('dal', s.aggiunta)}
               </Text>
             )}
           </Sezione>

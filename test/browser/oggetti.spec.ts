@@ -12,7 +12,7 @@ import {
 } from './base'
 import type { Locator, Page } from '@playwright/test'
 
-const voci = (page: Page) => page.getByRole('list', { name: 'Oggetti' }).getByRole('listitem')
+const voci = (page: Page) => page.getByRole('list', { name: /^(Funko Pop|LEGO)$/ }).getByRole('listitem')
 const inFile = (testo: string) => Object.values(JSON.parse(testo).oggetti) as { nome: string }[]
 
 test.describe('con una collezione', () => {
@@ -23,7 +23,7 @@ test.describe('con una collezione', () => {
 
   test('ogni collezione mostra solo il suo, e tornando si ritrova quella aperta', async ({ page, github }) => {
     await collezioneAperta(page, 'Funko Pop')
-    await expect(voci(page)).toHaveText([/Astronauta.*n\. 12 · Spazio\s*Chase$/, /Bardo.*n\. 105/]) // non quello da comprare
+    await expect(voci(page)).toHaveText([/Astronauta.*N\. 12 · Spazio\s*Chase$/, /Bardo.*N\. 105/]) // non quello da comprare
     // l'edizione speciale è in viola su una riga sua
     const edizione = voci(page).first().getByText('Chase', { exact: true })
     await expect(edizione).toHaveCSS('color', 'rgb(106, 60, 196)')
@@ -159,9 +159,9 @@ test.describe('con una collezione', () => {
   test('sono anche in riepilogo e cronologia', async ({ page }) => {
     await vista(page, 'Riepilogo')
     await expect(page.locator('main dl').first()).toContainText('Funko Pop2')
-    await expect(page.locator('main dl').first()).toContainText('set LEGO2')
+    await expect(page.locator('main dl').first()).toContainText('Set LEGO2')
     await vista(page, 'Cronologia')
-    const mese = page.getByRole('region', { name: 'febbraio 2027' })
+    const mese = page.getByRole('region', { name: 'Febbraio 2027' })
     await expect(mese).toContainText('1 Funko Pop · 1 LEGO')
     await mese.getByRole('link', { name: /Gru/ }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Gru' })).toBeVisible()

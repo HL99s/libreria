@@ -3,6 +3,7 @@ import { NativeSelect } from '@mantine/core'
 import { Link, useNavigate } from 'react-router'
 import { useOggetti } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
+import { COLLEZIONI } from '../../domain/collezioni'
 import { filtraOggetti, gruppi, ORDINI_OGGETTI, PAROLE, posseduto, type OrdineOggetti } from '../../domain/oggetti'
 import type { TipoOggetto } from '../../domain/tipi'
 import { ordineOggettiSalvato } from '../../services/dispositivo'
@@ -56,7 +57,7 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
               <NativeSelect
                 label={parole.gruppo}
                 data={[
-                  { value: '', label: 'Tutto' },
+                  { value: '', label: parole.tutti },
                   // anche se nel frattempo non c'è più, altrimenti il filtro resterebbe acceso senza vedersi
                   ...new Set([...elencoGruppi, ...(gruppo ? [gruppo] : [])]),
                 ]}
@@ -77,7 +78,7 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
         </>
       )}
       {voci.length > 0 ? (
-        <ul className={stile.griglia} aria-label="Oggetti">
+        <ul className={stile.griglia} aria-label={COLLEZIONI[tipo].nome}>
           {voci.map(([id, o]) => (
             <li key={id}>
               <Link to={'/oggetto/' + id} className={stile.serie}>
@@ -85,7 +86,7 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
                 <span className={stile.titolo}>{o.nome}</span>
                 {/* non sopra la foto, come per i manga: coprirebbe il personaggio */}
                 <span className={stile.nota}>
-                  {[o.numero && 'n. ' + o.numero, o.gruppo].filter(Boolean).join(' · ')}
+                  {[o.numero && 'N. ' + o.numero, o.gruppo].filter(Boolean).join(' · ')}
                 </span>
                 {o.edizione && <span className={`${stile.nota} ${stile.edizione}`}>{o.edizione}</span>}
               </Link>

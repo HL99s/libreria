@@ -63,7 +63,7 @@ export function PaginaAcquisti() {
         <Stack maw={640} align="flex-start">
           <p>
             Per un volume, apri la sua serie, tocca "Aggiungi" e scegli "Da comprare". Per avere qui tutti quelli
-            saltati, nella serie attiva "Sto completando questa serie".
+            saltati, apri la serie e attiva "Sto completando questa serie".
           </p>
           <p>Per un Funko Pop o un LEGO, scegli "Da comprare" mentre lo aggiungi alla collezione.</p>
           <Button component={Link} to={collezione} variant="default">

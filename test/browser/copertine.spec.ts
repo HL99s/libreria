@@ -139,7 +139,7 @@ test("scegliendo la foto sbagliata si rimette quella di prima, e l'errore non re
   github.guastoCopertine = 500
   const salva = f.getByRole('button', { name: 'Salva' })
   await salva.click()
-  const errore = f.getByText(/rinuncia alla foto nuova e salva il resto/)
+  const errore = f.getByText(/rinuncia alla copertina nuova e salva il resto/)
   await expect(errore).toBeInViewport({ ratio: 0.99 }) // WebKit arrotonda
   // ciò che si vede in quel punto è l'errore, non qualcosa che lo copre
   expect(

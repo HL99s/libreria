@@ -58,7 +58,7 @@ export function ModuloChiave({ fatto, chiudi }: Props) {
   }
 
   const nota = inDemo
-    ? 'Nella demo la chiave è: demo'
+    ? 'Nella demo la chiave è "demo".'
     : collegato()
       ? `Prende il posto di quella di prima, in ${questo()}.`
       : `Si inserisce una volta sola: resta salvata in ${questo()}.`

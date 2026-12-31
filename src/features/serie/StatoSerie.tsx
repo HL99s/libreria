@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Stack, Switch } from '@mantine/core'
 import { Conferma } from '../../shared/Conferma'
 import { campiDi, completa, mancanti, possedute, salvaSerie, type CampiSerie } from '../../domain/serie'
+import { conE } from '../../domain/situazione'
 import { inTesto } from '../../domain/testi'
 import type { Serie } from '../../domain/tipi'
 import { cambia } from '../../services/modifiche'
@@ -36,7 +37,7 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
       )}
       {conferma && (
         <Conferma
-          titolo="Ci sono volumi saltati"
+          titolo={saltati.length === 1 ? "C'è un volume saltato" : 'Ci sono volumi saltati'}
           no="Annulla"
           si="Segna come completa"
           chiudi={() => setConferma(false)}
@@ -45,8 +46,8 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
             setConferma(false)
           }}
         >
-          {saltati.length === 1 ? 'Manca il volume' : 'Mancano i volumi'} {inTesto(saltati)}. Vuoi segnare lo stesso la
-          serie come completa?
+          {saltati.length === 1 ? 'Manca il volume' : 'Mancano i volumi'} {conE(inTesto(saltati))}. Vuoi segnare lo
+          stesso la serie come completa?
         </Conferma>
       )}
     </Stack>

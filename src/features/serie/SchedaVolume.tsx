@@ -3,7 +3,7 @@ import { Button, Stack, Text, Title } from '@mantine/core'
 import { IconPencil, IconPlus } from '@tabler/icons-react'
 import { Finestra } from '../../shared/Finestra'
 import { aggiuntoIl, cercate, daComprare, edizioni } from '../../domain/serie'
-import { dataEstesa, giorno } from '../../domain/testi'
+import { conGiorno, giorno, maiuscola } from '../../domain/testi'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { nonVogliVolume, segnaVolume, togliVolume } from './azioni'
 import stile from './SchedaVolume.module.css'
@@ -35,7 +35,7 @@ export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi, modifica }: Pr
     <Finestra titolo={`Volume ${n}`} chiudi={chiudi}>
       <Stack gap="lg">
         {ho.length > 0 && (
-          <Elenco titolo="Nella collezione" nota={quando ? `Dal ${dataEstesa(giorno(quando))}` : ''}>
+          <Elenco titolo="Nella collezione" nota={quando ? maiuscola(conGiorno('dal', giorno(quando))) : ''}>
             {ho.map((e) => (
               <li key={e}>
                 <span>{e}</span>

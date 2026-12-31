@@ -19,6 +19,9 @@ export const oggi = () => giorno()
 
 export const dataEstesa = (d: string) =>
   new Date(d + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
+/** "dal 5 marzo 2024", ma "dall'8" e "dall'11"; lo stesso con "del". */
+export const conGiorno = (preposizione: 'dal' | 'del', d: string) =>
+  preposizione + (/-(08|11)$/.test(d) ? "l'" : ' ') + dataEstesa(d)
 
 /** "1-3, 7" -> {1,2,3,7}; null se non si capisce. */
 export function daTesto(t: string): Set<number> | null {
@@ -48,12 +51,15 @@ export function inTesto(v: number[]): string {
   return r.map(([a, b]) => (a === b ? a : a + '-' + b)).join(', ')
 }
 
+/** I mesi e i giorni scritti dal browser sono minuscoli: serve quando stanno da soli. */
+export const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
 /** "variant, box" -> ['Variant','Box']: iniziale maiuscola, niente doppioni. */
 export function daElenco(t: string): string[] {
   const v = new Map<string, string>()
   for (const pezzo of t.split(',')) {
     const e = pezzo.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim()
-    if (e && !v.has(norm(e))) v.set(norm(e), e[0].toUpperCase() + e.slice(1))
+    if (e && !v.has(norm(e))) v.set(norm(e), maiuscola(e))
   }
   return [...v.values()]
 }

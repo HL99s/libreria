@@ -5,7 +5,7 @@ import { Copertina } from '../../shared/Copertina'
 import { cronologia, type Gruppo, type Quanti } from '../../domain/cronologia'
 import { COLLEZIONI } from '../../domain/collezioni'
 import type { VoceOggetto } from '../../domain/oggetti'
-import { inTesto } from '../../domain/testi'
+import { inTesto, maiuscola } from '../../domain/testi'
 import stile from './PaginaCronologia.module.css'
 
 const volumi = (n: number) => `${n.toLocaleString('it-IT')} ${n === 1 ? 'volume' : 'volumi'}`
@@ -30,8 +30,8 @@ export function PaginaCronologia() {
       {mesi.map(({ mese, giorni, ...somma }) => (
         <section key={mese} className={stile.mese} aria-labelledby={mese}>
           <div className={stile.testata}>
-            <Title order={2} size="h4" id={mese} className={stile.nome}>
-              {scrivi(mese + '-01', { month: 'long', year: 'numeric' })}
+            <Title order={2} size="h4" id={mese}>
+              {maiuscola(scrivi(mese + '-01', { month: 'long', year: 'numeric' }))}
             </Title>
             <span>{quanti(somma)}</span>
           </div>

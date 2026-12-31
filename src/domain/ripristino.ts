@@ -2,7 +2,7 @@
 import { NOMI_COLLEZIONI, type Archivio, type Collezione } from './collezioni'
 import { eliminaOggetto } from './oggetti'
 import { attive, dividi, dopo, elimina, entrato, regolari } from './serie'
-import { inTesto } from './testi'
+import { inTesto, maiuscola } from './testi'
 import { MAPPE, type Dati, type Mappa, type Oggetto, type Serie } from './tipi'
 import { testo, unisci } from './unione'
 
@@ -65,13 +65,21 @@ const NOMI: Record<string, string> = {
   segui: 'da finire',
   cercato: 'da comprare',
   gruppo: 'serie o tema',
+  aggiunta: 'nella collezione dal',
 }
-const mostra = (v: unknown) =>
-  v === true
-    ? 'sì'
-    : v === undefined || v === false
-      ? 'niente'
-      : (Array.isArray(v) ? v.join(', ') : String(v)) || 'niente'
+/** `altro` = il valore con cui si confronta: dice se un campo assente è un "no" o un testo vuoto. */
+const mostra = (v: unknown, altro: unknown) =>
+  typeof (v ?? altro) === 'boolean'
+    ? v
+      ? 'sì'
+      : 'no'
+    : (Array.isArray(v) ? v.join(', ') : String(v ?? '')) || 'niente'
+/** I campi cambiati, uno per riga; quelli non elencati in `NOMI` si chiamano già come nell'app. */
+const campi = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .map((k) => [k, mostra(a[k], b[k]), mostra(b[k], a[k])])
+    .filter(([, prima, dopo]) => prima !== dopo)
+    .map(([k, prima, dopo]) => `${maiuscola(NOMI[k] || k)}: ${prima} -> ${dopo}`)
 const voce = (k: string) => {
   const [n, e] = dividi(k)
   return n ? `${e} del volume ${n}` : e
@@ -87,26 +95,17 @@ const senzaInterni = (o: Oggetto) => {
 /** Come `differenzeInParole`, per un Funko o un LEGO. */
 export function differenzeOggetto(ora: Oggetto | undefined, poi: Oggetto | undefined): string[] {
   const c = ora && !ora.eliminato ? ora : undefined
-  if (!poi || poi.eliminato) return c ? ['viene eliminato'] : []
-  if (!c) return ['ritorna nella collezione']
-  const a = senzaInterni(c)
-  const b = senzaInterni(poi)
-  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
-    .filter((k) => mostra(a[k]) !== mostra(b[k]))
-    .map((k) => `${NOMI[k] || k}: ${mostra(a[k])} -> ${mostra(b[k])}`)
+  if (!poi || poi.eliminato) return c ? ['Viene eliminato'] : []
+  if (!c) return ['Ritorna nella collezione']
+  return campi(senzaInterni(c), senzaInterni(poi))
 }
 
 /** Cosa cambia passando da `ora` a `poi`, in parole. */
 export function differenzeInParole(ora: Serie | undefined, poi: Serie | undefined): string[] {
   const c = ora && !ora.eliminata ? ora : undefined
   const d = poi && !poi.eliminata ? poi : undefined
-  if (!d) return c ? ['viene eliminata'] : []
-  const r = c ? [] : ['ritorna nella collezione']
-  const a = c ? scheda(c) : {}
-  const b = scheda(d)
-  if (c)
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
-      if (mostra(a[k]) !== mostra(b[k])) r.push(`${NOMI[k] || k}: ${mostra(a[k])} -> ${mostra(b[k])}`)
+  if (!d) return c ? ['Viene eliminata'] : []
+  const r = c ? campi(scheda(c), scheda(d)) : ['Ritorna nella collezione']
   const confronta = (prima: string[], dopo: string[], si: string, no: string, scrivi: (l: string[]) => string) => {
     const piu = dopo.filter((x) => !prima.includes(x))
     const meno = prima.filter((x) => !dopo.includes(x))
@@ -115,7 +114,7 @@ export function differenzeInParole(ora: Serie | undefined, poi: Serie | undefine
   }
   const volumi = (s?: Serie) => (s ? regolari(s).map(String) : [])
   const voci = (l: string[]) => l.map(voce).join(', ')
-  confronta(volumi(c), volumi(d), '+ volumi', '- volumi', (l) => inTesto(l.map(Number)))
+  confronta(volumi(c), volumi(d), '+', '-', (l) => `${l.length === 1 ? 'volume' : 'volumi'} ${inTesto(l.map(Number))}`)
   confronta(attive(c?.ed), attive(d.ed), '+ edizioni:', '- edizioni:', voci)
   confronta(attive(c?.cerca), attive(d.cerca), '+ da comprare:', '- da comprare:', voci)
   return r

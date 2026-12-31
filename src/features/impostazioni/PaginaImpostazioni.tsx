@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, SegmentedControl, Text, Title, useMantineColorScheme, type MantineColorScheme } from '@mantine/core'
 import { inBreve } from '../../domain/riepilogo'
+import { conGiorno, giorno } from '../../domain/testi'
 import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
 import { collegato, eliminaDaSolo, questo, soloQui } from '../../services/dispositivo'
@@ -35,7 +36,7 @@ export function PaginaImpostazioni() {
         testo={
           collegato()
             ? `La collezione è in ${questo()} e su GitHub. Le modifiche si inviano da sole.`
-            : `La collezione è solo in ${questo()}: se ne cancelli i dati la perdi. Ogni tanto esportala.`
+            : `La collezione è solo in ${questo()}: se ne cancelli i dati, la perdi. Ogni tanto esportala.`
         }
         nota={
           collegato() ? (
@@ -49,7 +50,7 @@ export function PaginaImpostazioni() {
           ) : (
             eliminaDaSolo() && (
               <Text fw={600} c="var(--comprare)">
-                Se per 7 giorni usi il browser senza toccare questa app, Safari elimina la collezione. L'app aggiunta
+                Se per 7 giorni usi il browser senza toccare questa app, la collezione viene eliminata. L'app aggiunta
                 alla schermata Home non ha questo limite, ma parte vuota: esporta qui e importa lì.
               </Text>
             )
@@ -87,7 +88,9 @@ export function PaginaImpostazioni() {
           testo={
             collegato()
               ? 'Salva in un file tutte le collezioni, con o senza le foto.'
-              : 'Salva in un file tutte le collezioni, o riprendile da un file già salvato.'
+              : contenuto
+                ? 'Salva in un file tutte le collezioni, o riprendile da un file già salvato.'
+                : 'Riprendi le collezioni da un file già salvato.'
           }
         >
           {contenuto && (
@@ -139,7 +142,7 @@ export function PaginaImpostazioni() {
       )}
       {__COMMIT__ && (
         <Text size="sm" c="var(--tenue)" mt="lg">
-          Versione del {new Date(__COMMIT__).toLocaleDateString('it-IT', { dateStyle: 'long' })},{' '}
+          Versione {conGiorno('del', giorno(new Date(__COMMIT__)))},{' '}
           {new Date(__COMMIT__).toLocaleTimeString('it-IT', { timeStyle: 'short' })}
         </Text>
       )}

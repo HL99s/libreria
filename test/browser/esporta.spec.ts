@@ -42,7 +42,7 @@ test('esporta la collezione con o senza le foto', async ({ page, github }) => {
   expect(con.find((x) => x.nome.endsWith('alba-a.jpg'))!.contenuto).toEqual(readFileSync('public/icona-192.png'))
 
   f = await apriFinestra(page)
-  await f.getByRole('switch', { name: 'Comprendi le foto' }).click()
+  await f.getByRole('switch', { name: 'Includi le foto' }).click()
   const senza = await scaricato(page, 'Esporta')
   expect(senza.map((x) => x.nome)).toEqual(nomi)
   const letti = senza.map((x) => JSON.parse(x.contenuto.toString()))

@@ -52,7 +52,8 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
               `${voci.length} serie` +
               (volumi > 0 ? ` · ${volumi.toLocaleString('it-IT')} ${volumi === 1 ? 'volume' : 'volumi'}` : '')
             }
-            filtri={[filtri.genere, filtri.target, ...filtri.altri.map((k) => ALTRI_FILTRI[k].nome)].filter(Boolean)}
+            filtri={[genere, target].filter(Boolean)}
+            altri={altri.map((k) => ALTRI_FILTRI[k].nome)}
             ordine={ordine === 'titolo' ? undefined : ORDINI[ordine].nome}
             togli={() => togli('genere', 'target', ...filtri.altri)}
           />

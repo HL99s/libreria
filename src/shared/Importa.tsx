@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, FileButton, Stack, Text } from '@mantine/core'
-import { COLLEZIONI, NOMI_COLLEZIONI, parte } from '../domain/collezioni'
+import { COLLEZIONI, diSerie, NOMI_COLLEZIONI, parte, type Collezione } from '../domain/collezioni'
 import { cosaCambia, FileNonValido, sostituisci } from '../domain/importazione'
 import { inBreve } from '../domain/riepilogo'
 import { dati } from '../services/archivio'
@@ -92,6 +92,9 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
   )
 }
 
+/** "manga" e "light novel" sono nomi comuni, Funko Pop e LEGO no. */
+const nomeInFrase = (c: Collezione) => (diSerie(c) ? COLLEZIONI[c].nome.toLowerCase() : COLLEZIONI[c].nome)
+
 /** Cosa c'è nel file e cosa si perde. */
 function Contenuto({ copia }: { copia: CopiaLetta }) {
   const ora = useDeposito(dati)
@@ -106,11 +109,9 @@ function Contenuto({ copia }: { copia: CopiaLetta }) {
         Nel file: <b>{inBreve(copia.dati) || 'nulla'}</b>
         {copia.foto.size > 0 && `, con ${copia.foto.size} foto`}.
       </Text>
-      {copia.senzaFoto > 0 && <Text c="var(--tenue)">Foto non comprese: {copia.senzaFoto}.</Text>}
+      {copia.senzaFoto > 0 && <Text c="var(--tenue)">Foto non incluse: {copia.senzaFoto}.</Text>}
       {restano.length > 0 && (
-        <Text c="var(--tenue)">
-          Non nel file, restano come sono: {restano.map((c) => COLLEZIONI[c].nome).join(', ')}.
-        </Text>
+        <Text c="var(--tenue)">Non sono nel file e restano come sono: {restano.map(nomeInFrase).join(', ')}.</Text>
       )}
       {via && (
         <Text c="var(--rosso-testo)" fw={600}>

@@ -11,8 +11,10 @@ import {
   togli,
   voglia,
 } from '../../domain/serie'
+import { conE } from '../../domain/situazione'
 import { inTesto } from '../../domain/testi'
 import { REGULAR, type Serie } from '../../domain/tipi'
+import { senzaTipo } from '../../domain/tipoSerie'
 import { dati } from '../../services/archivio'
 import { cambia } from '../../services/modifiche'
 
@@ -37,7 +39,7 @@ export function aggiungiVolumi(id: string, voci: [number, string][], dove: 'ho' 
   return cambiaVolumi(
     id,
     (s) => voci.reduce((x, [n, e]) => metti(x, n, e), s),
-    [nome, inTesto(numeri), ...speciali, fatto].join(' '),
+    [nome, conE(inTesto(numeri)), conE(speciali.join(', ')), fatto].filter(Boolean).join(' '),
   )
 }
 export const segnaVolume = (id: string, n: number, e = REGULAR) => aggiungiVolumi(id, [[n, e]])
@@ -45,7 +47,7 @@ export const segnaVolume = (id: string, n: number, e = REGULAR) => aggiungiVolum
 /** Restituisce la funzione che annulla. */
 export function segnaComprato(id: string, n: number, e: string) {
   const { titolo } = dati.get().serie[id]
-  return cambiaVolumi(id, (s) => compra(s, n, e), `Comprato: ${titolo} ${n}${e === REGULAR ? '' : ' ' + e}`)
+  return cambiaVolumi(id, (s) => compra(s, n, e), `Comprato: ${senzaTipo(titolo)} ${n}${e === REGULAR ? '' : ' ' + e}`)
 }
 
 /** Toglie un'edizione; se è l'unica il volume non c'è più. */
@@ -53,7 +55,7 @@ export function togliVolume(id: string, n: number, e: string) {
   const s = dati.get().serie[id]
   const dopo = togli(s, n, e)
   const cosa = edizioni(dopo, n).length ? `Volume ${n} ${e} tolto` : `Volume ${n} tolto`
-  const nonCompleta = s.conclusa && !dopo.conclusa ? '. La serie non è più completa' : ''
+  const nonCompleta = s.conclusa && !dopo.conclusa ? '. La serie non è più completa.' : ''
   cambiaVolumi(id, (x) => togli(x, n, e), cosa + nonCompleta)
 }
 
@@ -61,7 +63,11 @@ export const nonVogliVolume = (id: string, n: number, e: string) =>
   cambiaVolumi(id, (s) => nonVoglia(s, n, e), `Volume ${n}${e === REGULAR ? '' : ' ' + e} tolto da "Da comprare"`)
 
 export const aggiungiExtra = (id: string, nomi: string[]) =>
-  cambiaVolumi(id, (s) => nomi.reduce((x, e) => segnaExtra(x, e, true), s), `Aggiunto agli extra: ${nomi.join(', ')}`)
+  cambiaVolumi(
+    id,
+    (s) => nomi.reduce((x, e) => segnaExtra(x, e, true), s),
+    `${nomi.length === 1 ? 'Aggiunto' : 'Aggiunti'} agli extra: ${nomi.join(', ')}`,
+  )
 
 export const togliExtra = (id: string, e: string) =>
   cambiaVolumi(id, (s) => segnaExtra(s, e, false), `Tolto dagli extra: ${e}`)
@@ -73,5 +79,5 @@ export const rinominaEtichetta = (id: string, n: number | '', da: string, a: str
 export function eliminaSerie(id: string) {
   const { titolo } = dati.get().serie[id]
   cambia(id, (x) => elimina(x, true))
-  avvisa('Serie eliminata: ' + titolo, () => cambia(id, (x) => elimina(x, false)))
+  avvisa('Serie eliminata: ' + senzaTipo(titolo), () => cambia(id, (x) => elimina(x, false)))
 }

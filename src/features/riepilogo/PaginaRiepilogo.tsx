@@ -34,12 +34,17 @@ export function PaginaRiepilogo() {
       <dl className={stile.dati} aria-label="Collezioni">
         {/* con un tipo solo ripeterebbe il numero accanto */}
         {presenti.length > 1 && (
-          <Dato className={stile.tutti} n={volumi('manga') + volumi('novel')} testo="volumi in tutto" />
+          <Dato
+            className={stile.tutti}
+            n={volumi('manga') + volumi('novel')}
+            testo="Volumi in tutto"
+            uno="Volume in tutto"
+          />
         )}
-        <Dato a={COLLEZIONI.manga.a} n={volumi('manga')} testo="volumi manga" uno="volume manga" />
-        <Dato a={COLLEZIONI.novel.a} n={volumi('novel')} testo="volumi light novel" uno="volume light novel" />
+        <Dato a={COLLEZIONI.manga.a} n={volumi('manga')} testo="Volumi manga" uno="Volume manga" />
+        <Dato a={COLLEZIONI.novel.a} n={volumi('novel')} testo="Volumi light novel" uno="Volume light novel" />
         <Dato a={COLLEZIONI.funko.a} n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
-        <Dato a={COLLEZIONI.lego.a} n={pezzi('lego')} testo="set LEGO" />
+        <Dato a={COLLEZIONI.lego.a} n={pezzi('lego')} testo="Set LEGO" />
       </dl>
       {r && (
         <>
@@ -57,10 +62,10 @@ export function PaginaRiepilogo() {
             </Title>
           )}
           <dl className={stile.dati} aria-label={COLLEZIONI[tipo].nome}>
-            <Dato a={elenco()} n={r.serie} testo="serie" />
-            <Dato n={r.volumi} testo="volumi diversi" uno="volume" />
-            <Dato a={elenco({ stato: 'complete' })} n={r.complete} testo="serie complete" uno="serie completa" />
-            <Dato a="/comprare" n={r.comprare} testo="volumi da comprare" uno="volume da comprare" />
+            <Dato a={elenco()} n={r.serie} testo="Serie" />
+            <Dato n={r.volumi} testo="Volumi diversi" uno="Volume" />
+            <Dato a={elenco({ stato: 'complete' })} n={r.complete} testo="Serie complete" uno="Serie completa" />
+            <Dato a="/comprare" n={r.comprare} testo="Volumi da comprare" uno="Volume da comprare" />
           </dl>
           <div className={stile.sezioni}>
             <Barre

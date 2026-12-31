@@ -4,12 +4,15 @@ import type { Serie } from './tipi'
 
 const quanti = (n: number, uno: string, tanti: string) => `${n} ${n === 1 ? uno : tanti}`
 
+/** "1, 3, 5" -> "1, 3 e 5" */
+export const conE = (elenco: string) => elenco.replace(/, (?=[^,]*$)/, ' e ')
+
 function mancano(numeri: number[]) {
   if (!numeri.length) return ''
   if (numeri.length === 1) return ` (manca ${alNumero(numeri[0]).replace('al ', 'il ').replace("all'", "l'")})`
-  const gruppi = inTesto(numeri).split(', ')
-  if (gruppi.length > 3) return ` (mancano ${numeri.length} numeri)`
-  return ` (mancano ${gruppi.join(', ').replace(/, (?=[^,]*$)/, ' e ')})`
+  const gruppi = inTesto(numeri)
+  if (gruppi.split(', ').length > 3) return ` (mancano ${numeri.length} numeri)`
+  return ` (mancano ${conE(gruppi)})`
 }
 
 /** Quante edizioni speciali ed extra ci sono nel totale, anche quando sono l'unica copia di un volume. */

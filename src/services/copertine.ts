@@ -2,7 +2,7 @@
 // Un file non cambia mai: una copertina nuova ha un nome nuovo.
 import { useSyncExternalStore } from 'react'
 import { chiave } from './dispositivo'
-import type { Collezione } from '../domain/collezioni'
+import { diSerie, type Collezione } from '../domain/collezioni'
 import { perFile } from '../domain/testi'
 import { API, chiama, Errore, inBase64 } from './github'
 
@@ -95,7 +95,7 @@ export async function inviaCopertina(collezione: Collezione, titolo: string, blo
     signal: AbortSignal.timeout(60_000),
     body: JSON.stringify({ message: 'Aggiunge una copertina', content }),
   })
-  if (!r.ok) throw new Errore('Copertina non inviata (' + r.status + ')')
+  if (!r.ok) throw new Errore(`${diSerie(collezione) ? 'Copertina' : 'Foto'} non inviata (${r.status})`)
   const c = await caches.open('copertine')
   await c.put(copia(nome), comeJpeg(blob))
   mostra(nome, blob)

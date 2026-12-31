@@ -25,14 +25,14 @@ export interface Filtri {
 
 const ultima = (s: Serie) => Math.max(s.t, ...MAPPE.flatMap((m) => Object.values(s[m] || {}).map((v) => v[1])))
 export const ORDINI = {
-  titolo: { nome: 'per titolo', confronta: null },
+  titolo: { nome: 'Per titolo', confronta: null },
   volumi: {
-    nome: 'per numero di volumi',
+    nome: 'Per numero di volumi',
     confronta: (a: Serie, b: Serie) => copie(b) - copie(a),
   },
-  recenti: { nome: 'per ultima modifica', confronta: (a: Serie, b: Serie) => ultima(b) - ultima(a) },
+  recenti: { nome: 'Per ultima modifica', confronta: (a: Serie, b: Serie) => ultima(b) - ultima(a) },
   aggiunta: {
-    nome: 'per data di aggiunta',
+    nome: 'Per data di aggiunta',
     confronta: (a: Serie, b: Serie) => (b.aggiunta || '').localeCompare(a.aggiunta || ''),
   },
 }

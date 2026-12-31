@@ -32,21 +32,34 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const primo = Number(dal)
   const ultimo = Number(al ?? dal)
   const numeri = primo > 0 ? Array.from({ length: Math.max(0, ultimo - primo + 1) }, (_, i) => primo + i) : []
-  const domanda = volume ? 'Dove la aggiungi?' : 'Dove lo aggiungi?'
   const scelte = edizione === ALTRA ? daElenco(altra) : [edizione]
   const voci = numeri.flatMap((n) => scelte.map((e): [number, string] => [n, comeScritta(s, n, e)]))
   const mancano = voci.filter(([n, e]) => !edizioni(s, n).includes(e))
   const nuove = dove === 'ho' ? mancano : mancano.filter(([n, e]) => !cercate(s, n).includes(e))
   const quanti = new Set(nuove.map(([n]) => n)).size
   const tanti = numeri.length > 1
+  const domanda = volume ? 'Dove la aggiungi?' : tanti ? 'Dove li aggiungi?' : 'Dove lo aggiungi?'
+  const piuEdizioni = scelte.length > 1
 
   function avviso() {
     if (primo > 0 && ultimo > 0 && ultimo < primo) return 'Il secondo numero è più piccolo del primo.'
     if (!voci.length) return ''
     if (!mancano.length)
-      return volume ? 'Hai già questa edizione.' : tanti ? 'Hai già questi volumi.' : 'Hai già questo volume.'
-    if (!nuove.length) return tanti ? 'Li hai già, o sono in "Da comprare".' : 'È già in "Da comprare".'
-    return quanti < numeri.length ? 'Gli altri ci sono già.' : ''
+      return volume
+        ? piuEdizioni
+          ? 'Hai già queste edizioni.'
+          : 'Hai già questa edizione.'
+        : tanti
+          ? 'Hai già questi volumi.'
+          : 'Hai già questo volume.'
+    if (!nuove.length)
+      return tanti
+        ? 'Li hai già, o sono in "Da comprare".'
+        : piuEdizioni
+          ? 'Ci sono già tutte.'
+          : 'È già in "Da comprare".'
+    const altri = numeri.length - quanti
+    return altri > 1 ? 'Gli altri ci sono già.' : altri ? "L'altro c'è già." : ''
   }
 
   const extraAperto = cosa === 'extra'
@@ -147,7 +160,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
               <div className={`${stile.parte} ${extraAperto ? '' : stile.nascosto}`}>
                 <TextInput
                   label="Nome dell'extra"
-                  description="Ad esempio un fanbook o un box, che non conta come volume. Più di uno: separali con una virgola."
+                  description="Ad esempio un fanbook o un box, che non conta come volume. Se sono più di uno, separali con una virgola."
                   autoComplete="off"
                   value={extra}
                   error={extraDoppi.length > 0 && `Hai già: ${extraDoppi.join(', ')}.`}

@@ -73,13 +73,20 @@ describe('ripristino', () => {
   it('spiega le differenze', () => {
     const ora = serie({ editore: 'Due', vol: { 1: [1, 2], 5: [1, 2], 6: [1, 2] } })
     expect(differenzeInParole(ora, allora)).toEqual([
-      'editore: Due -> Uno',
-      '+ volumi 2',
+      'Editore: Due -> Uno',
+      '+ volume 2',
       '- volumi 5-6',
       '+ edizioni: Box del volume 1',
     ])
-    expect(differenzeInParole(ora, undefined)).toEqual(['viene eliminata'])
-    expect(differenzeInParole(undefined, allora)[0]).toBe('ritorna nella collezione')
+    expect(differenzeInParole(ora, undefined)).toEqual(['Viene eliminata'])
+    expect(differenzeInParole(undefined, allora)[0]).toBe('Ritorna nella collezione')
+    // un campo assente vale "no" se dall'altra parte è un sì, "niente" se è un testo
+    expect(differenzeInParole(serie(), serie({ conclusa: true, segui: true, editore: 'Uno' }))).toEqual([
+      'Completa: no -> sì',
+      'Da finire: no -> sì',
+      'Editore: niente -> Uno',
+    ])
+    expect(differenzeInParole(serie(), serie({ segui: false }))).toEqual([])
   })
 })
 
@@ -93,9 +100,9 @@ describe('ripristino con più collezioni', () => {
     const ora = { ...faro, eliminato: true, t: 9 }
     const x = ripristinaOggetto(ora, faro)!
     expect([x.eliminato, x.t > 9]).toEqual([false, true])
-    expect(differenzeOggetto(ora, x)).toEqual(['ritorna nella collezione'])
+    expect(differenzeOggetto(ora, x)).toEqual(['Ritorna nella collezione'])
     expect(ripristinaOggetto(faro, { ...faro, t: 2 })).toBe(faro)
-    expect(differenzeOggetto({ ...faro, numero: '1' }, faro)).toEqual(['numero: 1 -> niente'])
+    expect(differenzeOggetto({ ...faro, numero: '1' }, faro)).toEqual(['Numero: 1 -> niente'])
     expect(ripristinaOggetto(faro, undefined)!.eliminato).toBe(true)
   })
 })

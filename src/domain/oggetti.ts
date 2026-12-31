@@ -14,8 +14,16 @@ export const PAROLE = {
     aggiungi: 'Aggiungi Funko',
     modifica: 'Modifica Funko',
     gruppo: 'Serie',
+    tutti: 'Tutte',
   },
-  lego: { uno: 'set', tanti: 'set', aggiungi: 'Aggiungi set', modifica: 'Modifica set', gruppo: 'Tema' },
+  lego: {
+    uno: 'set',
+    tanti: 'set',
+    aggiungi: 'Aggiungi set',
+    modifica: 'Modifica set',
+    gruppo: 'Tema',
+    tutti: 'Tutti',
+  },
 }
 
 const perNome = (a: Oggetto, b: Oggetto) =>
@@ -30,15 +38,15 @@ export const elencoOggetti = (d: Dati, tipo?: TipoOggetto): VoceOggetto[] =>
 export const posseduto = (o: Oggetto) => !o.cercato
 
 export const ORDINI_OGGETTI = {
-  nome: { nome: 'per nome', confronta: null },
+  nome: { nome: 'Per nome', confronta: null },
   numero: {
-    nome: 'per numero',
+    nome: 'Per numero',
     // quelli senza numero in fondo
     confronta: (a: Oggetto, b: Oggetto) =>
       +!a.numero - +!b.numero || (a.numero || '').localeCompare(b.numero || '', 'it', { numeric: true }),
   },
   aggiunta: {
-    nome: 'per data di aggiunta',
+    nome: 'Per data di aggiunta',
     confronta: (a: Oggetto, b: Oggetto) => (b.aggiunta || '').localeCompare(a.aggiunta || ''),
   },
 }

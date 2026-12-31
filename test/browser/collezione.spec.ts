@@ -20,7 +20,7 @@ test("filtri, che restano passando a un'altra pagina", async ({ page }) => {
   const quante = page.locator('#quante')
   await expect(quante).toHaveText('4 serie · 12 volumi')
   await page.getByText('Complete', { exact: true }).click()
-  await expect(schede(page)).toHaveText([/completa · 3.*Bosco/])
+  await expect(schede(page)).toHaveText([/Completa · 3.*Bosco/])
   await vista(page, 'Da comprare')
   await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(1)
@@ -68,7 +68,7 @@ test('ordine, ricordato alla riapertura', async ({ page, github }) => {
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(schede(page).first()).toContainText('Alba')
   await page.getByRole('button', { name: 'Filtri' }).click()
-  await page.getByLabel('Ordina').selectOption('per data di aggiunta')
+  await page.getByLabel('Ordina').selectOption('Per data di aggiunta')
   await expect(schede(page).first()).toContainText('Drago')
   await page.reload()
   await expect(schede(page).first()).toContainText('Drago')
@@ -183,7 +183,7 @@ test('un volume si toglie dalla sua finestra, e si può annullare', async ({ pag
   await apriSerie(page, 'bosco')
   await page.getByRole('button', { name: 'Volume 3: Variant Natale' }).click()
   await page.getByRole('button', { name: 'Togli Variant Natale dalla collezione' }).click()
-  await expect(messaggio(page)).toContainText('Volume 3 tolto. La serie non è più completa')
+  await expect(messaggio(page)).toContainText('Volume 3 tolto. La serie non è più completa.')
   // era l'ultimo: la serie non è più completa e il 3 si può aggiungere di nuovo
   await expect(page.getByText('Hai 2 volumi')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Aggiungi il volume 3' })).toBeVisible()
@@ -573,6 +573,23 @@ test('segnare completa chiede conferma se ci sono volumi saltati', async ({ page
   await expect(f).toBeHidden()
 })
 
+test('le frasi si accordano con quanti volumi ed extra ci sono', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    const segna = (...n: number[]) => Object.fromEntries(n.map((x) => [x, [1, Date.now()] as [1, number]]))
+    Object.assign(d.serie.alba, { vol: segna(1, 2, 3, 4, 5, 6, 7, 9), aggiunta: '2024-03-08', t: Date.now() })
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await apriSerie(page, 'alba')
+  await expect(page.getByText("Nella collezione dall'8 marzo 2024")).toBeVisible()
+  await page.getByRole('switch', { name: 'Serie completa' }).click()
+  const saltato = page.getByRole('dialog', { name: "C'è un volume saltato" })
+  await expect(saltato).toContainText('Manca il volume 8.')
+  await saltato.getByRole('button', { name: 'Annulla' }).click()
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  await page.getByRole('button', { name: 'Elimina serie' }).click()
+  await expect(page.getByText('Elimini anche gli 8 volumi che contiene.')).toBeVisible()
+})
+
 test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {
   await collezioneAperta(page, 'Light novel')
   await page.getByRole('button', { name: 'Aggiungi serie' }).click()
@@ -623,24 +640,24 @@ test('riepilogo', async ({ page }) => {
   await vista(page, 'Riepilogo')
   const sezione = (t: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: t }) })
   await expect(page.locator('main dl').first().locator('> div')).toHaveText([
-    'volumi in tutto13',
-    'volumi manga12',
-    'volume light novel1',
+    'Volumi in tutto13',
+    'Volumi manga12',
+    'Volume light novel1',
     'Funko Pop0',
-    'set LEGO0',
+    'Set LEGO0',
   ])
   const totali = page.locator('main dl').last()
   await expect(totali.locator('> div')).toHaveText([
-    'serie4',
-    'volumi diversi10',
-    'serie completa1',
-    'volumi da comprare4',
+    'Serie4',
+    'Volumi diversi10',
+    'Serie completa1',
+    'Volumi da comprare4',
   ])
   await expect(sezione('Edizioni speciali').getByRole('listitem')).toHaveText(['Variant2', 'Limited1'])
   // a pari numero in ordine alfabetico
   await expect(sezione('Serie per editore').getByRole('listitem')).toHaveText(['Editore Due1', 'Editore Uno1'])
   // ogni voce apre ciò che ha contato
-  await totali.getByRole('link', { name: 'serie completa' }).click()
+  await totali.getByRole('link', { name: 'Serie completa' }).click()
   await expect(schede(page)).toHaveText([/Bosco/])
   await page.goBack()
   await sezione('Serie per editore')
@@ -650,7 +667,7 @@ test('riepilogo', async ({ page }) => {
   await page.goBack()
   // la scelta tra manga e light novel si ritrova tornando indietro
   await page.getByRole('radiogroup', { name: 'Quali serie' }).getByText('Light novel').click()
-  await expect(totali.locator('> div').first()).toHaveText('serie1')
+  await expect(totali.locator('> div').first()).toHaveText('Serie1')
   await sezione('Serie con più volumi').getByRole('link', { name: 'Cometa' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Cometa' })).toBeVisible()
   await page.goBack()
@@ -671,15 +688,15 @@ test('cronologia dei volumi aggiunti', async ({ page, github }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Cronologia' })).toBeVisible()
   const mese = (name: string) => page.getByRole('region', { name })
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    'febbraio 2027',
-    'gennaio 2027',
+    'Febbraio 2027',
+    'Gennaio 2027',
     'Collezione iniziale',
   ])
-  await expect(mese('febbraio 2027')).toContainText('5 volumi')
-  await expect(mese('febbraio 2027').getByRole('heading', { level: 3 })).toHaveText(['9 febbraio', '3 febbraio'])
-  await expect(mese('gennaio 2027')).toContainText('1 volume')
+  await expect(mese('Febbraio 2027')).toContainText('5 volumi')
+  await expect(mese('Febbraio 2027').getByRole('heading', { level: 3 })).toHaveText(['9 febbraio', '3 febbraio'])
+  await expect(mese('Gennaio 2027')).toContainText('1 volume')
   await expect(mese('Collezione iniziale')).toContainText('13 volumi')
-  const alba = mese('febbraio 2027').getByRole('link', { name: /Alba/ })
+  const alba = mese('Febbraio 2027').getByRole('link', { name: /Alba/ })
   for (const testo of ['Volumi 5-6', '5 Variant', 'Fanbook']) await expect(alba).toContainText(testo)
   // da una serie si torna qui
   await alba.click()
@@ -820,7 +837,7 @@ test('i filtri si chiudono con un tocco fuori o con "Indietro", senza lasciare l
 test('filtri attivi e ordine si leggono sotto la ricerca, che si svuota con un tocco', async ({ page }) => {
   await expect(page.locator('#perche')).toHaveCount(0)
   await page.getByRole('button', { name: 'Filtri' }).click()
-  await page.getByLabel('Ordina').selectOption('per data di aggiunta')
+  await page.getByLabel('Ordina').selectOption('Per data di aggiunta')
   await page.getByLabel('Solo con edizioni speciali').check()
   await page.keyboard.press('Escape')
   await expect(page.locator('#perche')).toHaveText('Solo con edizioni speciali · per data di aggiunta')
@@ -828,7 +845,7 @@ test('filtri attivi e ordine si leggono sotto la ricerca, che si svuota con un t
   await expect(schede(page)).toHaveCount(1)
   // i filtri si tolgono senza perdere la ricerca
   await page.getByRole('button', { name: 'Togli filtri' }).click()
-  await expect(page.locator('#perche')).toHaveText('per data di aggiunta')
+  await expect(page.locator('#perche')).toHaveText('Per data di aggiunta')
   await expect(page.getByRole('searchbox')).toHaveValue('bosco')
   await page.getByRole('button', { name: 'Svuota la ricerca' }).click()
   await expect(page.getByRole('searchbox')).toBeFocused()
@@ -859,7 +876,7 @@ test('scorrendo la cronologia il mese resta in vista', async ({ page, github }) 
   await page.reload()
   await sincronizzata(page)
   await vista(page, 'Cronologia')
-  const mese = page.getByRole('heading', { name: 'febbraio 2027' })
+  const mese = page.getByRole('heading', { name: 'Febbraio 2027' })
   await expect(mese).toBeVisible()
   await page.getByRole('link', { name: /Serie 10/ }).evaluate((e) => e.scrollIntoView({ block: 'center' }))
   await expect(mese).toBeInViewport({ ratio: 1 })

@@ -55,11 +55,11 @@ export function Esporta({ chiudi }: { chiudi: () => void }) {
       <Stack>
         <p>
           Crea un file .zip con tutte le collezioni, da conservare dove vuoi. Qui non cambia nulla
-          {collegato() && ', e la chiave di GitHub non è compresa'}.
+          {collegato() && ', e la chiave di GitHub non è inclusa'}.
         </p>
         {totale > 0 && (
           <Switch
-            label="Comprendi le foto"
+            label="Includi le foto"
             description={`${quante(totale)}: il file è molto più grande. Senza, contiene solo i dati.`}
             checked={foto}
             disabled={lavoro}

@@ -7,7 +7,6 @@
   margin: 0 -8px; padding: 8px; background: var(--fondo); box-shadow: 0 calc(var(--alto) - var(--sopra)) 0 var(--fondo);
 }
 .testata span { color: var(--tenue); font-size: 15px; font-variant-numeric: tabular-nums; }
-.nome::first-letter { text-transform: uppercase; }
 .giorno h3 { margin: 16px 0 4px; color: var(--tenue); font-size: 14px; font-weight: 600; }
 .giorno ul { list-style: none; margin: 0; padding: 0; }
 .serie {

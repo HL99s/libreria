@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, FileButton, Group, Stack, Text } from '@mantine/core'
-import type { Collezione } from '../domain/collezioni'
+import { diSerie, type Collezione } from '../domain/collezioni'
 import { inviaCopertina, riduci, useCopertina } from '../services/copertine'
 import { collegato } from '../services/dispositivo'
 import { Errore } from '../services/github'
@@ -33,9 +33,10 @@ export function useSceltaCopertina() {
     try {
       nome = await inviaCopertina(collezione, titolo, scelta.blob)
     } catch (x) {
+      const [Nome, nuova] = diSerie(collezione) ? ['Copertina', 'copertina'] : ['Foto', 'foto']
       setGuasto(
-        (x instanceof Errore ? x.message : 'Copertina non inviata') +
-          '. Riprova, oppure rinuncia alla foto nuova e salva il resto.',
+        (x instanceof Errore ? x.message : `${Nome} non inviata`) +
+          `. Riprova, oppure rinuncia alla ${nuova} nuova e salva il resto.`,
       )
     }
     if (!montata.current) return false

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daElenco, daTesto, inTesto, alNumero, perFile } from '../../src/domain/testi'
+import { daElenco, daTesto, inTesto, alNumero, conGiorno, maiuscola, perFile } from '../../src/domain/testi'
 
 describe('testi', () => {
   it('legge e scrive gli intervalli', () => {
@@ -11,6 +11,18 @@ describe('testi', () => {
   })
   it('pulisce le etichette', () => {
     expect(daElenco('variant,  box |x, Variant,')).toEqual(['Variant', 'Box x'])
+  })
+  it("l'articolo si adatta al giorno", () => {
+    expect(['2024-03-08', '2024-03-11', '2024-03-18', '2024-03-01'].map((d) => conGiorno('dal', d))).toEqual([
+      "dall'8 marzo 2024",
+      "dall'11 marzo 2024",
+      'dal 18 marzo 2024',
+      'dal 1 marzo 2024',
+    ])
+    expect(conGiorno('del', '2024-03-08')).toBe("dell'8 marzo 2024")
+  })
+  it('mette la maiuscola', () => {
+    expect(['gennaio 2027', 'è', ''].map(maiuscola)).toEqual(['Gennaio 2027', 'È', ''])
   })
   it('nomi dei file', () => {
     expect(perFile('Übel: l’asso n. 7!')).toBe('ubel-l-asso-n-7')

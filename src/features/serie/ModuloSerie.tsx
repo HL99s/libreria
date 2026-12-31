@@ -8,7 +8,7 @@ import { useVoci } from '../../shared/collezione'
 import { usePc } from '../../shared/schermo'
 import { GENERI, inOrdine, MASSIMO_GENERI, TARGET } from '../../domain/generi'
 import { campiDi, copie, etichette, salvaSerie, type CampiSerie } from '../../domain/serie'
-import { norm, oggi } from '../../domain/testi'
+import { alNumero, norm, oggi } from '../../domain/testi'
 import { conTipo, senzaTipo, tipoDi, type Tipo } from '../../domain/tipoSerie'
 import { testo as inJson } from '../../domain/unione'
 import { dati } from '../../services/archivio'
@@ -74,7 +74,10 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
   // com'è adesso, non all'apertura: possono essere arrivati altri volumi
   const attuale = id ? dati.get().serie[id] : undefined
   const volumi = attuale ? copie(attuale) : 0
-  const piena = volumi > 0 || (!!attuale && etichette(attuale.ed, '').length > 0)
+  const extra = etichette(attuale?.ed, '').length
+  const piena = volumi > 0 || extra > 0
+  /** "i 9 volumi", ma "gli 8" e "gli 11". */
+  const articolo = alNumero(volumi).startsWith("all'") ? 'gli' : 'i'
 
   function sbagliato(testo: string) {
     setErrore(testo)
@@ -191,10 +194,10 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
           conferma={() => suElimina?.()}
         >
           {volumi === 0
-            ? 'Elimini anche gli extra che contiene.'
+            ? `Elimini anche ${extra === 1 ? "l'extra" : 'gli extra'} che contiene.`
             : volumi === 1
               ? 'Elimini anche il volume che contiene.'
-              : `Elimini anche i ${volumi} volumi che contiene.`}
+              : `Elimini anche ${articolo} ${volumi} volumi che contiene.`}
         </Conferma>
       )}
       {uscita && (

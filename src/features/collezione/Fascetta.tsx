@@ -10,10 +10,10 @@ export function Fascetta({ serie: s }: { serie: Serie }) {
   return (
     <span className={`${stile.fascetta} ${tutta ? stile.completa : ''}`}>
       {unico ? (
-        'volume unico'
+        'Volume unico'
       ) : tutta ? (
         <>
-          completa · <b>{n}</b>
+          Completa · <b>{n}</b>
         </>
       ) : (
         <>
