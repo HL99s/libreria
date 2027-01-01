@@ -34,34 +34,38 @@ export function Nessuna({ quale, cerca, filtrata, testo, motivo, togliFiltri, az
   const altrove = p.length ? NOMI_COLLEZIONI.filter((c) => c !== quale).map((c) => ({ c, n: trovate(c) })) : []
   const daComprare = trovati.filter(([, o]) => !posseduto(o)).length
   const posti = altrove.filter((x) => x.n)
+  const altriPosti = qui + posti.length + daComprare > 0
   return (
     <div className={stile.vuoto}>
-      <p>{motivo || (qui || posti.length || daComprare ? 'Qui non risulta, ma si trova così:' : testo)}</p>
-      <Group justify="center" gap="xs">
-        {qui > 0 && (
-          <Button variant="default" onClick={togliFiltri}>
-            Senza filtri: {qui}
-          </Button>
-        )}
-        {posti.map(({ c, n }) => (
-          <Button
-            key={c}
-            component={Link}
-            to={{ pathname: COLLEZIONI[c].a, search: '?' + new URLSearchParams({ cerca }) }}
-            variant="default"
-          >
-            {COLLEZIONI[c].nome}: {n}
-          </Button>
-        ))}
-        {daComprare > 0 && (
-          <Button component={Link} to="/comprare" variant="default">
-            Da comprare: {daComprare}
-          </Button>
-        )}
-        <Button variant="default" onClick={azzera}>
-          Togli ricerca e filtri
-        </Button>
-      </Group>
+      <p>{motivo || (altriPosti ? 'Qui non risulta, ma si trova così:' : testo)}</p>
+      {altriPosti && (
+        <Group justify="center" gap="xs">
+          {qui > 0 && (
+            <Button variant="default" onClick={togliFiltri}>
+              Senza filtri: {qui}
+            </Button>
+          )}
+          {posti.map(({ c, n }) => (
+            <Button
+              key={c}
+              component={Link}
+              to={{ pathname: COLLEZIONI[c].a, search: '?' + new URLSearchParams({ cerca }) }}
+              variant="default"
+            >
+              {COLLEZIONI[c].nome}: {n}
+            </Button>
+          ))}
+          {daComprare > 0 && (
+            <Button component={Link} to="/comprare" variant="default">
+              Da comprare: {daComprare}
+            </Button>
+          )}
+        </Group>
+      )}
+      {/* su una riga sua: non è un altro posto dove guardare */}
+      <Button variant="default" onClick={azzera}>
+        Togli ricerca e filtri
+      </Button>
     </div>
   )
 }

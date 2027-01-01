@@ -286,3 +286,85 @@ test("nell'app sull'iPhone i dati di un pezzo si vedono senza scorrere", async (
   const barra = await riquadro(page.getByRole('navigation'))
   expect(data.y + data.height).toBeLessThanOrEqual(barra.y)
 })
+
+test('i filtri attivi hanno tutta la riga, e "Togli filtri" sta accanto al conteggio', async ({ page, github }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  github.altroDispositivo((d) => {
+    d.serie.eco = { ...d.serie.eco, generi: ['Fantascienza'], target: 'Shonen', t: Date.now() }
+  })
+  await page.goto('/#/?genere=Fantascienza&target=Shonen&speciali=si')
+  await page.reload()
+  await sincronizzata(page)
+  const perche = await riquadro(page.locator('#perche'))
+  const quante = await riquadro(page.locator('#quante'))
+  const togli = await riquadro(page.getByRole('button', { name: 'Togli filtri' }))
+  expect.soft(perche.width).toBeGreaterThan(350)
+  expect.soft(Math.abs(togli.y + togli.height / 2 - quante.y - quante.height / 2)).toBeLessThan(2)
+  expect.soft(perche.y).toBeGreaterThanOrEqual(quante.y + quante.height)
+})
+
+test('senza risultati, "Togli ricerca e filtri" non è in fila con gli altri posti', async ({ page }) => {
+  await cerca(page, 'cometa')
+  const altrove = await riquadro(page.getByRole('link', { name: 'Light novel: 1' }))
+  const togli = page.getByRole('button', { name: 'Togli ricerca e filtri' })
+  expect((await riquadro(togli)).y).toBeGreaterThanOrEqual(altrove.y + altrove.height)
+  await cerca(page, 'niente di simile')
+  await expect(page.getByText('Nessuna serie trovata.')).toBeVisible()
+  await togli.click()
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+})
+
+test("nel modulo dei Funko l'edizione è più larga del numero, in quello dei LEGO no", async ({ page }) => {
+  for (const [collezione, apre, secondo, volte] of [
+    ['Funko Pop', 'Aggiungi Funko', 'Edizione', 2],
+    ['LEGO', 'Aggiungi set', 'Pezzi', 1],
+  ] as const) {
+    await collezioneAperta(page, collezione)
+    await page.getByRole('button', { name: apre }).click()
+    const f = page.getByRole('dialog')
+    const largo = async (nome: string) => (await riquadro(f.getByLabel(nome, { exact: true }))).width
+    await expect(f.getByLabel('Numero')).toBeVisible()
+    await expect.poll(async () => (await largo(secondo)) / (await largo('Numero'))).toBeCloseTo(volte, 1)
+    await page.keyboard.press('Escape')
+    await expect(f).toBeHidden()
+  }
+})
+
+test('la ricerca è alta per il dito, come "Filtri"', async ({ page }) => {
+  test.skip(!telefono(page), 'riguarda gli schermi a tocco')
+  const ricerca = await riquadro(page.getByRole('searchbox'))
+  const filtri = await riquadro(page.getByRole('button', { name: 'Filtri' }))
+  expect(ricerca.height).toBe(filtri.height)
+})
+
+test("senza avvisi, sopra i pulsanti di Scollega c'è una distanza sola", async ({ page }) => {
+  await vista(page, 'Impostazioni')
+  await page.getByRole('button', { name: /^Scollega/ }).click()
+  const f = page.getByRole('dialog')
+  const testo = await riquadro(f.locator('p').first())
+  const scollega = await riquadro(f.getByRole('button', { name: 'Scollega', exact: true }))
+  expect(scollega.y - testo.y - testo.height).toBeLessThan(20)
+})
+
+test('finestre strette: ricerca e filtri in riga da 900px, i cinque numeri del riepilogo da 1010', async ({ page }) => {
+  const nonEsce = async (quando: string) =>
+    expect
+      .soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), quando)
+      .toBeLessThanOrEqual(0)
+  for (const width of [900, 960]) {
+    await page.setViewportSize({ width, height: 800 })
+    const ricerca = await riquadro(page.getByRole('searchbox'))
+    const situazione = await riquadro(page.getByRole('radiogroup', { name: 'Situazione' }))
+    expect.soft(situazione.x, `${width}`).toBeGreaterThan(ricerca.x + ricerca.width)
+    await nonEsce(`${width}`)
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await vista(page, 'Riepilogo')
+  await page.setViewportSize({ width: 1010, height: 800 })
+  const alti = await page
+    .locator('dl[aria-label="Collezioni"] > div')
+    .evaluateAll((l) => l.map((e) => e.getBoundingClientRect().y))
+  expect.soft(alti).toHaveLength(5)
+  expect.soft(new Set(alti).size).toBe(1)
+  await nonEsce('1010')
+})

@@ -28,12 +28,18 @@ export function Scollega({ chiudi }: { chiudi: () => void }) {
           Da {questo()} vengono tolte la chiave e la copia della collezione. Su GitHub e sugli altri dispositivi non
           cambia nulla. Per ricollegarti servirà di nuovo la chiave.
         </p>
-        <Text role="alert" c="var(--rosso-testo)" mih={avvisato ? '3.1em' : undefined}>
+        {/* vuoto non deve contare come una riga: resta lo spazio di una sola distanza */}
+        <Text
+          role="alert"
+          c="var(--rosso-testo)"
+          mih={avvisato ? '3.1em' : undefined}
+          mt={avvisato || perse ? undefined : 'calc(-1 * var(--mantine-spacing-md))'}
+        >
           {perse && 'Ci sono modifiche non ancora inviate a GitHub: se scolleghi ora, le perdi.'}
         </Text>
         <Stack gap="xs">
           <Button
-            color="red.8"
+            color="red.9"
             loading={lavoro}
             onClick={() => {
               setLavoro(true)

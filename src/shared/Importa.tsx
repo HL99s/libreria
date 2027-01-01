@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, FileButton, Stack, Text } from '@mantine/core'
+import { Box, Button, FileButton, Stack, Text } from '@mantine/core'
 import { COLLEZIONI, diSerie, NOMI_COLLEZIONI, parte, type Collezione } from '../domain/collezioni'
 import { cosaCambia, FileNonValido, sostituisci } from '../domain/importazione'
 import { inBreve } from '../domain/riepilogo'
@@ -59,10 +59,11 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
     <Finestra titolo="Importa una copia" chiudi={chiudi} coperta={esporta}>
       <Stack>
         <p>Scegli il file .zip creato con "Esporta la collezione". La collezione tornerà com'è nel file.</p>
-        <div role="status">
+        {/* vuoto non deve contare come una riga: resta lo spazio di una sola distanza */}
+        <Box role="status" mt={errore || copia ? undefined : 'calc(-1 * var(--mantine-spacing-md))'}>
           {errore && <Text c="var(--rosso-testo)">{errore}</Text>}
           {copia && !errore && <Contenuto copia={copia} />}
-        </div>
+        </Box>
         <Stack gap="xs">
           <FileButton resetRef={azzera} accept=".zip,application/zip" onChange={scegli}>
             {(p) => (

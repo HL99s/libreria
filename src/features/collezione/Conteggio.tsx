@@ -21,20 +21,19 @@ export function Conteggio({ testo, filtri, altri = [], ordine, togli }: Props) {
   const perche = [...filtri, ...frasi.map((t, i) => (filtri.length + i ? minuscola(t) : t))].join(' · ')
   return (
     <div className={stile.conteggio}>
-      <div>
-        <Text id="quante" role="status" size="sm" c="var(--tenue)">
-          {testo}
-        </Text>
-        {perche && (
-          <Text id="perche" size="sm" fw={550}>
-            {perche}
-          </Text>
-        )}
-      </div>
+      <Text id="quante" role="status" size="sm" c="var(--tenue)">
+        {testo}
+      </Text>
       {filtri.length + altri.length > 0 && (
-        <Button variant="subtle" size="sm" px="xs" mih={44} my={-10} mr={-10} c="var(--verde-testo)" onClick={togli}>
+        <Button variant="subtle" size="sm" px="xs" mih={44} my={-11} mr={-10} c="var(--verde-testo)" onClick={togli}>
           Togli filtri
         </Button>
+      )}
+      {/* su tutta la riga: con più filtri accanto al pulsante andrebbe a capo */}
+      {perche && (
+        <Text id="perche" className={stile.perche} size="sm" fw={550}>
+          {perche}
+        </Text>
       )}
     </div>
   )

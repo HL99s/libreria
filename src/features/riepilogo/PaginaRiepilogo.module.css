@@ -6,9 +6,9 @@
 .dati a::after { position: absolute; inset: -6px; border-radius: 8px; content: ''; }
 .dati a:hover { text-decoration: underline; }
 /* da solo sulla prima riga, finché i cinque numeri non stanno affiancati */
-@media (max-width: 1099px) { .dati .tutti { grid-column: 1 / -1; } }
+@media (max-width: 1009px) { .dati .tutti { grid-column: 1 / -1; } }
 /* quattro per riga anche con lo spazio della tacca: altrimenti l'ultimo andrebbe a capo da solo */
-@media (min-width: 600px) and (max-width: 1099px) { .dati { grid-template-columns: repeat(4, minmax(max-content, 1fr)); } }
+@media (min-width: 600px) and (max-width: 1009px) { .dati { grid-template-columns: repeat(4, minmax(max-content, 1fr)); } }
 .scelta { display: flex; max-width: 420px; margin: 32px 0 16px; }
 .dati dd { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 /* a colonne e non a griglia: accanto a un elenco lungo non resta il vuoto */

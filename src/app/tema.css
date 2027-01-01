@@ -52,5 +52,5 @@ html:has([role='dialog'][aria-modal='true']) { overflow: hidden; }
 /* sotto i 16px Safari ingrandisce la pagina quando si tocca un campo */
 @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
 /* abbastanza alti per le dita: quelli di Mantine sono 42px */
-@media (pointer: coarse) { .mantine-Button-root { min-height: 44px; } }
+@media (pointer: coarse) { .mantine-Button-root, input[type='search'] { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; } }

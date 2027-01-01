@@ -12,6 +12,7 @@ import type { TipoOggetto } from '../../domain/tipi'
 import { dati } from '../../services/archivio'
 import { nuovoId } from '../../services/modifiche'
 import { cambiaOggetto } from './azioni'
+import stile from './PaginaOggetto.module.css'
 
 interface Props {
   /** null = nuovo */
@@ -100,7 +101,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
             error={errore}
             {...testo('nome')}
           />
-          <Group grow align="flex-start">
+          <div className={stile.coppia} data-tipo={tipo}>
             <TextInput label="Numero" maxLength={20} inputMode="numeric" {...testo('numero')} />
             {tipo === 'lego' ? (
               <TextInput
@@ -113,7 +114,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
             ) : (
               <TextInput label="Edizione" description="Vuota se è una regular." maxLength={60} {...testo('edizione')} />
             )}
-          </Group>
+          </div>
           <TextInput label={parole.gruppo} maxLength={60} list="gruppi" {...testo('gruppo')} />
           <datalist id="gruppi">
             {gruppi(voci).map((g) => (
