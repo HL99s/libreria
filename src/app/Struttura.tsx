@@ -11,6 +11,7 @@ import {
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { FinestraChiave } from '../shared/Chiave'
 import { ultimaCollezione } from '../shared/collezione'
+import { CHIAVE } from '../shared/errori'
 import { useIndietro } from '../shared/indietro'
 import { usePc } from '../shared/schermo'
 import { COLLEZIONI } from '../domain/collezioni'
@@ -33,8 +34,6 @@ const VOCI = [
 ]
 /** Quante stanno nella barra del telefono; le altre sono in "Altro". */
 const SUL_TELEFONO = 3
-/** Gli errori che si risolvono con un'altra chiave: vedi `services/github.ts`. */
-const CHIAVE = /^(Chiave|La chiave) /
 
 /** Sta in una riga anche sui telefoni stretti; intero è nelle Impostazioni. */
 const inBreve = (errore: string) =>

@@ -82,6 +82,8 @@ export class GitHubFinto {
   file: Record<string, { testo: string; sha: number }> = {}
   /** Quelle inviate, con la cartella della collezione. */
   copertine: string[] = []
+  /** Tutte le richieste arrivate, anche quelle rifiutate. */
+  richieste = 0
   scaricate = 0
   scritture = 0
   /** Stato con cui rispondere all'invio delle copertine. */
@@ -116,6 +118,7 @@ export class GitHubFinto {
 
   async collega(page: Page) {
     await page.route('https://api.github.com/**', async (route) => {
+      this.richieste++
       const r = route.request()
       const headers = {
         'access-control-allow-origin': '*',
@@ -199,6 +202,12 @@ export async function apri(page: Page) {
 }
 export const sincronizzata = (page: Page) =>
   expect(page.locator('#stato')).toHaveText('Sincronizzato', { timeout: 10_000 })
+/**
+ * Di quanto la pagina esce di lato. Non si confronta con `innerWidth`: sul telefono si allarga insieme al contenuto, e la
+ * differenza sarebbe sempre zero.
+ */
+export const fuoriDiLato = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 /** Le serie nell'elenco della collezione. */
 export const schede = (page: Page) => page.getByRole('list', { name: 'Serie' }).getByRole('listitem')
 export const cerca = (page: Page, t: string) => page.getByRole('searchbox').fill(t)

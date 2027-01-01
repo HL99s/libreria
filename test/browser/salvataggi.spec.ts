@@ -48,6 +48,35 @@ test('una copia della demo non si ripristina', () => {
   expect(r.status).toBe(1)
 })
 
+test("una copia con un oggetto eliminato che su GitHub non c'è si ripristina", () => {
+  const info = test.info()
+  test.skip(info.project.name !== 'pc', 'non usa il browser')
+  const dati = info.outputPath('github')
+  const copia = info.outputPath('copia')
+  for (const c of [dati, copia]) mkdirSync(join(c, 'dati'), { recursive: true })
+  const funko = (nome: string, eliminato: boolean) => ({ tipo: 'funko', nome, eliminato, t: 1 })
+  writeFileSync(join(dati, 'dati', 'manga.json'), '{"versione":1,"serie":{}}')
+  writeFileSync(
+    join(copia, 'dati', 'funko.json'),
+    JSON.stringify({ versione: 1, oggetti: { a: funko('Astronauta', true), b: funko('Bardo', false) } }),
+  )
+  const git = (...a: string[]) => execFileSync('git', ['-C', dati, ...a])
+  git('init', '-q')
+  git('add', '.')
+  git('-c', 'user.name=prova', '-c', 'user.email=prova@example.com', 'commit', '-qm', 'Prova')
+
+  const r = spawnSync(process.execPath, ['scripts/salvataggi.ts', 'ripristina', join(copia, 'dati', 'funko.json')], {
+    encoding: 'utf8',
+    env: { ...process.env, LIBRERIA_DATI: dati },
+    input: '\n', // mostra cosa cambierebbe ed esce
+  })
+  expect(r.stderr).toBe('')
+  expect(r.stdout).toContain('1. Bardo (Funko Pop)')
+  expect(r.stdout).not.toContain('Astronauta')
+  expect(r.stdout).toContain('Non ho cambiato nulla.')
+  expect(r.status).toBe(0)
+})
+
 test('una copia nuova toglie solo quelle che comprende già', () => {
   const info = test.info()
   test.skip(info.project.name !== 'pc', 'non usa il browser')

@@ -1,5 +1,17 @@
 import type { Page } from '@playwright/test'
-import { elimina, collezione, oggetti, apri, CHIAVE, expect, schede, sincronizzata, test, vista } from './base'
+import {
+  elimina,
+  collezione,
+  oggetti,
+  apri,
+  CHIAVE,
+  expect,
+  fuoriDiLato,
+  schede,
+  sincronizzata,
+  test,
+  vista,
+} from './base'
 
 /** Senza GitHub, con una serie inserita solo in questo browser. */
 async function soloQui(page: Page) {
@@ -44,7 +56,7 @@ test('senza chiave funziona solo sul dispositivo', async ({ page, github }) => {
   await page.reload()
   await vista(page, 'Collezione')
   await expect(schede(page)).toHaveCount(1)
-  expect(github.scritture).toBe(0)
+  expect(github.richieste).toBe(0)
 })
 
 test('dalle impostazioni si collega GitHub', async ({ page }) => {
@@ -92,7 +104,7 @@ test('la pagina non scorre di lato', async ({ page, github }) => {
   ]) {
     await page.goto('/#/' + a)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), a).toBeLessThanOrEqual(0)
+    expect(await fuoriDiLato(page), a).toBeLessThanOrEqual(0)
   }
 })
 
@@ -104,6 +116,27 @@ const senzaAccesso = (page: Page, status: number) =>
       json: {},
     }),
   )
+
+test('con la chiave scaduta il pulsante nelle Impostazioni non cambia mentre si ritenta', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('chiave', 'scaduta'))
+  await page.goto('/')
+  await vista(page, 'Impostazioni')
+  const nuova = page.getByRole('main').getByRole('button', { name: 'Inserisci una nuova chiave' })
+  await expect(nuova).toBeVisible()
+  // GitHub non risponde finché non lo si dice
+  let rispondi = () => {}
+  const attesa = new Promise<void>((f) => (rispondi = f))
+  await page.route('https://api.github.com/**', async (r) => {
+    await attesa
+    await r.fallback()
+  })
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await expect(page.locator('#stato')).toHaveText('Sincronizzo…')
+  expect(await nuova.count()).toBe(1)
+  rispondi()
+  await expect(page.locator('#stato')).toHaveText('Chiave non valida o scaduta')
+  await expect(nuova).toBeVisible()
+})
 
 test('con la chiave scaduta se ne inserisce una nuova da dove ci si trova', async ({ page, github }) => {
   await page.addInitScript(() => {

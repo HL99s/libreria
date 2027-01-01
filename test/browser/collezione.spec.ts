@@ -594,6 +594,24 @@ test('le frasi si accordano con quanti volumi ed extra ci sono', async ({ page, 
   await expect(page.getByText("Elimini Alba d'acciaio e gli 8 volumi che contiene.")).toBeVisible()
 })
 
+test('una serie doppia si può correggere', async ({ page, github }) => {
+  github.altroDispositivo((d) => (d.serie.bosco2 = { ...d.serie.bosco, t: Date.now() }))
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await page.goto('/#/serie/bosco2')
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  const f = page.getByRole('dialog', { name: 'Modifica serie' })
+  await f.getByLabel('Editore').fill('Editore Tre')
+  // il titolo di un'altra serie resta vietato
+  const titolo = f.getByLabel('Titolo', { exact: true })
+  await titolo.fill('Eco')
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(f.getByText('Questa serie è già nella collezione.')).toBeVisible()
+  await titolo.fill('Bosco')
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(f).toBeHidden()
+  await expect.poll(() => github.dati.serie.bosco2.editore, { timeout: 10_000 }).toBe('Editore Tre')
+})
+
 test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {
   await collezioneAperta(page, 'Light novel')
   await page.getByRole('button', { name: 'Aggiungi serie' }).click()

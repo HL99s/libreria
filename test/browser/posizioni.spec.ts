@@ -6,6 +6,7 @@ import {
   collezione,
   collezioneAperta,
   expect,
+  fuoriDiLato,
   messaggio,
   modificaSerie,
   oggetti,
@@ -121,7 +122,7 @@ test("con l'iPhone in orizzontale i quattro numeri del riepilogo stanno in riga"
     const alti = await dati.evaluateAll((l) => l.slice(-4).map((e) => e.getBoundingClientRect().y))
     expect.soft(new Set(alti).size, nome).toBe(1)
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(await fuoriDiLato(page)).toBeLessThanOrEqual(0)
 })
 
 test('sul telefono i pulsanti di una conferma sono allineati', async ({ page }) => {
@@ -342,10 +343,7 @@ test("senza avvisi, sopra i pulsanti di Scollega c'è una distanza sola", async 
 })
 
 test('finestre strette: ricerca e filtri in riga da 900px, i cinque numeri del riepilogo da 1010', async ({ page }) => {
-  const nonEsce = async (quando: string) =>
-    expect
-      .soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), quando)
-      .toBeLessThanOrEqual(0)
+  const nonEsce = async (quando: string) => expect.soft(await fuoriDiLato(page), quando).toBeLessThanOrEqual(0)
   for (const width of [900, 960]) {
     await page.setViewportSize({ width, height: 800 })
     const ricerca = await riquadro(page.getByRole('searchbox'))

@@ -79,7 +79,9 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
     if (copertina.occupata) return
     if (!campi.titolo.trim()) return sbagliato('Scrivi il titolo.')
     const titolo = conTipo(campi.titolo.trim(), tipo, aperta)
-    if (voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo)))
+    // un doppione arrivato da un altro dispositivo si deve poter correggere: conta solo se cambia il titolo
+    const altro = !id || campi.titolo !== iniziali.titolo
+    if (altro && voci.some(([k, s]) => k !== id && norm(s.titolo) === norm(titolo)))
       return sbagliato('Questa serie è già nella collezione.')
     const codice = id ?? nuovoId()
     const cop = await copertina.invia(tipo, senzaTipo(titolo))

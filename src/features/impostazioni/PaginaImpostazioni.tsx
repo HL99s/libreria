@@ -7,6 +7,7 @@ import { useDeposito } from '../../services/deposito'
 import { collegato, eliminaDaSolo, questo, soloQui } from '../../services/dispositivo'
 import { chiaveDaRifare, problema, PASSEGGERO, sincronizza, stato } from '../../services/sincronizza'
 import { FinestraChiave } from '../../shared/Chiave'
+import { CHIAVE } from '../../shared/errori'
 import { Esporta } from '../../shared/Esporta'
 import { Importa } from '../../shared/Importa'
 import { Voce } from '../../shared/Voce'
@@ -15,7 +16,8 @@ import { Svuota } from './Svuota'
 
 export function PaginaImpostazioni() {
   const scritta = useDeposito(stato)
-  const guasto = useDeposito(problema) === scritta && !!scritta
+  const errore = useDeposito(problema)
+  const guasto = errore === scritta && !!scritta
   // senza keepTransitions inserirebbe un <style>, che la CSP blocca
   const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true })
   const [chiave, setChiave] = useState(false)
@@ -57,8 +59,8 @@ export function PaginaImpostazioni() {
           )
         }
       >
-        {/* con una chiave da rifare, riprovare non serve */}
-        {chiaveDaRifare() ? (
+        {/* con una chiave da rifare, riprovare non serve; `errore` resta mentre si ritenta, così il pulsante non cambia */}
+        {chiaveDaRifare() || CHIAVE.test(errore) ? (
           <Button onClick={() => setChiave(true)}>
             {collegato() ? 'Inserisci una nuova chiave' : 'Collega GitHub'}
           </Button>

@@ -5,6 +5,7 @@ import {
   collezione,
   collezioneAperta,
   expect,
+  fuoriDiLato,
   messaggio,
   oggetti,
   sincronizzata,
@@ -42,6 +43,7 @@ test.describe('con una collezione', () => {
       'aria-current',
       'page',
     )
+    await sincronizzata(page) // una modifica si invia dopo qualche secondo
     expect(github.scritture).toBe(0)
   })
 
@@ -84,6 +86,7 @@ test.describe('con una collezione', () => {
     await voci(page).getByRole('link', { name: 'Gru' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Gru' })).toBeVisible()
     await expect(page.locator('main dl')).not.toContainText('Edizione')
+    await sincronizzata(page) // una modifica si invia dopo qualche secondo
     expect(github.scritture).toBe(0)
   })
 
@@ -307,7 +310,7 @@ test.describe('con una collezione', () => {
         .first()
         .evaluate((e) => e.clientWidth)
       expect.soft(largo, `${width}`).toBeGreaterThan(110)
-      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+      expect.soft(await fuoriDiLato(page)).toBeLessThanOrEqual(0)
     }
   })
 
@@ -323,9 +326,7 @@ test.describe('con una collezione', () => {
     const lungo = page.getByRole('button', { name: /volume 3 Limited con cofanetto/ })
     await expect(lungo).toBeVisible()
     if (page.viewportSize()!.width < 800) await page.setViewportSize({ width: 360, height: 700 })
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    ).toBeLessThanOrEqual(0)
+    expect(await fuoriDiLato(page)).toBeLessThanOrEqual(0)
     await lungo.click()
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
     const ultimo = (await page.getByRole('button', { name: /comprato: Cuoco/ }).boundingBox())!

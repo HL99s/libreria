@@ -12,11 +12,12 @@ const fingiApp = (page: Page) =>
 const gestoAnnullato = (page: Page) =>
   page.evaluate(() => !document.body.dispatchEvent(new Event('gesturestart', { bubbles: true, cancelable: true })))
 
-test("il gesto di Safari è annullato solo nell'app installata", async ({ page, context }) => {
+test("il gesto di Safari è annullato solo nell'app installata", async ({ page, context, github }) => {
   await apri(page)
   expect(await gestoAnnullato(page)).toBe(false)
   await expect(page.locator('meta[name=viewport]')).not.toHaveAttribute('content', /user-scalable/)
   const app = await context.newPage()
+  await github.collega(app)
   await fingiApp(app)
   await app.goto('./')
   await expect(app.getByRole('navigation')).toBeVisible()

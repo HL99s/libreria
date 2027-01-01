@@ -41,7 +41,7 @@ test('dalla collezione vuota si riprende tutto, foto comprese', async ({ page, g
   await page.reload()
   await expect(schede(page)).toHaveCount(4)
   // che restino anche le foto lo controlla copia-copertine.spec.ts
-  expect(github.scaricate + github.scritture).toBe(0)
+  expect(github.richieste).toBe(0)
 })
 
 test('su una collezione già presente dice cosa si perde, e si può annullare', async ({ page, context, github }) => {

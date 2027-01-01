@@ -258,7 +258,7 @@ async function ripristina(percorso?: string) {
       .map((id) => {
         const ora = oggettiOra[id]
         const poi = m.ripristino.ripristinaOggetto(ora, oggettiAllora[id])
-        const { tipo, nome: n } = (ora || poi)!
+        const { tipo, nome: n } = ora || oggettiAllora[id] // `poi` manca se la copia ha solo un eliminato
         const righe = m.ripristino.differenzeOggetto(ora, poi)
         const titolo = `${n} (${m.collezioni.COLLEZIONI[tipo].nome})`
         return {

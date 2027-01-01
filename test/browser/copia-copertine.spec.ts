@@ -40,5 +40,5 @@ test('le foto importate senza GitHub restano alla riapertura', async ({ page, gi
       await expect.poll(() => img.evaluate((x: HTMLImageElement) => x.naturalWidth)).toBeGreaterThan(0)
     await page.reload()
   }
-  expect(github.scaricate).toBe(0)
+  expect(github.richieste).toBe(0)
 })
