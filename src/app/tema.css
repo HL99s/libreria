@@ -12,12 +12,12 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root[data-mantine-color-scheme='light'] {
-  --fondo: #eceff3; --piano: #ffffff; --inchiostro: #14171c; --tenue: #59616e; --linea: #cfd5dd;
+  --fondo: #eceff3; --piano: #ffffff; --inchiostro: #14171c; --tenue: #59616e; --linea: #cfd5dd; --bordo: #a5adb9; --scelte: #d6dce4;
   --comprare: #a34a00; --verde-testo: #0f744b; --rosso-testo: #c22525; --speciale-testo: #6a3cc4; --extra: #1f5fae;
   --mantine-color-body: var(--piano); --mantine-color-dimmed: var(--tenue); --mantine-color-placeholder: var(--tenue); --mantine-color-error: var(--rosso-testo);
 }
 :root[data-mantine-color-scheme='dark'] {
-  --fondo: #121418; --piano: #1d2026; --inchiostro: #f1f3f6; --tenue: #a4acb9; --linea: #373c46;
+  --fondo: #121418; --piano: #1d2026; --inchiostro: #f1f3f6; --tenue: #a4acb9; --linea: #373c46; --bordo: var(--linea);
   --comprare: #ffb066; --verde-testo: #6bc09b; --rosso-testo: #ff9d9d; --speciale-testo: #bda5f7; --extra: #8fbef5;
   --mantine-color-body: var(--piano); --mantine-color-dimmed: var(--tenue); --mantine-color-placeholder: var(--tenue); --mantine-color-error: var(--rosso-testo);
 }
@@ -38,8 +38,13 @@
 /* i grigi di Mantine quasi non si vedono: un interruttore spento sembrerebbe disattivato */
 .mantine-Switch-input:not(:checked, :disabled) + .mantine-Switch-track { background-color: var(--spento); }
 .mantine-Checkbox-input:not(:checked, :disabled) { border-color: var(--spento); }
+/* nel chiaro i grigi di Mantine sono troppo vicini a pagina e finestre: bordi di campi e pulsanti, e ciò che è disattivato */
+:root[data-mantine-color-scheme='light'] { --mantine-color-gray-4: var(--bordo); --mantine-color-disabled-color: var(--spento); }
+:root[data-mantine-color-scheme='light'] .mantine-Switch-root { --switch-disabled-color: #bcc4cf; }
+/* le scelte non attive, e quando ci si passa sopra */
+:root[data-mantine-color-scheme='light'] .mantine-Chip-root { --mantine-color-gray-1: var(--scelte); --mantine-color-gray-2: #c9d0da; }
 /* nel chiaro il fondo dei selettori è quasi quello della pagina, e la voce scelta non risaltava */
-:root[data-mantine-color-scheme='light'] .mantine-SegmentedControl-root { background-color: #d6dce4; }
+:root[data-mantine-color-scheme='light'] .mantine-SegmentedControl-root { background-color: var(--scelte); }
 /* e nello scuro i bordi si perdevano nella pagina */
 :root[data-mantine-color-scheme='dark'] .mantine-SegmentedControl-root { background-color: var(--mantine-color-dark-6); --sc-color: var(--mantine-color-dark-4); }
 html { color-scheme: light dark; }

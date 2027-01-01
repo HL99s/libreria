@@ -394,7 +394,7 @@ test.describe('con una collezione', () => {
     expect(ultimo.y + ultimo.height).toBeLessThanOrEqual(avviso.y)
   })
 
-  test('errori, interruttori, caselle e barre di scelta si distinguono dallo sfondo nei due temi', async ({ page }) => {
+  test('errori, interruttori, caselle, campi e scelte si distinguono dallo sfondo nei due temi', async ({ page }) => {
     const contrasto = (l: Locator, quale: 'color' | 'backgroundColor' | 'borderTopColor') =>
       l.evaluate((e, k) => {
         const luce = (c: string) =>
@@ -414,6 +414,15 @@ test.describe('con una collezione', () => {
       const interruttore = page.getByRole('switch', { name: 'Sto completando' }).locator('+ *')
       await page.goto('/#/serie/alba')
       expect.soft(await contrasto(interruttore, 'backgroundColor'), 'interruttore ' + tema).toBeGreaterThan(3)
+      await page.goto('/#/serie/bosco')
+      expect.soft(await contrasto(interruttore, 'backgroundColor'), 'disattivato ' + tema).toBeGreaterThan(1.25)
+      const scritta = page.locator('label', { hasText: 'Sto completando' })
+      expect.soft(await contrasto(scritta, 'color'), 'scritta disattivata ' + tema).toBeGreaterThan(3)
+      const manca = page
+        .getByRole('listitem')
+        .filter({ hasText: /^Manca$/ })
+        .locator('i')
+      expect.soft(await contrasto(manca, 'borderTopColor'), 'volume mancante ' + tema).toBeGreaterThan(1.6)
       await page.goto('/#/')
       const barra = page.getByRole('radiogroup', { name: 'Quale collezione' })
       expect.soft(await contrasto(barra, 'backgroundColor'), 'barra ' + tema).toBeGreaterThan(1.15)
@@ -424,6 +433,12 @@ test.describe('con una collezione', () => {
       expect.soft(await contrasto(casella, 'borderTopColor'), 'casella ' + tema).toBeGreaterThan(3)
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: 'Aggiungi serie' }).click()
+      const genere = page.locator('.mantine-Chip-label', { hasText: 'Avventura' })
+      expect.soft(await contrasto(genere, 'backgroundColor'), 'genere ' + tema).toBeGreaterThan(1.3)
+      const campo = page.getByLabel('Editore')
+      expect.soft(await contrasto(campo, 'borderTopColor'), 'campo ' + tema).toBeGreaterThan(1.8)
+      const pulsante = page.getByRole('button', { name: 'Scegli copertina' })
+      expect.soft(await contrasto(pulsante, 'borderTopColor'), 'pulsante ' + tema).toBeGreaterThan(1.8)
       await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
       const errore = page.getByText('Scrivi il titolo.')
       expect.soft(await contrasto(errore, 'color'), 'errore ' + tema).toBeGreaterThan(4.5)
