@@ -44,3 +44,9 @@
   .struttura { padding-left: var(--barra-pc); }
   .pagina { padding: 28px calc(32px + var(--destra)) calc(64px + var(--demo, 0px)) 32px; }
 }
+/* iPhone in orizzontale: la scritta in fondo, che avvisa se manca la rete, deve starci senza scorrere */
+@media (min-width: 800px) and (max-height: 500px) {
+  .barra { gap: 0; padding-block: 12px 0; }
+  .nome { padding-bottom: 8px; font-size: 20px; }
+  .stato { padding-block: 6px; font-size: 13px; }
+}

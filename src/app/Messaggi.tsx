@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button } from '@mantine/core'
 import { chiudiMessaggio, useMessaggio } from '../shared/messaggio'
 import stile from './Messaggi.module.css'
@@ -11,6 +11,18 @@ export function Messaggi() {
     const t = setTimeout(chiudiMessaggio, 6000)
     return () => clearTimeout(t)
   }, [messaggio])
+  // il messaggio può comparire sotto il dito: il secondo di due tocchi nello stesso punto non deve premere "Annulla"
+  const doppio = useRef(false)
+  useEffect(() => {
+    let prima = { x: 0, y: 0, quando: -Infinity }
+    function guarda({ clientX: x, clientY: y, timeStamp: quando }: MouseEvent) {
+      doppio.current = quando - prima.quando < 500 && Math.hypot(x - prima.x, y - prima.y) < 40
+      prima = { x, y, quando }
+    }
+    // in cattura: prima che il tocco arrivi al pulsante
+    document.addEventListener('click', guarda, true)
+    return () => document.removeEventListener('click', guarda, true)
+  }, [])
   return (
     <div role="status" className={stile.posto}>
       {messaggio && (
@@ -20,6 +32,7 @@ export function Messaggi() {
             variant="transparent"
             color="verde.2"
             onClick={() => {
+              if (doppio.current) return
               messaggio.annulla()
               chiudiMessaggio()
             }}

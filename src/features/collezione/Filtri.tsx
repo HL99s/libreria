@@ -14,7 +14,17 @@ export function Filtri({ accesi, children }: Props) {
   const [aperto, setAperto] = useState(false)
   return (
     // con lo sfondo un tocco fuori chiude il riquadro e basta, senza aprire la serie che c'è sotto
-    <Popover opened={aperto} onChange={setAperto} position="bottom-end" shadow="md" trapFocus returnFocus withOverlay>
+    <Popover
+      opened={aperto}
+      onChange={setAperto}
+      position="bottom-end"
+      shadow="md"
+      trapFocus
+      returnFocus
+      withOverlay
+      // su un telefono girato è più alto dello schermo: si scorre la pagina per vederlo tutto
+      hideDetached={false}
+    >
       <Popover.Target>
         <Button
           variant="default"

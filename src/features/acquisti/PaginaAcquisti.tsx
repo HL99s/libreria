@@ -103,7 +103,7 @@ export function PaginaAcquisti() {
                             onClick={(ev) => tocca(ev, id, n, e, preso)}
                           >
                             {n + (e === REGULAR ? '' : ' ' + e)}
-                            {preso && <IconCheck size={13} stroke={3} className={stile.spunta} aria-hidden="true" />}
+                            {preso && <IconCheck size={11} stroke={3} className={stile.spunta} aria-hidden="true" />}
                           </Button>
                         ))}
                       </div>

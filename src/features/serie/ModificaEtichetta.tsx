@@ -56,6 +56,8 @@ export function ModificaEtichetta({ id, serie: s, n, nome, chiudi }: Props) {
               variant="subtle"
               color="red"
               c="var(--rosso-testo)"
+              ml={-12}
+              px={12}
               onClick={() => {
                 if (n) togliVolume(id, n, nome)
                 else togliExtra(id, nome)

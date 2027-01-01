@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Stack } from '@mantine/core'
 import { Esporta } from './Esporta'
 import { Finestra } from './Finestra'
+import stile from './Conferma.module.css'
 
 interface Props {
   titolo: string
@@ -29,14 +30,14 @@ export function Conferma({ titolo, children, no, si, perde = false, esportabile,
             Esporta prima la collezione
           </Button>
         )}
-        <Group justify="flex-end" gap="xs">
+        <div className={stile.pulsanti}>
           <Button variant="default" onClick={chiudi}>
             {no}
           </Button>
           <Button color={perde ? 'red.9' : undefined} onClick={conferma}>
             {si}
           </Button>
-        </Group>
+        </div>
       </Stack>
       {esporta && <Esporta chiudi={() => setEsporta(false)} />}
     </Finestra>

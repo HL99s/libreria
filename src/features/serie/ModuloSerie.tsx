@@ -170,6 +170,8 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
                   variant="subtle"
                   color="red"
                   c="var(--rosso-testo)"
+                  ml={-12}
+                  px={12}
                   onClick={() => (piena ? setElimina(true) : suElimina?.())}
                 >
                   Elimina serie

@@ -68,19 +68,6 @@ export function PaginaImpostazioni() {
           </Button>
         )}
       </Voce>
-      <Voce affiancata titolo="Tema">
-        <SegmentedControl
-          aria-label="Tema"
-          size="md"
-          value={colorScheme}
-          onChange={(v) => setColorScheme(v as MantineColorScheme)}
-          data={[
-            { value: 'auto', label: 'Automatico' },
-            { value: 'light', label: 'Chiaro' },
-            { value: 'dark', label: 'Scuro' },
-          ]}
-        />
-      </Voce>
       {(contenuto || !collegato()) && (
         <Voce
           affiancata
@@ -106,6 +93,19 @@ export function PaginaImpostazioni() {
           )}
         </Voce>
       )}
+      <Voce affiancata titolo="Tema">
+        <SegmentedControl
+          aria-label="Tema"
+          size="md"
+          value={colorScheme}
+          onChange={(v) => setColorScheme(v as MantineColorScheme)}
+          data={[
+            { value: 'auto', label: 'Automatico' },
+            { value: 'light', label: 'Chiaro' },
+            { value: 'dark', label: 'Scuro' },
+          ]}
+        />
+      </Voce>
       {collegato() ? (
         <Voce
           affiancata

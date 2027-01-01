@@ -22,7 +22,12 @@ export function Sezione({ titolo, precisazione, nota, azione, children }: Props)
         <div>
           <Title order={2} size="h4" id={id}>
             {titolo}
-            {precisazione && <span className={stile.precisazione}> {precisazione}</span>}
+            {precisazione && (
+              <>
+                {' '}
+                <span className={stile.precisazione}>{precisazione}</span>
+              </>
+            )}
           </Title>
           {nota && (
             <Text size="sm" c="var(--tenue)">

@@ -62,7 +62,7 @@ export function OggettiDaComprare({ tipo }: { tipo: TipoOggetto }) {
                       <span data-nascosta={!o.cercato || undefined}>Segna come comprato</span>
                       <span data-nascosta={o.cercato || undefined}>Comprato</span>
                     </span>
-                    {!o.cercato && <IconCheck size={13} stroke={3} className={stile.spunta} aria-hidden="true" />}
+                    {!o.cercato && <IconCheck size={11} stroke={3} className={stile.spunta} aria-hidden="true" />}
                   </Button>
                 </div>
               </li>

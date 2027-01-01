@@ -70,8 +70,16 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
                     <Fascetta serie={s} />
                   </Copertina>
                   <span className={stile.titolo}>{senzaTipo(s.titolo)}</span>
-                  {per.ho && <span className={stile.nota}>Trovata per: {per.ho}</span>}
-                  {per.voglio && <span className={`${stile.nota} ${stile.voglio}`}>Da comprare: {per.voglio}</span>}
+                  {per.ho && (
+                    <span className={stile.nota}>
+                      Trovata per: <span className={stile.intera}>{per.ho}</span>
+                    </span>
+                  )}
+                  {per.voglio && (
+                    <span className={`${stile.nota} ${stile.voglio}`}>
+                      Da comprare: <span className={stile.intera}>{per.voglio}</span>
+                    </span>
+                  )}
                 </Link>
               </li>
             )

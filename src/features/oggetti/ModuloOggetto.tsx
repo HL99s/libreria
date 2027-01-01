@@ -148,7 +148,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
             </Text>
             <Group justify="space-between">
               {id ? (
-                <Button variant="subtle" color="red" c="var(--rosso-testo)" onClick={suElimina}>
+                <Button variant="subtle" color="red" c="var(--rosso-testo)" ml={-12} px={12} onClick={suElimina}>
                   Elimina
                 </Button>
               ) : (

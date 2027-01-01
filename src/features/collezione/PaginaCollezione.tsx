@@ -17,8 +17,17 @@ export function PaginaCollezione({ quale }: { quale: Collezione }) {
     <>
       <header className={stile.testata}>
         <Title order={1}>Collezione</Title>
+        <SegmentedControl
+          fullWidth
+          className={stile.scelta}
+          aria-label="Quale collezione"
+          data={NOMI_COLLEZIONI.map((value) => ({ value, label: COLLEZIONI[value].nome }))}
+          value={quale}
+          onChange={(c) => vai(COLLEZIONI[c].a)}
+        />
         {/* la scritta è uguale per tutte: una più lunga andrebbe a capo sul telefono, spostando la pagina */}
         <Button
+          className={stile.nuova}
           leftSection={<IconPlus size={18} aria-hidden="true" />}
           aria-label={diSerie(quale) ? 'Aggiungi serie' : PAROLE[quale].aggiungi}
           onClick={() => setNuovo(true)}
@@ -26,14 +35,6 @@ export function PaginaCollezione({ quale }: { quale: Collezione }) {
           Aggiungi
         </Button>
       </header>
-      <SegmentedControl
-        fullWidth
-        className={stile.scelta}
-        aria-label="Quale collezione"
-        data={NOMI_COLLEZIONI.map((value) => ({ value, label: COLLEZIONI[value].nome }))}
-        value={quale}
-        onChange={(c) => vai(COLLEZIONI[c].a)}
-      />
       {/* con la chiave ogni collezione riparte dalla sua ricerca */}
       {diSerie(quale) ? (
         <ElencoSerie key={quale} tipo={quale} {...finestra} />

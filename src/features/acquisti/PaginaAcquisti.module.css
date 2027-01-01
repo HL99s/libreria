@@ -1,4 +1,4 @@
-/* sul telefono, a fine pagina, il messaggio con "Annulla" starebbe sopra l'ultimo pulsante */
+/* a fine pagina il messaggio con "Annulla" starebbe sopra l'ultimo pulsante */
 .pagina { padding-bottom: 96px; }
 .elenco { list-style: none; margin: 0; padding: 0; max-width: 820px; }
 .serie { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--linea); }
@@ -8,13 +8,13 @@
 .titolo:hover, .copertina:hover + div .titolo { text-decoration: underline; }
 .volumi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 /* in un angolo: se allargasse il pulsante sposterebbe quelli accanto */
-.spunta { position: absolute; top: 3px; right: 3px; }
-.volume { max-width: 100%; height: auto; min-height: 42px; }
+.spunta { position: absolute; top: 2px; right: 2px; }
+.volume { max-width: 100%; height: auto; min-height: 44px; }
 .volume span { white-space: normal; overflow-wrap: anywhere; }
 .scritte { display: grid; justify-items: center; }
 .scritte > * { grid-area: 1 / 1; }
 .scritte > [data-nascosta] { visibility: hidden; }
 .sezione + .sezione { margin-top: 28px; }
 .nota { color: var(--tenue); font-size: 14px; }
-@media (min-width: 800px) { .pagina { padding-bottom: 0; } }
+@media (min-width: 800px) { .pagina { padding-bottom: 32px; } }
 @media (min-width: 1100px) { .elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; max-width: none; } }

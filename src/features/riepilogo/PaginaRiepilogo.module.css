@@ -7,6 +7,8 @@
 .dati a:hover { text-decoration: underline; }
 /* da solo sulla prima riga, finché i cinque numeri non stanno affiancati */
 @media (max-width: 1099px) { .dati .tutti { grid-column: 1 / -1; } }
+/* quattro per riga anche con lo spazio della tacca: altrimenti l'ultimo andrebbe a capo da solo */
+@media (min-width: 600px) and (max-width: 1099px) { .dati { grid-template-columns: repeat(4, minmax(max-content, 1fr)); } }
 .scelta { display: flex; max-width: 420px; margin: 32px 0 16px; }
 .dati dd { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 /* a colonne e non a griglia: accanto a un elenco lungo non resta il vuoto */
@@ -15,7 +17,7 @@
 .righe { list-style: none; margin: 0; padding: 0; }
 /* su una riga sola; il numero ha larghezza fissa, così le barre finiscono tutte allo stesso punto */
 .barra { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr) 2.6em; align-items: center; gap: 10px; min-height: 40px; margin: 0 -8px; padding: 2px 8px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 15px; line-height: 1.25; }
-.barra span { overflow-wrap: anywhere; }
+.barra span { overflow-wrap: anywhere; text-wrap: balance; }
 .barra b { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
 .binario { height: 8px; border-radius: 0 4px 4px 0; background: var(--linea); overflow: hidden; }
 .binario i { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--mantine-color-verde-6); }

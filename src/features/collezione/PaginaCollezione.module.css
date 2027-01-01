@@ -1,4 +1,5 @@
-.testata { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.testata { display: grid; grid-template: "titolo nuova" "scelta scelta" / 1fr auto; align-items: center; gap: 16px 12px; margin-bottom: 14px; }
+.nuova { grid-area: nuova; justify-self: end; }
 .conteggio { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-block: 16px; }
 .conteggio > button { flex-shrink: 0; }
 .griglia { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 20px 12px; }
@@ -7,11 +8,16 @@
 .serie > :first-child { transition: transform 0.15s ease-out; }
 .titolo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.25; }
 .nota { display: block; font-size: 13px; color: var(--tenue); }
+/* se non ci sta va a capo tutta insieme */
+.intera { display: inline-block; }
 .edizione { color: var(--speciale-testo); font-weight: 600; overflow-wrap: anywhere; }
-.vuoto { text-align: center; display: grid; justify-items: center; gap: 12px; padding: 12vh 0; }
+/* sul telefono sta in alto: mentre si cerca la tastiera copre metà schermo */
+.vuoto { text-align: center; display: grid; justify-items: center; gap: 12px; padding: 24px 0; }
 @media (hover: hover) { .serie:hover > :first-child { transform: translateY(-4px); } }
-@media (min-width: 800px) { .griglia { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 28px 20px; } .titolo { font-size: 15px; } }
-.scelta { max-width: 560px; margin-bottom: 14px; }
+@media (min-width: 800px) { .vuoto { padding-block: 12vh; } .griglia { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 28px 20px; } .titolo { font-size: 15px; } }
+.scelta { grid-area: scelta; width: 100%; max-width: 560px; }
+/* accanto al titolo appena ci sta: le copertine salgono di una riga */
+@media (min-width: 1000px) { .testata { grid-template: "titolo scelta nuova" / auto minmax(0, 480px) minmax(max-content, 1fr); gap: 20px; } }
 .scelta label { padding-inline: 2px; }
 .filtri { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .voglio { color: var(--comprare); }

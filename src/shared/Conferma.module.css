@@ -1,0 +1,3 @@
+.pulsanti { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+/* sul telefono riempiono la riga; se non ci stanno, quello che conferma va sopra, come in "Scollega" */
+@media (max-width: 799px) { .pulsanti { flex-wrap: wrap-reverse; } .pulsanti > button { flex: 1 1 auto; } }

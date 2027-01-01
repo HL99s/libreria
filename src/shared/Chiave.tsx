@@ -100,7 +100,14 @@ export function ModuloChiave({ fatto, chiudi }: Props) {
           visibilityToggleButtonProps={{ 'aria-label': 'Mostra o nascondi la chiave' }}
         />
         {/* l'errore prende il posto della spiegazione, con lo spazio per il più lungo: i pulsanti non si spostano */}
-        <Text component="div" id="nota-chiave" size="sm" c="var(--tenue)" mih="var(--nota, 4.5em)">
+        <Text
+          component="div"
+          id="nota-chiave"
+          size="sm"
+          c="var(--tenue)"
+          mih="var(--nota, 4.5em)"
+          style={{ textWrap: 'pretty' }}
+        >
           <Text inherit role="alert" c="var(--rosso-testo)">
             {errore}
           </Text>

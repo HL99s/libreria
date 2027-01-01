@@ -3,6 +3,7 @@ import {
   Checkbox,
   Chip,
   createTheme,
+  Input,
   Modal,
   NativeSelect,
   NumberInput,
@@ -63,6 +64,8 @@ export const tema = createTheme({
     TextInput: TextInput.extend({
       defaultProps: { size: 'md', inputWrapperOrder: ['label', 'input', 'description', 'error'] },
     }),
+    // le etichette dei gruppi di scelte, grandi come quelle dei campi
+    InputWrapper: Input.Wrapper.extend({ defaultProps: { size: 'md' } }),
     Chip: Chip.extend({ styles: { label: { height: 44 } } }),
     SegmentedControl: SegmentedControl.extend({ styles: { label: { paddingBlock: 'var(--filtro)' } } }),
     // il blocco dello scorrimento inserisce un <style>, vietato dalla CSP: lo fa tema.css
