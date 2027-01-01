@@ -173,6 +173,35 @@ describe('sincronizzazione', () => {
     expect(remoto().serie.a).toMatchObject({ titolo: 'Altrove', editore: 'Uno' })
     expect(dati.get()).toEqual(remoto())
   })
+  it('con la memoria piena una modifica non resta a metà, e lo si dice', async () => {
+    file = inFile(d({}))
+    const { dati } = await avvia(d({}))
+    const { cambiaOggetti, nonSalvata } = await import('../../src/services/modifiche')
+    const { daInviare } = await import('../../src/services/dispositivo')
+    const { sincronizza, stato } = await import('../../src/services/sincronizza')
+    const prima = [dati.get(), new Map(memoria)]
+    const piena = (quale: string) =>
+      vi.stubGlobal('localStorage', {
+        getItem: (k: string) => memoria.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          if (k === quale) throw new DOMException('piena', 'QuotaExceededError')
+          memoria.set(k, v)
+        },
+        removeItem: (k: string) => void memoria.delete(k),
+      })
+    piena('oggetti')
+    const bardo: Oggetto = { tipo: 'funko', nome: 'Bardo', eliminato: false, t: 1 }
+    expect(() => cambiaOggetti(() => ({ bardo }))).toThrow('piena')
+    expect([dati.get(), memoria]).toEqual(prima)
+    expect([nonSalvata.get(), daInviare.get()]).toEqual([true, false])
+    // anche ciò che arriva da GitHub
+    piena('manga')
+    file = inFile(d({ 1: [1, 1] }))
+    sha++
+    await sincronizza()
+    expect(stato.get()).toBe('Memoria piena: le novità da GitHub non ci stanno')
+    expect(dati.get()).toEqual(prima[0])
+  })
   it.each([
     ['dati/manga.json', { versione: 1, serie: { a: { ...serie({}), titolo: null } } }],
     ['dati/novel.json', { versione: 1, serie: { a: { ...serie({}), vol: { 1: 1 } } } }],

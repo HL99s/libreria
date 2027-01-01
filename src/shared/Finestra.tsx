@@ -13,8 +13,6 @@ interface Props {
   modulo?: boolean
   /** Sul PC è larga il doppio, per un modulo su due colonne. */
   larga?: boolean
-  /** Ha un'altra finestra sopra: Esc deve chiudere solo quella. */
-  coperta?: boolean
   /** Non si chiude in nessun modo: né con la X, né con Esc, né con un tocco fuori o "Indietro". */
   obbligatoria?: boolean
   children: ReactNode
@@ -27,8 +25,9 @@ export const Fondo = ({ children }: { children: ReactNode }) => <div className={
 export const SENZA_SPOSTARE = { error: stile.errore }
 
 /** Finestra sopra la pagina: è aperta finché esiste. */
-export function Finestra({ titolo, chiudi, modulo, larga, coperta, obbligatoria, children }: Props) {
-  useChiudiConIndietro(chiudi)
+export function Finestra({ titolo, chiudi, modulo, larga, obbligatoria, children }: Props) {
+  // con un'altra sopra Esc deve chiudere solo quella
+  const coperta = useChiudiConIndietro(chiudi)
   useTornaFuoco()
   useLayoutEffect(() => {
     finestraCambiata()

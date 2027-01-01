@@ -19,6 +19,7 @@ import { dati } from '../services/archivio'
 import { useDeposito } from '../services/deposito'
 import { CHIAVE, PASSEGGERO, problema, sincronizza, stato } from '../services/sincronizza'
 import { Altro } from './Altro'
+import { MemoriaPiena } from './MemoriaPiena'
 import { Messaggi } from './Messaggi'
 import { NuovaVersione } from './NuovaVersione'
 import stile from './Struttura.module.css'
@@ -109,6 +110,7 @@ export function Struttura() {
       )}
       {chiave && <FinestraChiave chiudi={() => setChiave(false)} />}
       <Messaggi />
+      <MemoriaPiena />
       <NuovaVersione />
       <ScrollRestoration />
     </div>

@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test'
-import { apri, apriSerie, collezioneAperta, expect, modificaSerie, test } from './base'
+import { apri, apriSerie, collezioneAperta, expect, modificaSerie, sincronizzata, test } from './base'
 import { misura } from './misure'
 
 // Una finestra che cambia misura mentre la si usa sposta i pulsanti sotto il dito.
@@ -234,4 +234,46 @@ test('nei moduli le spiegazioni stanno sotto la casella, non dentro', async ({ p
   await collezioneAperta(page, 'Funko Pop')
   await page.getByRole('button', { name: 'Aggiungi Funko' }).click()
   await controlla(page.getByRole('dialog', { name: 'Aggiungi Funko' }), 'Edizione', 'Vuota se è una regular.')
+})
+
+test('con la memoria piena lo si dice, e un modulo resta aperto con ciò che si è scritto', async ({
+  context,
+  github,
+}) => {
+  // un'altra pagina: in quella della prova ogni errore la farebbe fallire, e qui l'errore è voluto
+  const page = await context.newPage()
+  await apri(page)
+  await apriSerie(page, 'alba')
+  await page.evaluate(() => {
+    const vera = Storage.prototype.setItem
+    Object.assign(window, { libera: () => (Storage.prototype.setItem = vera) })
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'manga' && v !== localStorage.getItem(k)) throw new DOMException('piena', 'QuotaExceededError')
+      vera.call(this, k, v)
+    }
+  })
+  const avviso = page.getByRole('dialog', { name: 'Modifica non salvata' })
+  await page.getByRole('button', { name: 'Aggiungi il volume 5' }).click()
+  await expect(avviso).toContainText("La collezione è rimasta com'era")
+  await avviso.getByRole('button', { name: 'Ho capito' }).click()
+  await expect(avviso).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Aggiungi il volume 5' })).toBeVisible()
+  await expect(page.locator('#stato')).toHaveText('Sincronizzato')
+
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  const f = page.getByRole('dialog', { name: 'Modifica serie' })
+  await f.getByLabel('Editore').fill('Editore Tre')
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(avviso).toBeVisible()
+  // Esc chiude solo l'avviso
+  await page.keyboard.press('Escape')
+  await expect(avviso).toBeHidden()
+  await expect(page.getByRole('dialog')).toHaveCount(1)
+  await expect(f.getByLabel('Editore')).toHaveValue('Editore Tre')
+  await page.evaluate(() => (window as unknown as { libera: () => void }).libera())
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(f).toBeHidden()
+  await sincronizzata(page)
+  expect(github.dati.serie.alba.editore).toBe('Editore Tre')
+  await page.close()
 })

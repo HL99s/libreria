@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useBlocker, useLocation, useNavigate } from 'react-router'
 import { deposito } from '../services/deposito'
 
@@ -7,21 +7,22 @@ const aperte: (() => void)[] = []
 /** Quante sono. */
 export const finestreAperte = deposito(0)
 
-/** Finché il componente esiste, "Indietro" lo chiude invece di cambiare pagina. */
+/** Finché il componente esiste, "Indietro" lo chiude invece di cambiare pagina. Dice se ne ha un altro sopra. */
 export function useChiudiConIndietro(chiudi: () => void) {
   const attuale = useRef(chiudi)
+  const f = useCallback(() => attuale.current(), [])
   useLayoutEffect(() => {
     attuale.current = chiudi
   })
   useLayoutEffect(() => {
-    const f = () => attuale.current()
     aperte.push(f)
     finestreAperte.set(aperte.length)
     return () => {
       aperte.splice(aperte.indexOf(f), 1)
       finestreAperte.set(aperte.length)
     }
-  }, [])
+  }, [f])
+  return useSyncExternalStore(finestreAperte.ascolta, () => aperte.includes(f) && aperte.at(-1) !== f)
 }
 
 /** Lo stesso per i menù, che esistono sempre: da mettere dentro solo mentre sono aperti. */

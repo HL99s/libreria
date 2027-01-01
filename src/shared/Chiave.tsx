@@ -143,7 +143,7 @@ export function ModuloChiave({ fatto, chiudi }: Props) {
   )
   if (!chiudi) return tutto
   return (
-    <Finestra titolo={collegato() ? 'Nuova chiave' : 'Collega GitHub'} chiudi={chiudi} coperta={daConfermare !== null}>
+    <Finestra titolo={collegato() ? 'Nuova chiave' : 'Collega GitHub'} chiudi={chiudi}>
       {tutto}
     </Finestra>
   )

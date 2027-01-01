@@ -22,7 +22,7 @@ interface Props {
 export function Conferma({ titolo, children, no, si, perde = false, esportabile, chiudi, conferma }: Props) {
   const [esporta, setEsporta] = useState(false)
   return (
-    <Finestra titolo={titolo} chiudi={chiudi} coperta={esporta}>
+    <Finestra titolo={titolo} chiudi={chiudi}>
       <Stack>
         <p>{children}</p>
         {esportabile && (

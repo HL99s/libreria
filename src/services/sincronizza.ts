@@ -96,7 +96,12 @@ async function scambia() {
     })
     const uniti = unisci(dati.get(), suGitHub, base.get())
     const mio = testo(uniti)
-    if (mio !== prima) salva(uniti)
+    if (mio !== prima)
+      try {
+        salva(uniti)
+      } catch {
+        throw new Errore('Memoria piena: le novità da GitHub non ci stanno')
+      }
     // dopo `salva`: se l'app si chiudesse a metà, i dati vecchi sembrerebbero cambiati qui
     // nessun file: può essere la chiave che non vede più il repository, e senza `base` si perderebbe chi ha cambiato cosa
     if (remoti.some((r) => r.archivio)) base.set(suGitHub)

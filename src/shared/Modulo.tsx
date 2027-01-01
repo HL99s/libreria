@@ -32,13 +32,7 @@ export function Modulo({ titolo, nuovo, larga, cambiato, copertina, salva, chiud
   }
 
   return (
-    <Finestra
-      titolo={titolo}
-      chiudi={() => (daSalvare ? setUscita(true) : chiudi())}
-      modulo
-      larga={larga}
-      coperta={uscita}
-    >
+    <Finestra titolo={titolo} chiudi={() => (daSalvare ? setUscita(true) : chiudi())} modulo larga={larga}>
       <form onSubmit={invia}>
         <Stack>
           <fieldset className={stile.campi} disabled={copertina.invio}>

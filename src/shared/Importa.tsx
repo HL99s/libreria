@@ -59,7 +59,7 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
     }, `Non sono riuscito a importare: forse in ${questo()} non c'è abbastanza spazio. Non è cambiato nulla.`)
 
   return (
-    <Finestra titolo="Importa una copia" chiudi={chiudi} coperta={esporta}>
+    <Finestra titolo="Importa una copia" chiudi={chiudi}>
       <Stack>
         <p>Scegli il file .zip creato con "Esporta la collezione". La collezione tornerà com'è nel file.</p>
         {/* vuoto non deve contare come una riga: resta lo spazio di una sola distanza */}
