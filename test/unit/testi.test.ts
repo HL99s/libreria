@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   daElenco,
+  daNome,
   daTesto,
   inOrdine,
   inTesto,
@@ -32,6 +33,10 @@ describe('testi', () => {
   })
   it('pulisce le etichette', () => {
     expect(daElenco('variant,  box |x, Variant,')).toEqual(['Variant', 'Box x'])
+  })
+  it('un nome solo può contenere virgole', () => {
+    expect(daNome('  il sole,  la luna |x ')).toBe('Il sole, la luna x')
+    expect(daNome(' | ')).toBe('')
   })
   it("l'articolo si adatta al giorno", () => {
     expect(['2024-03-08', '2024-03-11', '2024-03-18', '2024-03-01'].map((d) => conGiorno('dal', d))).toEqual([

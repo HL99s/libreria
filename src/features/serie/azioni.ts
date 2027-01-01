@@ -62,12 +62,8 @@ export function togliVolume(id: string, n: number, e: string) {
 export const nonVogliVolume = (id: string, n: number, e: string) =>
   cambiaVolumi(id, (s) => nonVoglia(s, n, e), `Volume ${n}${e === REGULAR ? '' : ' ' + e} tolto da "Da comprare"`)
 
-export const aggiungiExtra = (id: string, nomi: string[]) =>
-  cambiaVolumi(
-    id,
-    (s) => nomi.reduce((x, e) => segnaExtra(x, e, true), s),
-    `${nomi.length === 1 ? 'Aggiunto' : 'Aggiunti'} agli extra: ${nomi.join(', ')}`,
-  )
+export const aggiungiExtra = (id: string, e: string) =>
+  cambiaVolumi(id, (s) => segnaExtra(s, e, true), `Aggiunto agli extra: ${e}`)
 
 export const togliExtra = (id: string, e: string) =>
   cambiaVolumi(id, (s) => segnaExtra(s, e, false), `Tolto dagli extra: ${e}`)

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, Chip, Group, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra, Fondo } from '../../shared/Finestra'
 import { comeScritta, daComprare, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
-import { daElenco, norm, quanti } from '../../domain/testi'
+import { daElenco, daNome, norm, quanti } from '../../domain/testi'
 import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../domain/tipi'
 import stile from './AggiungiVolume.module.css'
 import { aggiungiExtra, aggiungiVolumi } from './azioni'
@@ -62,12 +62,12 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   }
 
   const extraAperto = cosa === 'extra'
-  const nuoviExtra = daElenco(extra)
-  const extraDoppi = nuoviExtra.filter((x) => etichette(s.ed, '').some((y) => norm(x) === norm(y)))
+  const nuovoExtra = daNome(extra)
+  const extraDoppio = etichette(s.ed, '').some((e) => norm(e) === norm(nuovoExtra))
 
   function aggiungi(e: FormEvent) {
     e.preventDefault()
-    if (extraAperto) aggiungiExtra(id, nuoviExtra)
+    if (extraAperto) aggiungiExtra(id, nuovoExtra)
     else aggiungiVolumi(id, nuove, dove)
     chiudi()
   }
@@ -159,18 +159,14 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
               <div className={`${stile.parte} ${extraAperto ? '' : stile.nascosto}`}>
                 <TextInput
                   label="Nome dell'extra"
-                  description="Ad esempio un fanbook o un box, che non conta come volume. Se sono più di uno, separali con una virgola."
+                  description="Ad esempio un fanbook o un box, che non conta come volume."
                   autoComplete="off"
                   value={extra}
-                  error={extraDoppi.length > 0 && `Hai già: ${extraDoppi.join(', ')}.`}
+                  error={extraDoppio && 'Hai già questo extra.'}
                   onChange={(e) => setExtra(e.currentTarget.value)}
                 />
                 <Fondo>
-                  <Button
-                    fullWidth
-                    type={extraAperto ? 'submit' : 'button'}
-                    disabled={!nuoviExtra.length || extraDoppi.length > 0}
-                  >
+                  <Button fullWidth type={extraAperto ? 'submit' : 'button'} disabled={!nuovoExtra || extraDoppio}>
                     Aggiungi agli extra
                   </Button>
                 </Fondo>

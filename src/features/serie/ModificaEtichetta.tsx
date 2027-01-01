@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra } from '../../shared/Finestra'
 import { comeScritta, edizioni, etichette } from '../../domain/serie'
-import { daElenco, norm } from '../../domain/testi'
+import { daElenco, daNome, norm } from '../../domain/testi'
 import type { Serie } from '../../domain/tipi'
 import { rinominaEtichetta, togliExtra, togliVolume } from './azioni'
 
@@ -18,7 +18,8 @@ interface Props {
 /** Cambia nome a un'edizione speciale o a un extra, o lo toglie. */
 export function ModificaEtichetta({ id, serie: s, n, nome, chiudi }: Props) {
   const [testo, setTesto] = useState(nome)
-  const nomi = daElenco(testo)
+  // il nome di un extra può contenere virgole, quello di un'edizione no
+  const nomi = n ? daElenco(testo) : [daNome(testo)].filter(Boolean)
   const altre = (n ? edizioni(s, n) : etichette(s.ed, '')).filter((e) => e !== nome)
   const doppia = nomi.length === 1 && altre.some((e) => norm(e) === norm(nomi[0]))
   const errore =

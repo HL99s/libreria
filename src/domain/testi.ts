@@ -64,12 +64,15 @@ export function inTesto(v: number[]): string {
 /** I mesi e i giorni scritti dal browser sono minuscoli: serve quando stanno da soli. */
 export const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
+/** Un nome solo, che può contenere virgole: iniziale maiuscola, senza spazi di troppo né "|", che nei dati separa. */
+export const daNome = (t: string) => maiuscola(t.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim())
+
 /** "variant, box" -> ['Variant','Box']: iniziale maiuscola, niente doppioni. */
 export function daElenco(t: string): string[] {
   const v = new Map<string, string>()
   for (const pezzo of t.split(',')) {
-    const e = pezzo.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim()
-    if (e && !v.has(norm(e))) v.set(norm(e), maiuscola(e))
+    const e = daNome(pezzo)
+    if (e && !v.has(norm(e))) v.set(norm(e), e)
   }
   return [...v.values()]
 }
