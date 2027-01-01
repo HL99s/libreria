@@ -1,6 +1,7 @@
 .voce { display: grid; gap: 10px; justify-items: start; max-width: 640px; padding: 20px 0; border-top: 1px solid var(--linea); }
 .affiancata > div { display: grid; gap: 10px; justify-items: start; }
 @media (min-width: 800px) {
-  .affiancata { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; max-width: 850px; }
-  .affiancata > div:last-child { justify-items: stretch; min-width: 270px; }
+  /* larghezza fissa: con quella del contenuto i comandi non partirebbero tutti dallo stesso punto */
+  .affiancata { grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 32px; max-width: 860px; }
+  .affiancata > div:last-child { justify-items: stretch; }
 }

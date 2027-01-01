@@ -230,6 +230,11 @@ test('impostazioni: la copia viene prima del tema, e sul PC i comandi partono da
     .evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().left)))
   expect(inizi.length).toBeGreaterThan(3)
   expect(new Set(inizi).size, inizi.join()).toBe(1)
+  // e nessun comando esce dalla colonna, con qualsiasi carattere
+  const fuori = await page
+    .locator('main section > div:last-child')
+    .evaluateAll((l) => Math.max(...l.map((e) => e.scrollWidth - e.clientWidth)))
+  expect(fuori).toBeLessThanOrEqual(0)
 })
 
 test('sul telefono le precisazioni vanno a capo intere', async ({ page, github }) => {
