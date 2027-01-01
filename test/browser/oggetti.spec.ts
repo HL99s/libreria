@@ -394,7 +394,7 @@ test.describe('con una collezione', () => {
     expect(ultimo.y + ultimo.height).toBeLessThanOrEqual(avviso.y)
   })
 
-  test('errori, interruttori e caselle si distinguono dallo sfondo nei due temi', async ({ page }) => {
+  test('errori, interruttori, caselle e barre di scelta si distinguono dallo sfondo nei due temi', async ({ page }) => {
     const contrasto = (l: Locator, quale: 'color' | 'backgroundColor' | 'borderTopColor') =>
       l.evaluate((e, k) => {
         const luce = (c: string) =>
@@ -415,6 +415,10 @@ test.describe('con una collezione', () => {
       await page.goto('/#/serie/alba')
       expect.soft(await contrasto(interruttore, 'backgroundColor'), 'interruttore ' + tema).toBeGreaterThan(3)
       await page.goto('/#/')
+      const barra = page.getByRole('radiogroup', { name: 'Quale collezione' })
+      expect.soft(await contrasto(barra, 'backgroundColor'), 'barra ' + tema).toBeGreaterThan(1.15)
+      const scelta = barra.locator('.mantine-SegmentedControl-indicator')
+      expect.soft(await contrasto(scelta, 'backgroundColor'), 'voce scelta ' + tema).toBeGreaterThan(1.3)
       await page.getByRole('button', { name: 'Filtri' }).click()
       const casella = page.getByRole('checkbox', { name: 'Solo con un volume' })
       expect.soft(await contrasto(casella, 'borderTopColor'), 'casella ' + tema).toBeGreaterThan(3)

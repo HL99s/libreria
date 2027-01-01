@@ -40,6 +40,8 @@
 .mantine-Checkbox-input:not(:checked, :disabled) { border-color: var(--spento); }
 /* nel chiaro il fondo dei selettori è quasi quello della pagina, e la voce scelta non risaltava */
 :root[data-mantine-color-scheme='light'] .mantine-SegmentedControl-root { background-color: #d6dce4; }
+/* e nello scuro i bordi si perdevano nella pagina */
+:root[data-mantine-color-scheme='dark'] .mantine-SegmentedControl-root { background-color: var(--mantine-color-dark-6); --sc-color: var(--mantine-color-dark-4); }
 html { color-scheme: light dark; }
 /* solo nell'app installata: si scorre ma non si ingrandisce con due dita. Nel browser lo zoom resta. Vedi anche zoom.ts */
 @media (display-mode: standalone) { html { touch-action: pan-x pan-y; } }
