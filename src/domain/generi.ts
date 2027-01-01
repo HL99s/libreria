@@ -4,6 +4,7 @@ export const GENERI = [
   'Azione',
   'Avventura',
   'Commedia',
+  'Dark fantasy',
   'Drammatico',
   'Ecchi',
   'Fantascienza',
