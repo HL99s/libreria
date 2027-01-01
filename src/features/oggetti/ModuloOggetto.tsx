@@ -4,7 +4,7 @@ import { tornaAlCampo, useAvvisaUscita } from '../../shared/campo'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { useOggetti } from '../../shared/collezione'
 import { Conferma } from '../../shared/Conferma'
-import { Finestra, Fondo } from '../../shared/Finestra'
+import { Finestra, Fondo, SENZA_SPOSTARE } from '../../shared/Finestra'
 import { usePc } from '../../shared/schermo'
 import { campiOggetto, gruppi, PAROLE, salvaOggetto, uguale, type CampiOggetto } from '../../domain/oggetti'
 import { norm, oggi } from '../../domain/testi'
@@ -99,6 +99,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
             data-autofocus={(pc && !id) || undefined}
             maxLength={120}
             error={errore}
+            classNames={SENZA_SPOSTARE}
             {...testo('nome')}
           />
           <div className={stile.coppia} data-tipo={tipo}>

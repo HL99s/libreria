@@ -1,6 +1,8 @@
 .apri { display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; background: none; cursor: zoom-in; }
 .apri:focus-visible { outline: 3px solid var(--mantine-primary-color-filled); outline-offset: 3px; }
 .contenuto { background: #0c0e11; }
+/* anche la striscia della barra di scorrimento: vedi tema.css */
+@media (hover: hover) { :root:root:has(.contenuto) { background: #0c0e11; } }
 /* tutta la finestra è un pulsante: si chiude toccando ovunque. Le due dita le segue useDueDita.ts, non il browser */
 .chiudi {
   position: fixed; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: none; color: #fff; cursor: zoom-out;

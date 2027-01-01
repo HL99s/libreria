@@ -3,7 +3,7 @@ import { Button, Chip, Group, Input, NativeSelect, Stack, Text, TextInput } from
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { Conferma } from '../../shared/Conferma'
 import { tornaAlCampo, useAvvisaUscita } from '../../shared/campo'
-import { Finestra, Fondo } from '../../shared/Finestra'
+import { Finestra, Fondo, SENZA_SPOSTARE } from '../../shared/Finestra'
 import { useVoci } from '../../shared/collezione'
 import { usePc } from '../../shared/schermo'
 import { GENERI, inOrdine, MASSIMO_GENERI, TARGET } from '../../domain/generi'
@@ -113,6 +113,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
               autoComplete="off"
               value={campi.titolo}
               error={errore}
+              classNames={SENZA_SPOSTARE}
               onChange={(e) => {
                 metti({ titolo: e.currentTarget.value })
                 setErrore('')

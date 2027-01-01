@@ -83,8 +83,8 @@ export function Esporta({ chiudi }: { chiudi: () => void }) {
           <Button loading={lavoro} onClick={() => (copia && !riprova ? salva(copia) : prepara())}>
             {riprova ? 'Riprova' : mancanti ? 'Salva lo stesso' : copia ? 'Salva il file' : 'Esporta'}
           </Button>
-          {copia && riprova && !lavoro && (
-            <Button variant="default" onClick={() => salva(copia)}>
+          {copia && riprova && (
+            <Button variant="default" disabled={lavoro} onClick={() => salva(copia)}>
               Salva lo stesso
             </Button>
           )}

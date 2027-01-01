@@ -10,6 +10,7 @@
   border-color: transparent; background: linear-gradient(135deg, var(--mantine-color-verde-7) 50%, var(--speciale) 50%) border-box;
 }
 .volume[data-voglio] { border-color: var(--comprare); color: var(--comprare); }
+.posto { height: 56px; }
 .nuovo { border-style: dashed; border-color: var(--tenue); background: none; }
 .segno { position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; }
 .voglio { right: auto; left: 4px; }

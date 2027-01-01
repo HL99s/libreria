@@ -35,7 +35,7 @@ export interface Situazione {
 /** Cosa si ha di una serie, in parole. */
 export function situazione(s: Serie): Situazione {
   const n = copie(s)
-  if (!n) return { totale: 'Non hai ancora nessun volume', diCui: '', numeri: '' }
+  if (!n) return { totale: 'Ancora nessun volume', diCui: '', numeri: '' }
   const numeri = possedute(s)
   const extra = extraContati(s).length
   const composto = diCui(n, n - extra - regolari(s).length, extra)

@@ -44,8 +44,8 @@ describe('situazione', () => {
     expect(di([1, 3, 5, 7, 9])[1]).toBe("Dall'1 al 9 (mancano 4 numeri)")
   })
   it('un numero solo, solo extra o niente', () => {
-    expect(di([])).toEqual(['Non hai ancora nessun volume', ''])
-    expect(di([], ['|Box'])).toEqual(['Non hai ancora nessun volume', ''])
+    expect(di([])).toEqual(['Ancora nessun volume', ''])
+    expect(di([], ['|Box'])).toEqual(['Ancora nessun volume', ''])
     expect(di([], ['|Fanbook', '|Artbook'])).toEqual(['Hai 2 volumi (solo extra)', ''])
     expect(di([1])).toEqual(['Hai 1 volume', ''])
     expect(di([5])).toEqual(['Hai solo il volume 5', ''])

@@ -106,8 +106,15 @@ export function CampoCopertina({ titolo, file, originale, nome = 'copertina', co
               )}
             </FileButton>
             {scelta !== undefined && file ? (
-              <Button variant="subtle" color="gray" c="var(--inchiostro)" onClick={() => scegli(undefined)}>
-                Rimetti quella di prima
+              // breve: più lungo andrebbe a capo, sotto il dito che ha appena toccato "Togli"
+              <Button
+                variant="subtle"
+                color="gray"
+                c="var(--inchiostro)"
+                aria-label="Rimetti quella di prima"
+                onClick={() => scegli(undefined)}
+              >
+                Rimetti
               </Button>
             ) : (
               src && (

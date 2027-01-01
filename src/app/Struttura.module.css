@@ -20,11 +20,10 @@
   border: 1px solid var(--linea); border-radius: 8px; background: var(--piano); font-weight: 550;
 }
 
-.senzaRete {
-  position: fixed; z-index: 10; inset: auto 0 calc(var(--barra-telefono) + var(--demo, 0px)); height: 28px; display: grid; place-items: center;
+.passeggero {
+  position: fixed; z-index: 10; inset: auto 0 calc(var(--barra-telefono) + var(--demo, 0px)); height: 28px; display: grid; place-items: center; white-space: nowrap;
   background: var(--piano); border-top: 1px solid var(--linea); color: var(--comprare); font-size: 13px; font-weight: 600;
 }
-.struttura[data-senza-rete] { --avviso: 28px; }
 
 @media (min-width: 800px) {
   .barra {
@@ -39,8 +38,8 @@
   .stato:hover { color: var(--inchiostro); }
   .stato[data-errore] { display: flex; align-items: center; gap: 8px; color: var(--rosso-testo); font-weight: 650; }
   .stato[data-errore] svg { flex-shrink: 0; }
-  .stato[data-errore='rete'] { color: var(--comprare); }
-  .senzaRete { display: none; }
+  .stato[data-errore='passeggero'] { color: var(--comprare); }
+  .passeggero { display: none; }
   .struttura { padding-left: var(--barra-pc); }
   .pagina { padding: 28px calc(32px + var(--destra)) calc(64px + var(--demo, 0px)) 32px; }
 }

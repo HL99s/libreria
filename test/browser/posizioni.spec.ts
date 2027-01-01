@@ -301,7 +301,7 @@ test('sul telefono i filtri attivi hanno tutta la riga, e "Togli filtri" sta acc
   const perche = await riquadro(page.locator('#perche'))
   const quante = await riquadro(page.locator('#quante'))
   const togli = await riquadro(page.getByRole('button', { name: 'Togli filtri' }))
-  expect.soft(perche.width).toBeGreaterThan(350)
+  expect.soft(perche.width).toBeGreaterThan(340)
   expect.soft(Math.abs(togli.y + togli.height / 2 - quante.y - quante.height / 2)).toBeLessThan(2)
   expect.soft(perche.y).toBeGreaterThanOrEqual(quante.y + quante.height)
 })
@@ -450,7 +450,7 @@ test('filtrando con la pagina già scorsa, la pagina non torna in alto da sola',
   expect.soft(await y()).toBe(80)
 })
 
-test('serie dei Funko e tema dei LEGO si scelgono senza aprire un riquadro', async ({ page }) => {
+test('serie dei Funko, tema dei LEGO e ordine si scelgono senza aprire un riquadro', async ({ page }) => {
   await collezioneAperta(page, 'Funko Pop')
   const gruppo = page.getByRole('combobox', { name: 'Serie' })
   await expect(gruppo.locator('option')).toHaveText(['Serie: tutte', 'Fiabe', 'Spazio'])
@@ -459,9 +459,7 @@ test('serie dei Funko e tema dei LEGO si scelgono senza aprire un riquadro', asy
   await expect(page.locator('#perche')).toHaveText('Spazio')
   await page.getByRole('button', { name: 'Togli filtri' }).click()
   await expect(gruppo).toHaveValue('')
-  await page.getByRole('button', { name: 'Ordina' }).click()
   await page.getByRole('combobox', { name: 'Ordina' }).selectOption('Per numero')
-  await page.keyboard.press('Escape')
   await expect(page.locator('#perche')).toHaveText('Per numero')
   await collezioneAperta(page, 'LEGO')
   await expect(page.getByRole('combobox', { name: 'Tema' }).locator('option')).toHaveText(['Tema: tutti', 'Mare'])

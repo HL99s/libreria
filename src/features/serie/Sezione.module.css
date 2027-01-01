@@ -1,6 +1,8 @@
 .sezione { padding: 20px 0 24px; border-top: 1px solid var(--linea); }
-.testata { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.testata > button { flex: none; }
+.testata { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; margin-bottom: 14px; }
+/* sul telefono ha tutta la riga, sotto il pulsante: accanto andrebbe a capo solo con certi numeri */
+.nota { grid-area: 2 / 1 / auto / -1; min-height: 1lh; }
+@media (min-width: 800px) { .nota { grid-column-end: 2; } .nota + button { grid-area: 1 / 2 / 3; } }
 /* se non sta accanto al titolo va a capo tutta intera */
 .precisazione { display: inline-block; color: var(--tenue); font-size: 15px; font-weight: 500; line-height: 1.4; }
 @media (max-width: 799px) { .precisazione { font-size: 14px; text-wrap: balance; } }

@@ -6,7 +6,7 @@ interface Props {
   titolo: string
   /** Continua il titolo, con meno risalto. */
   precisazione?: string
-  /** Spiegazione sotto il titolo. */
+  /** Spiegazione sotto il titolo; anche vuota occupa la sua riga, così ciò che segue non si sposta quando cambia. */
   nota?: string
   /** Pulsante accanto al titolo, per ciò che riguarda solo questa sezione. */
   azione?: ReactNode
@@ -19,22 +19,20 @@ export function Sezione({ titolo, precisazione, nota, azione, children }: Props)
   return (
     <section className={stile.sezione} aria-labelledby={id}>
       <div className={stile.testata}>
-        <div>
-          <Title order={2} size="h4" id={id}>
-            {titolo}
-            {precisazione && (
-              <>
-                {' '}
-                <span className={stile.precisazione}>{precisazione}</span>
-              </>
-            )}
-          </Title>
-          {nota && (
-            <Text size="sm" c="var(--tenue)">
-              {nota}
-            </Text>
+        <Title order={2} size="h4" id={id}>
+          {titolo}
+          {precisazione && (
+            <>
+              {' '}
+              <span className={stile.precisazione}>{precisazione}</span>
+            </>
           )}
-        </div>
+        </Title>
+        {nota !== undefined && (
+          <Text className={stile.nota} size="sm" c="var(--tenue)">
+            {nota}
+          </Text>
+        )}
         {azione}
       </div>
       {children}

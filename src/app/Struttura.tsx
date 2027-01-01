@@ -17,7 +17,7 @@ import { COLLEZIONI } from '../domain/collezioni'
 import { dimenticaSpunte } from '../features/acquisti/spunte'
 import { dati } from '../services/archivio'
 import { useDeposito } from '../services/deposito'
-import { problema, SENZA_RETE, sincronizza, stato } from '../services/sincronizza'
+import { PASSEGGERO, problema, sincronizza, stato } from '../services/sincronizza'
 import { Altro } from './Altro'
 import { Messaggi } from './Messaggi'
 import { NuovaVersione } from './NuovaVersione'
@@ -36,13 +36,17 @@ const SUL_TELEFONO = 3
 /** Gli errori che si risolvono con un'altra chiave: vedi `services/github.ts`. */
 const CHIAVE = /^(Chiave|La chiave) /
 
+/** Sta in una riga anche sui telefoni stretti; intero è nelle Impostazioni. */
+const inBreve = (errore: string) =>
+  errore.replace('ha risposto con un errore', 'in errore').replace(', riprova più tardi', '')
+
 /** Navigazione, in basso su telefono e a sinistra su PC, intorno alla pagina aperta. */
 export function Struttura() {
   const scritta = useDeposito(stato)
   const errore = useDeposito(problema)
-  const senzaRete = SENZA_RETE.test(errore)
+  const passeggero = PASSEGGERO.test(errore)
   // mentre si ritenta la scritta torna normale
-  const guasto = errore && scritta === errore ? (senzaRete ? 'rete' : 'grave') : undefined
+  const guasto = errore && scritta === errore ? (passeggero ? 'passeggero' : 'grave') : undefined
   const [chiave, setChiave] = useState(false)
   const collezione = useDeposito(ultimaCollezione)
   const { pathname } = useLocation()
@@ -59,7 +63,7 @@ export function Struttura() {
   const pc = usePc()
 
   return (
-    <div className={stile.struttura} data-senza-rete={senzaRete || undefined}>
+    <div className={stile.struttura}>
       <nav className={stile.barra} aria-label="Principale">
         <span className={stile.nome}>Libreria</span>
         {VOCI.slice(0, pc ? undefined : SUL_TELEFONO).map(({ a, nome, Icona }) => (
@@ -82,8 +86,8 @@ export function Struttura() {
         </Link>
       </nav>
       <main className={stile.pagina}>
-        {/* solo quando serve fare qualcosa; per la rete assente basta l'avviso in basso */}
-        {errore && !senzaRete && pathname !== '/impostazioni' && (
+        {/* solo quando serve fare qualcosa: sposta la pagina, e per ciò che si risolve da solo basta l'avviso in basso */}
+        {errore && !passeggero && pathname !== '/impostazioni' && (
           <div className={stile.riquadro} role="status">
             <span>{errore}</span>
             {CHIAVE.test(errore) ? (
@@ -100,9 +104,9 @@ export function Struttura() {
         <Outlet />
       </main>
       {/* sta sopra la barra e non sposta la pagina: in negozio la rete va e viene mentre si tocca l'elenco */}
-      {senzaRete && (
-        <div className={stile.senzaRete} role="status">
-          {errore}
+      {passeggero && (
+        <div className={stile.passeggero} role="status">
+          {inBreve(errore)}
         </div>
       )}
       {chiave && <FinestraChiave chiudi={() => setChiave(false)} />}

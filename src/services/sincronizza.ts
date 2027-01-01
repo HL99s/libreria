@@ -24,7 +24,9 @@ export const chiaveDaRifare = () => !chiave.get() || /^Chiave|^La chiave/.test(s
 
 /** L'ultimo errore, vuoto se è andato tutto bene. Resta anche mentre si ritenta, così l'avviso non va e viene. */
 export const problema = deposito('')
-export const SENZA_RETE = /^Nessuna connessione/
+const SENZA_RETE = /^Nessuna connessione/
+/** Si risolvono da soli riprovando, senza che l'utente faccia nulla. */
+export const PASSEGGERO = /^(Nessuna connessione|GitHub ha risposto|Troppe richieste|Invio non riuscito)/
 
 /** Con la rete debole il telefono non risulta scollegato, quindi nessun evento farebbe ripartire l'invio. */
 const RITENTA = 45_000

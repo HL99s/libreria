@@ -46,7 +46,8 @@ export const ORDINI_OGGETTI = {
       +!a.numero - +!b.numero || (a.numero || '').localeCompare(b.numero || '', 'it', { numeric: true }),
   },
   aggiunta: {
-    nome: 'Per data di aggiunta',
+    // breve: sul telefono il menù occupa mezza riga
+    nome: 'Per data',
     confronta: (a: Oggetto, b: Oggetto) => (b.aggiunta || '').localeCompare(a.aggiunta || ''),
   },
 }

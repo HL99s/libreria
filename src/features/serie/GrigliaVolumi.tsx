@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { Button, UnstyledButton } from '@mantine/core'
 import { IconPencil, IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
 import { completa, daComprare, edizioni, etichette, possedute, ultimoSegnato } from '../../domain/serie'
@@ -35,6 +35,11 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
   const voluti = new Set(daComprare(s).map(([n]) => n))
   // si vedono anche quelli da comprare oltre l'ultimo posseduto
   const fine = ultimoSegnato(s)
+  const tutta = completa(s)
+  // segnandola completa il posto del volume da aggiungere resta fino all'uscita: se era da solo su una riga, la
+  // pagina si accorcerebbe sotto il dito
+  const [posto, setPosto] = useState(!tutta)
+  if (!tutta && !posto) setPosto(true)
 
   function segna(ev: MouseEvent, n: number) {
     segnato.current = { n, quando: ev.timeStamp }
@@ -85,7 +90,9 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
               </li>
             )
           })}
-          {!completa(s) && (
+          {tutta ? (
+            posto && <li className={stile.posto} aria-hidden="true" />
+          ) : (
             <li>
               <UnstyledButton
                 className={`${stile.volume} ${stile.nuovo}`}

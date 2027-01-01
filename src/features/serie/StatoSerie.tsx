@@ -27,14 +27,14 @@ export function StatoSerie({ id, serie: s }: { id: string; serie: Serie }) {
           else salva({ conclusa: !tutta })
         }}
       />
-      {!tutta && (
-        <Switch
-          label="Sto completando questa serie"
-          description='Compare nel filtro "Da finire" e i volumi saltati vanno in "Da comprare".'
-          checked={!!s.segui}
-          onChange={(e) => salva({ segui: e.currentTarget.checked })}
-        />
-      )}
+      {/* disattivato, non nascosto: la pagina si accorcerebbe e l'altro interruttore si sposterebbe sotto il dito */}
+      <Switch
+        label="Sto completando questa serie"
+        description='Compare nel filtro "Da finire" e i volumi saltati vanno in "Da comprare".'
+        disabled={tutta}
+        checked={!tutta && !!s.segui}
+        onChange={(e) => salva({ segui: e.currentTarget.checked })}
+      />
       {conferma && (
         <Conferma
           titolo={saltati.length === 1 ? "C'è un volume saltato" : 'Ci sono volumi saltati'}

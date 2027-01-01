@@ -1,8 +1,15 @@
 /* la seconda riga è alta uguale per tutte le collezioni: passando dall'una all'altra l'elenco non si sposta */
-.barra { --riga: 52px; display: grid; grid-template: auto var(--riga) / 1fr auto; gap: 10px; }
-.stato, .gruppo { grid-row: 2; grid-column: 1 / -1; }
+.barra { --riga: 3.25rem; display: grid; grid-template: auto var(--riga) / 1fr auto; gap: 10px; }
+.stato { grid-row: 2; grid-column: 1 / -1; }
+/* Funko e LEGO: la ricerca, e sotto i due menù affiancati */
+.oggetti { grid-template-columns: 1fr 1fr; }
+.oggetti > :first-child { grid-column: 1 / -1; }
 .campo { height: var(--riga); text-overflow: ellipsis; }
-@media (min-width: 800px) { .barra { --riga: 42px; } }
-@media (min-width: 800px) and (pointer: coarse) { .barra { --riga: 44px; } }
+@media (min-width: 800px) { .barra { --riga: 2.625rem; } }
+@media (min-width: 800px) and (pointer: coarse) { .barra { --riga: 2.75rem; } }
 /* non da 800px: accanto alla barra laterale, su un telefono girato, non ci starebbe tutto in una riga */
-@media (min-width: 1000px), (min-width: 900px) and (min-height: 501px) { .barra { grid-template: auto / minmax(200px, 1fr) auto auto; } .stato, .gruppo { grid-row: 1; grid-column: 2; } .gruppo { width: 216px; } }
+@media (min-width: 1000px), (min-width: 900px) and (min-height: 501px) { .barra { grid-template: auto / minmax(200px, 1fr) auto auto; } .stato { grid-row: 1; grid-column: 2; }
+  /* in tutto larghi quanto i comandi di manga e light novel: la ricerca non cambia misura */
+  .oggetti { grid-template-columns: minmax(200px, 1fr) 12.5rem 9rem; } .oggetti > :first-child { grid-column: 1; } }
+/* "Filtri (1)" non deve spingere ciò che ha accanto */
+@media (min-width: 800px) { .filtri { min-width: 8rem; } }

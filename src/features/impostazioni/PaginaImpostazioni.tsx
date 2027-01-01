@@ -5,7 +5,7 @@ import { conGiorno, giorno } from '../../domain/testi'
 import { dati } from '../../services/archivio'
 import { useDeposito } from '../../services/deposito'
 import { collegato, eliminaDaSolo, questo, soloQui } from '../../services/dispositivo'
-import { chiaveDaRifare, problema, SENZA_RETE, sincronizza, stato } from '../../services/sincronizza'
+import { chiaveDaRifare, problema, PASSEGGERO, sincronizza, stato } from '../../services/sincronizza'
 import { FinestraChiave } from '../../shared/Chiave'
 import { Esporta } from '../../shared/Esporta'
 import { Importa } from '../../shared/Importa'
@@ -43,7 +43,7 @@ export function PaginaImpostazioni() {
             <Text
               role="status"
               fw={600}
-              c={guasto ? (SENZA_RETE.test(scritta) ? 'var(--comprare)' : 'var(--rosso-testo)') : undefined}
+              c={guasto ? (PASSEGGERO.test(scritta) ? 'var(--comprare)' : 'var(--rosso-testo)') : undefined}
             >
               {scritta}
             </Text>

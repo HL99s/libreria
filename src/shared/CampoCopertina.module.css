@@ -1,1 +1,2 @@
-.campo { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; }
+/* in alto: al centro, i pulsanti si sposterebbero quando sotto compare o sparisce qualcosa */
+.campo { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: start; }

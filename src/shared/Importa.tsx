@@ -30,10 +30,10 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
   const piena = !!inBreve(ora)
 
   async function prova(f: () => Promise<void>, altrimenti: string) {
-    setErrore('')
     setLavoro(true)
     try {
       await f()
+      setErrore('')
     } catch (e) {
       setErrore(e instanceof FileNonValido ? e.message : altrimenti)
     }
@@ -42,8 +42,14 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
   function scegli(f: File | null) {
     azzera.current?.()
     if (!f) return
-    setCopia(undefined)
-    void prova(async () => setCopia(await leggiCopia(f)), 'Non riesco a leggere questo file.')
+    // ciò che c'è resta finché il file è letto, altrimenti la finestra si rimpicciolisce e si riapre
+    void prova(async () => {
+      const letta = await leggiCopia(f).catch((e) => {
+        setCopia(undefined)
+        throw e
+      })
+      setCopia(letta)
+    }, 'Non riesco a leggere questo file.')
   }
   const conferma = (c: CopiaLetta) =>
     prova(async () => {

@@ -49,6 +49,13 @@ body { background: var(--fondo); color: var(--inchiostro); -webkit-text-size-adj
 body::before { content: ''; position: fixed; z-index: 1000; inset: 0 0 auto; height: var(--alto); background: #14171c; }
 .nascosto { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html:has([role='dialog'][aria-modal='true']) { overflow: hidden; }
+/* il posto della barra di scorrimento c'è sempre: cambiando pagina o aprendo una finestra il contenuto si sposterebbe di lato */
+@media (hover: hover) {
+  html { scrollbar-gutter: stable; }
+  /* lo sfondo scuro delle finestre non copre quella striscia: si colora uguale */
+  html:has([role='dialog'][aria-modal='true']) { background: color-mix(in srgb, var(--fondo) 40%, #000); }
+  html:has([role='dialog'][aria-modal='true']) body { min-height: 100vh; }
+}
 /* sotto i 16px Safari ingrandisce la pagina quando si tocca un campo */
 @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
 /* abbastanza alti per le dita: quelli di Mantine sono 42px */

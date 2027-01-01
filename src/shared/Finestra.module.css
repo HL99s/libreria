@@ -1,4 +1,11 @@
 /* un campo portato in vista non finisce, con il suo nome, sotto l'intestazione o sotto i pulsanti */
 .contenuto { scroll-padding: calc(var(--sopra, 0px) + 120px) 0 90px; }
+/* in un modulo i pulsanti stanno in fondo anche se i campi non riempiono la finestra: altrimenti un avviso li sposterebbe */
+.modulo { display: flex; flex-direction: column; }
+.modulo > :first-child { flex: none; }
+.modulo > :last-child, .modulo form { display: flex; flex: 1 0 auto; flex-direction: column; }
+.modulo form > * { flex: 1 0 auto; }
+/* l'errore sta nello spazio tra un campo e l'altro, che è alto 16px: così i campi sotto non si spostano */
+.errore { margin: -4px 0 -17px; line-height: 16px; }
 /* i pulsanti restano in vista anche se il contenuto scorre */
-.fondo { position: sticky; z-index: 2; bottom: 0; margin-bottom: -16px; padding: 6px 0 calc(16px + var(--sotto, 0px)); background: var(--piano); }
+.fondo { position: sticky; z-index: 2; bottom: 0; margin-block: auto -16px; padding: 6px 0 calc(16px + var(--sotto, 0px)); background: var(--piano); }

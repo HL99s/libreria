@@ -22,6 +22,9 @@ interface Props {
 /** I pulsanti in fondo a una finestra: sempre visibili, anche quando il resto scorre. */
 export const Fondo = ({ children }: { children: ReactNode }) => <div className={stile.fondo}>{children}</div>
 
+/** `classNames` di un campo il cui errore non deve spostare quelli sotto. */
+export const SENZA_SPOSTARE = { error: stile.errore }
+
 /** Finestra sopra la pagina: è aperta finché esiste. */
 export function Finestra({ titolo, chiudi, modulo, larga, coperta, obbligatoria, children }: Props) {
   useChiudiConIndietro(chiudi)
@@ -38,7 +41,7 @@ export function Finestra({ titolo, chiudi, modulo, larga, coperta, obbligatoria,
       withCloseButton={!obbligatoria}
       fullScreen={piena}
       title={titolo}
-      classNames={{ content: stile.contenuto }}
+      classNames={{ content: modulo ? `${stile.contenuto} ${stile.modulo}` : stile.contenuto }}
       styles={{
         title: { fontWeight: 750, fontSize: 20 },
         // misura fissa: ciò che compare mentre si compila scorre dentro, senza spostare la finestra

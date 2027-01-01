@@ -11,7 +11,6 @@ import { ModuloOggetto } from '../oggetti/ModuloOggetto'
 import barra from './BarraFiltri.module.css'
 import { CampoRicerca } from './CampoRicerca'
 import { Conteggio } from './Conteggio'
-import { Filtri } from './Filtri'
 import { Nessuna } from './Nessuna'
 import stile from './PaginaCollezione.module.css'
 import { leggiOrdineOggetti, useRicercaOggetti } from './useRicerca'
@@ -38,14 +37,13 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
     <>
       {tutti.length > 0 && (
         <>
-          <div className={barra.barra}>
+          <div className={`${barra.barra} ${barra.oggetti}`}>
             <CampoRicerca
               suggerimento={`Nome, numero o ${parole.gruppo.toLowerCase()}`}
               valore={cerca}
               cambia={(v) => imposta('cerca', v)}
             />
             <NativeSelect
-              className={barra.gruppo}
               classNames={{ input: barra.campo }}
               aria-label={parole.gruppo}
               data={[
@@ -56,18 +54,17 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
               value={gruppo}
               onChange={(e) => imposta('gruppo', e.currentTarget.value || null)}
             />
-            <Filtri nome="Ordina">
-              <NativeSelect
-                label="Ordina"
-                data={Object.entries(ORDINI_OGGETTI).map(([value, { nome }]) => ({ value, label: nome }))}
-                value={ordine}
-                onChange={(e) => {
-                  const o = e.currentTarget.value as OrdineOggetti
-                  setOrdine(o)
-                  ordineOggettiSalvato.set(o)
-                }}
-              />
-            </Filtri>
+            <NativeSelect
+              classNames={{ input: barra.campo }}
+              aria-label="Ordina"
+              data={Object.entries(ORDINI_OGGETTI).map(([value, { nome }]) => ({ value, label: nome }))}
+              value={ordine}
+              onChange={(e) => {
+                const o = e.currentTarget.value as OrdineOggetti
+                setOrdine(o)
+                ordineOggettiSalvato.set(o)
+              }}
+            />
           </div>
           <Conteggio
             testo={
