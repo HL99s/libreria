@@ -153,7 +153,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
               <div className={`${stile.parte} ${extraAperto ? '' : stile.nascosto}`}>
                 <TextInput
                   label="Nome dell'extra"
-                  description="Ad esempio un fanbook o un box, che non conta come volume."
+                  description="Ad esempio un fanbook o un box. Contano tutti come volumi, tranne i box."
                   autoComplete="off"
                   value={extra}
                   error={extraDoppio && 'Hai già questo extra.'}
