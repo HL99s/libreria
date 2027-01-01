@@ -29,8 +29,9 @@
 @media (pointer: coarse) { .etichette button { min-height: 40px; padding-inline: 12px; } }
 @media (hover: hover) { .etichette button:hover { background: var(--fondo); } }
 .elenchi dl { gap: 10px; }
-.elenchi dl div { align-items: baseline; display: grid; grid-template-columns: 32px 1fr; }
-.elenchi dt { font-weight: 700; color: var(--speciale-testo); font-variant-numeric: tabular-nums; }
+.elenchi dl div { align-items: baseline; display: grid; grid-template-columns: minmax(32px, max-content) 1fr; }
+/* lo spazio a destra serve ai volumi mezzi: "12.5" è più largo della colonna */
+.elenchi dt { padding-right: 6px; font-weight: 700; color: var(--speciale-testo); font-variant-numeric: tabular-nums; }
 .elenchi dd { overflow-wrap: anywhere; }
 .legenda { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--tenue); }
 .legenda li { display: flex; align-items: center; gap: 7px; }

@@ -30,6 +30,8 @@ describe('testi', () => {
     expect(daTesto('3-1')).toBeNull()
     expect(daTesto('uno')).toBeNull()
     expect(inTesto([1, 2, 3, 7])).toBe('1-3, 7')
+    expect(inTesto([3, 4, 4.5, 5, 5.5, 6, 7])).toBe('3-4, 4.5, 5, 5.5, 6-7')
+    expect(inTesto([4.5, 5.5])).toBe('4.5, 5.5')
   })
   it('pulisce le etichette', () => {
     expect(daElenco('variant,  box |x, Variant,')).toEqual(['Variant', 'Box x'])
@@ -56,7 +58,7 @@ describe('testi', () => {
     expect(perFile('a'.repeat(59) + ' bc')).toBe('a'.repeat(59))
   })
   it("l'articolo davanti ai numeri", () => {
-    expect([1, 5, 8, 11, 18, 80, 88, 108].map(alNumero)).toEqual([
+    expect([1, 5, 8, 11, 18, 80, 88, 108, 4.5, 8.5].map(alNumero)).toEqual([
       "all'1",
       'al 5',
       "all'8",
@@ -65,6 +67,8 @@ describe('testi', () => {
       "all'80",
       "all'88",
       'al 108',
+      'al 4.5',
+      "all'8.5",
     ])
   })
 })

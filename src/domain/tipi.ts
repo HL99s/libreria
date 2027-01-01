@@ -27,7 +27,7 @@ export interface Serie {
   segui?: boolean
   eliminata: boolean
   t: number
-  /** Volumi in edizione regular: {numero: segno}. */
+  /** Volumi in edizione regular: {numero: segno}. Il numero può essere un mezzo: "4.5". */
   vol: Mappa
   /** Altre edizioni: {"numero|etichetta": segno}. Senza numero sono gli extra (fanbook, artbook...). */
   ed?: Mappa

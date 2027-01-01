@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Chip, Group, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra, Fondo } from '../../shared/Finestra'
-import { comeScritta, daComprare, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
+import { comeScritta, daComprare, edizioni, etichette, intervallo, ultimoSegnato } from '../../domain/serie'
 import { daNome, norm, quanti } from '../../domain/testi'
 import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../domain/tipi'
 import stile from './AggiungiVolume.module.css'
@@ -31,7 +31,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const [altra, setAltra] = useState('')
   const primo = Number(dal)
   const ultimo = Number(al ?? dal)
-  const numeri = primo > 0 ? Array.from({ length: Math.max(0, ultimo - primo + 1) }, (_, i) => primo + i) : []
+  const numeri = intervallo(primo, ultimo)
   const scelta = edizione === ALTRA ? daNome(altra) : edizione
   const voci = scelta ? numeri.map((n): [number, string] => [n, comeScritta(s, n, scelta)]) : []
   const mancano = voci.filter(([n, e]) => !edizioni(s, n).includes(e))
@@ -93,7 +93,9 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
                       {...x}
                       min={1}
                       max={999}
-                      allowDecimal={false}
+                      // i volumi mezzi, come 4.5: la tastiera italiana dell'iPhone ha solo la virgola
+                      decimalScale={1}
+                      allowedDecimalSeparators={['.', ',']}
                       clampBehavior="strict"
                       // scrivendo si sostituisce il numero proposto, invece di allungarlo
                       selectAllOnFocus

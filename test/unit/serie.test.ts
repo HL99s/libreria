@@ -11,13 +11,44 @@ import {
   daComprare,
   edizioni,
   etichette,
+  intervallo,
   mancanti,
+  numeriInGriglia,
   possedute,
   rinomina,
   salvaSerie,
   togli,
+  ultimoSegnato,
 } from '../../src/domain/serie'
 import type { Serie } from '../../src/domain/tipi'
+
+describe('i volumi mezzi', () => {
+  const s = serie({ vol: { 1: [1, 1], 3: [1, 1], 4.5: [1, 1] }, cerca: { '2.5|Regular': [1, 1] }, segui: true })
+  it('si contano, ma non risultano mai mancanti', () => {
+    expect(possedute(s)).toEqual([1, 3, 4.5])
+    expect(copie(s)).toBe(3)
+    expect(mancanti(s)).toEqual([2, 4])
+    expect(daComprare(s).map(([n]) => n)).toEqual([2, 2.5, 4])
+  })
+  it('stanno nella griglia al loro posto, e dopo il 4.5 viene il 5', () => {
+    expect(numeriInGriglia(s)).toEqual([1, 2, 2.5, 3, 4, 4.5])
+    expect(ultimoSegnato(s)).toBe(4)
+    expect(numeriInGriglia(togli(s, 4.5, 'Regular'))).toEqual([1, 2, 2.5, 3])
+  })
+  it('in un intervallo ci sono solo se scritti', () => {
+    expect(intervallo(4, 6)).toEqual([4, 5, 6])
+    expect(intervallo(4.5, 4.5)).toEqual([4.5])
+    expect(intervallo(4.5, 6)).toEqual([4.5, 5, 6])
+    expect(intervallo(4, 5.5)).toEqual([4, 5, 5.5])
+    expect(intervallo(4.2, 4.5)).toEqual([4.2, 4.5])
+    expect([intervallo(5, 2), intervallo(0, 3), intervallo(3, 0)]).toEqual([[], [], []])
+  })
+  it('hanno le loro edizioni, separate da quelle del volume intero', () => {
+    const x = compra(compra(s, 4, 'Regular'), 4.5, 'Variant')
+    expect(edizioni(x, 4)).toEqual(['Regular'])
+    expect(edizioni(x, 4.5)).toEqual(['Regular', 'Variant'])
+  })
+})
 
 describe('serie', () => {
   it('i mancanti vanno da comprare solo se la serie è seguita', () => {

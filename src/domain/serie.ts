@@ -70,10 +70,10 @@ export const copie = (s: Serie) => possedute(s).reduce((a, n) => a + edizioni(s,
 /** Il numero più alto tra i volumi posseduti: quanti ne siano usciti davvero l'app non lo sa. */
 export const ultimo = (s: Serie) => Math.max(0, ...possedute(s))
 
-/** I volumi saltati, cioè che mancano prima dell'ultimo posseduto. */
+/** I volumi saltati, cioè che mancano prima dell'ultimo posseduto. Mai i mezzi (4.5): l'app non sa se esistono. */
 export function mancanti(s: Serie) {
   const p = new Set(possedute(s))
-  return Array.from({ length: ultimo(s) }, (_, i) => i + 1).filter((n) => !p.has(n))
+  return Array.from({ length: Math.floor(ultimo(s)) }, (_, i) => i + 1).filter((n) => !p.has(n))
 }
 
 /**
@@ -104,8 +104,23 @@ export function primaDiComprare(s: Serie, comprati: [number, string][]): Serie {
   return { ...s, vol, ed, cerca }
 }
 
-/** Il numero più alto tra i volumi posseduti e quelli da comprare. */
-export const ultimoSegnato = (s: Serie) => Math.max(ultimo(s), ...daComprare(s).map(([n]) => n))
+/** Il numero più alto tra i volumi posseduti e quelli da comprare, senza i mezzi: dopo il 4.5 viene il 5. */
+export const ultimoSegnato = (s: Serie) => Math.floor(Math.max(ultimo(s), ...daComprare(s).map(([n]) => n)))
+
+/** I numeri della griglia: tutti gli interi fino all'ultimo segnato, e i mezzi solo se si hanno o sono da comprare. */
+export function numeriInGriglia(s: Serie): number[] {
+  const interi = Array.from({ length: ultimoSegnato(s) }, (_, i) => i + 1)
+  const segnati = [...possedute(s), ...daComprare(s).map(([n]) => n)]
+  return [...new Set([...interi, ...segnati])].sort((a, b) => a - b)
+}
+
+/** Da un volume all'altro: un mezzo c'è solo se è scritto, come primo o come ultimo. */
+export function intervallo(primo: number, ultimo: number): number[] {
+  if (!(primo > 0) || ultimo < primo) return []
+  const da = Math.ceil(primo)
+  const interi = Array.from({ length: Math.max(0, Math.floor(ultimo) - da + 1) }, (_, i) => da + i)
+  return [...new Set([primo, ...interi, ultimo])]
+}
 
 /** Le serie non eliminate, tutte o di una collezione, in ordine di titolo. */
 export const elenco = (d: Dati, tipo?: Tipo): Voce[] =>

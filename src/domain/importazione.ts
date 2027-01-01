@@ -17,7 +17,8 @@ const giorno = (x: unknown) =>
   manca(x) || x === '' || (typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x)))
 /** Finisce nell'indirizzo con cui la si chiede. */
 const nomeFoto = (x: unknown) => manca(x) || (typeof x === 'string' && /^[\w.-]*$/.test(x))
-const CHIAVI = { vol: /^\d{1,3}$/, ed: /^(\d{1,3})?\|/, cerca: /^(\d{1,3})?\|/ }
+/** Anche i volumi mezzi, come 4.5. */
+const CHIAVI = { vol: /^\d{1,3}(\.[1-9])?$/, ed: /^(\d{1,3}(\.[1-9])?)?\|/, cerca: /^(\d{1,3}(\.[1-9])?)?\|/ }
 
 // più severi di `voci.ts`: un file può venire da chiunque
 const serieBuona = (s: unknown) =>

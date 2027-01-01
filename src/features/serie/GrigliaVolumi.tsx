@@ -1,7 +1,15 @@
 import { useRef, useState, type MouseEvent } from 'react'
 import { Button, UnstyledButton } from '@mantine/core'
 import { IconPencil, IconPlus, IconShoppingBag, IconStarFilled } from '@tabler/icons-react'
-import { completa, daComprare, edizioni, etichette, possedute, ultimoSegnato } from '../../domain/serie'
+import {
+  completa,
+  daComprare,
+  edizioni,
+  etichette,
+  numeriInGriglia,
+  possedute,
+  ultimoSegnato,
+} from '../../domain/serie'
 import { situazione } from '../../domain/situazione'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { segnaVolume } from './azioni'
@@ -70,7 +78,7 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
         }
       >
         <ul className={stile.griglia} aria-label="Volumi">
-          {Array.from({ length: fine }, (_, i) => i + 1).map((n) => {
+          {numeriInGriglia(s).map((n) => {
             const e = edizioni(s, n)
             const ho = tipoDi(e)
             const stato = [e.join(', ') || 'manca', voluti.has(n) && 'da comprare'].filter(Boolean).join(', ')

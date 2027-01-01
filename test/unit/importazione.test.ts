@@ -76,12 +76,17 @@ describe('contenuto rifiutato', () => {
       expect(testo(leggiArchivio(t)!) + '\n').toBe(t)
     expect(leggi({ futuro: { x: 1 } })()!.serie!.a).toHaveProperty('futuro')
   })
+  it('accetta i volumi mezzi', () => {
+    const mezzi = { vol: { 4.5: [1, 1] }, ed: { '12.5|Variant': [1, 1] }, cerca: { '2.5|Regular': [1, 1] } }
+    expect(leggi(mezzi)()!.serie!.a).toMatchObject(mezzi)
+  })
   it.each([
     ['titolo', { titolo: undefined }],
     ['momento', { t: 'ieri' }],
     ['momento fuori dal calendario', { t: 1e20 }],
     ['volumi', { vol: undefined }],
     ['volume enorme', { vol: { 999999999: [1, 1] } }],
+    ['numero di volume', { vol: { '4.': [1, 1] } }],
     ['segno', { vol: { 1: 1 } }],
     ['edizioni', { ed: { Variant: [1, 1] } }],
     ['data', { aggiunta: '2026-99-99' }],

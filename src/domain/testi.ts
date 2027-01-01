@@ -50,12 +50,12 @@ export function daTesto(t: string): Set<number> | null {
   return v
 }
 
-/** [1,2,3,7] -> "1-3, 7" */
+/** [1,2,3,7] -> "1-3, 7"; un volume mezzo resta da solo: [4,4.5,5,6] -> "4, 4.5, 5-6" */
 export function inTesto(v: number[]): string {
   const r: [number, number][] = []
   for (const n of v) {
     const u = r[r.length - 1]
-    if (u && u[1] === n - 1) u[1] = n
+    if (u && u[1] === n - 1 && Number.isInteger(n)) u[1] = n
     else r.push([n, n])
   }
   return r.map(([a, b]) => (a === b ? a : a + '-' + b)).join(', ')
@@ -78,4 +78,4 @@ export function daElenco(t: string): string[] {
 }
 
 /** "al 5", ma "all'8" e "all'11", perché si leggono con una vocale all'inizio. */
-export const alNumero = (n: number) => (/^(1|11|8|8\d|8\d\d)$/.test(String(n)) ? "all'" : 'al ') + n
+export const alNumero = (n: number) => (/^(1|11|8|8\d|8\d\d)$/.test(String(Math.floor(n))) ? "all'" : 'al ') + n

@@ -262,6 +262,50 @@ test('aggiungere un volume scegliendo edizione e destinazione', async ({ page, g
   })
 })
 
+test('un volume mezzo si aggiunge, sta tra gli interi e si sincronizza', async ({ page, github }) => {
+  await apriSerie(page, 'alba') // ha i volumi da 1 a 4
+  const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
+  const apri = () => page.getByRole('button', { name: 'Aggiungi un volume o un extra' }).click()
+  const scrivi = async (campo: string, testo: string) => {
+    await f.getByLabel(campo, { exact: true }).fill('')
+    await f.getByLabel(campo, { exact: true }).pressSequentially(testo)
+  }
+  await apri()
+  // con la virgola, come sulla tastiera italiana dell'iPhone
+  await scrivi('Dal volume', '4,5')
+  await expect(f.getByLabel('Dal volume')).toHaveValue('4.5')
+  await expect(f.getByLabel('Al volume', { exact: true })).toHaveValue('4.5')
+  await f.getByRole('button', { name: 'Aggiungi alla collezione' }).click()
+  await expect(f).toBeHidden()
+  await expect(messaggio(page)).toContainText('Volume 4.5 aggiunto')
+  await expect(page.getByRole('heading', { name: 'Hai 5 volumi' })).toBeVisible()
+  const griglia = page.getByRole('list', { name: 'Volumi' }).getByRole('listitem')
+  await expect(griglia).toHaveText(['1', '2', '3', '4', '4.5', '5'])
+  await expect(page.getByRole('button', { name: 'Aggiungi il volume 5' })).toBeVisible()
+  // da comprare, tra due interi che si hanno
+  await apri()
+  await expect(f.getByLabel('Dal volume')).toHaveValue('5')
+  await scrivi('Dal volume', '2.5')
+  await f.getByText('Da comprare', { exact: true }).click()
+  await f.getByRole('button', { name: 'Aggiungi a "Da comprare"' }).click()
+  await expect(f).toBeHidden()
+  await expect(griglia).toHaveText(['1', '2', '2.5', '3', '4', '4.5', '5'])
+  await expect(page.getByRole('button', { name: 'Volume 2.5: manca, da comprare' })).toBeVisible()
+  await sincronizzata(page)
+  expect(github.dati!.serie.alba).toMatchObject({
+    vol: { '4.5': [1, expect.any(Number)] },
+    cerca: { '2.5|Regular': [1, expect.any(Number)] },
+  })
+  // togliendolo sparisce: un mezzo non risulta mancante
+  await page.getByRole('button', { name: 'Volume 4.5: Regular' }).click()
+  await page
+    .getByRole('dialog', { name: 'Volume 4.5' })
+    .getByRole('button', { name: /^Togli/ })
+    .first()
+    .click()
+  await expect(griglia).toHaveText(['1', '2', '2.5', '3', '4', '5'])
+})
+
 test("un'edizione scritta con altre maiuscole non si aggiunge due volte", async ({ page }) => {
   await apriSerie(page, 'bosco')
   await page.getByRole('button', { name: 'Volume 3: Variant Natale' }).click()
