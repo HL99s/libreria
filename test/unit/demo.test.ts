@@ -21,7 +21,8 @@ describe('dati della demo', () => {
     expect(serie.some(completa)).toBe(true)
     expect(serie.some((s) => s.copOr)).toBe(true)
     expect(serie.filter((s) => daComprare(s).length).length).toBeGreaterThan(2)
-    expect(Object.values(d.oggetti!).filter((o) => o.cercato)).toHaveLength(2)
+    for (const tipo of ['funko', 'lego'])
+      expect(Object.values(d.oggetti!).some((o) => o.tipo === tipo && o.cercato)).toBe(true)
     const foto = copertineDi(d).length
     expect(foto).toBeGreaterThan(0)
     expect(foto).toBeLessThan(serie.length + Object.keys(d.oggetti!).length)

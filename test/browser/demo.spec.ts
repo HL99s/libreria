@@ -13,6 +13,10 @@ import {
   vista,
 } from './base'
 import { test, testConProfilo } from './base'
+import { collezioneDemo } from '../../src/demo/dati'
+import { elenco } from '../../src/domain/serie'
+
+const manga = elenco(collezioneDemo(), 'manga')
 
 const barra = (p: Page) => p.getByRole('region', { name: 'Demo' })
 /** Il pulsante c'è solo nella schermata di accesso: con la chiave collegata si passa dall'indirizzo. */
@@ -48,8 +52,8 @@ testConProfilo('la demo non tocca nulla di vero', async ({ page, context, github
   d.on('request', (r) => void (richieste += +r.url().includes('github.com')))
   await sincronizzata(d)
   await vista(d, 'Collezione')
-  await expect(schede(d)).toHaveCount(7)
-  await expect(schede(d).locator('img')).toHaveCount(4)
+  await expect(schede(d)).toHaveCount(manga.length)
+  await expect(schede(d).locator('img')).toHaveCount(manga.filter(([, s]) => s.cop).length)
 
   // tema, serie e foto nuove, che restano dopo una ricarica
   await vista(d, 'Impostazioni')
@@ -109,7 +113,7 @@ testConProfilo('la demo non tocca nulla di vero', async ({ page, context, github
   )
   await expect(barra(d)).toBeVisible()
   await vista(d, 'Collezione')
-  await expect(schede(d)).toHaveCount(8) // con quella aggiunta
+  await expect(schede(d)).toHaveCount(manga.length + 1) // con quella aggiunta
   await barra(d).getByRole('button', { name: 'Esci' }).click()
   await expect(barra(d)).toHaveCount(0)
   await vista(d, 'Collezione')
@@ -145,7 +149,7 @@ test('una copia esportata dalla demo si importa solo lì, anche con un altro nom
   await page.getByRole('dialog').getByRole('button', { name: 'Scollega', exact: true }).click()
   await scegli()
   await f.getByRole('button', { name: 'Importa', exact: true }).click()
-  await expect(schede(page)).toHaveCount(7)
+  await expect(schede(page)).toHaveCount(manga.length)
 })
 
 test('dalla demo il browser blocca GitHub anche per vie non previste', async ({ browser }) => {
@@ -188,11 +192,11 @@ test('dalla schermata di accesso, sempre da capo, con il tema scelto', async ({ 
   await page.goto('/')
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'Apri la demo' }).click()
-    await expect(schede(page)).toHaveCount(7)
+    await expect(schede(page)).toHaveCount(manga.length)
     await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark')
     await schede(page).first().getByRole('link').click()
     await elimina(page)
-    await expect(schede(page)).toHaveCount(6)
+    await expect(schede(page)).toHaveCount(manga.length - 1)
     // la scritta non copre "Annulla" né la barra
     const [annulla, demo] = [page.getByRole('status').getByRole('button', { name: 'Annulla' }), barra(page)]
     const [a, b] = [(await annulla.boundingBox())!, (await demo.boundingBox())!]
