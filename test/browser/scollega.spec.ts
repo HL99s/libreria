@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { aggiungiVolume, CHIAVE, collezione, expect, oggetti, schede, sincronizzata, test, vista } from './base'
+import { misura } from './misure'
 
 // non con `apri`, che rimette la chiave a ogni ricarica
 async function entra(page: Page) {
@@ -57,14 +58,13 @@ test('avvisa delle modifiche non inviate, finché non partono', async ({ page, g
   await expect(f.getByRole('alert')).toContainText('modifiche non ancora inviate')
   await expect(f.getByRole('button', { name: 'Scollega e perdi le modifiche' })).toBeVisible()
   await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare')
-  await page.waitForTimeout(400) // la fine dell'apertura
-  const misura = await f.boundingBox()
+  const prima = await misura(f)
 
   github.guasto = 0
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(f.getByRole('button', { name: 'Scollega', exact: true })).toBeVisible()
   await expect(f.getByRole('alert')).toBeEmpty()
-  expect(await f.boundingBox()).toEqual(misura)
+  expect(await misura(f)).toBe(prima)
   expect(github.dati!.serie.alba.vol[7][0]).toBe(1)
 })
 

@@ -1,9 +1,9 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 import { aggiungiVolume, apri, apriSerie, collezione, collezioneAperta, copia, expect, modificaSerie } from './base'
 import { messaggio, oggetti, sincronizzata, test, vista } from './base'
+import { telefono } from './misure'
 
 // Niente si sposta sotto il dito: ciò che si tocca, e ciò che gli sta intorno, resta dov'era.
-const telefono = (page: Page) => page.viewportSize()!.width < 800
 /** Dove sta sullo schermo. */
 const posto = async (l: Locator) => {
   const { x, y, width } = (await l.boundingBox())!

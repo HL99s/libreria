@@ -1,4 +1,5 @@
 import { apri, expect, schede, test, vista } from './base'
+import { gira, telefono } from './misure'
 
 // Su iPhone, se la pagina è più corta dello schermo, la barra in basso si sposta verso l'alto. Il difetto si vede
 // solo sul dispositivo: qui si controlla la condizione che lo evita.
@@ -14,7 +15,7 @@ test('ogni pagina riempie lo schermo, anche con poco contenuto', async ({ page, 
 })
 
 test('sul telefono "Altro" apre le pagine che non stanno nella barra', async ({ page }) => {
-  test.skip(page.viewportSize()!.width >= 800, 'sul PC ci stanno tutte')
+  test.skip(!telefono(page), 'sul PC ci stanno tutte')
   await apri(page)
   const barra = page.getByRole('navigation')
   const altro = barra.getByRole('button', { name: 'Altro' })
@@ -55,10 +56,7 @@ test("con l'iPhone in orizzontale niente finisce sotto la tacca", async ({ page 
   test.skip(info.project.name === 'pc', 'il PC non ha la tacca')
   const tacca = 47
   await apri(page)
-  await page.setViewportSize({ width: 844, height: 390 })
-  await page.evaluate((n) => {
-    for (const lato of ['--sinistra', '--destra']) document.documentElement.style.setProperty(lato, `${n}px`)
-  }, tacca)
+  await gira(page)
   const barra = page.getByRole('navigation')
   for (const nome of ['Collezione', 'Da comprare', 'Riepilogo', 'Cronologia', 'Impostazioni']) {
     await barra.getByRole('link', { name: nome, exact: true }).click()
@@ -88,14 +86,9 @@ test("con l'iPhone in orizzontale la schermata iniziale sta tra la tacca e la sc
 }, info) => {
   test.skip(info.project.name === 'pc', 'il PC non ha la tacca')
   const tacca = 47
-  const gira = () =>
-    page.evaluate((n) => {
-      for (const lato of ['--sinistra', '--destra']) document.documentElement.style.setProperty(lato, `${n}px`)
-    }, tacca)
   const collega = page.getByRole('button', { name: 'Collega', exact: true })
-  await page.setViewportSize({ width: 844, height: 390 })
   await page.goto('/')
-  await gira()
+  await gira(page)
   await expect(collega).toBeInViewport({ ratio: 1 })
   const lati = await page.evaluate(() => {
     const r = [...document.querySelectorAll('main *')].map((e) => e.getBoundingClientRect()).filter((x) => x.width > 1)
@@ -107,7 +100,7 @@ test("con l'iPhone in orizzontale la schermata iniziale sta tra la tacca e la sc
   await page.getByRole('button', { name: /^Scollega/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Scollega', exact: true }).click()
   await expect(collega).toBeVisible()
-  await gira()
+  await gira(page)
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
   const demo = (await page.getByRole('region', { name: 'Demo' }).boundingBox())!
   const c = (await collega.boundingBox())!

@@ -14,17 +14,10 @@ import {
   test,
   vista,
 } from './base'
+import { gira, telefono } from './misure'
 
 // Dove stanno le cose: ciò che si è corretto perché finiva tagliato, sfalsato o sotto il dito.
-const telefono = (page: Page) => page.viewportSize()!.width < 800
 const riquadro = async (l: Locator) => (await l.boundingBox())!
-/** Un iPhone 13 girato, con lo spazio della tacca che nel browser è zero. */
-async function gira(page: Page) {
-  await page.setViewportSize({ width: 844, height: 390 })
-  await page.evaluate(() => {
-    for (const lato of ['--sinistra', '--destra']) document.documentElement.style.setProperty(lato, '47px')
-  })
-}
 const T = Date.UTC(2027, 1, 10, 12)
 
 test.beforeEach(async ({ page, github }) => {

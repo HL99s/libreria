@@ -1,20 +1,8 @@
 import type { Locator } from '@playwright/test'
 import { apri, apriSerie, collezioneAperta, expect, modificaSerie, test } from './base'
+import { misura } from './misure'
 
 // Una finestra che cambia misura mentre la si usa sposta i pulsanti sotto il dito.
-async function misura(l: Locator) {
-  await expect(l).toBeVisible()
-  let prima = ''
-  // aspetta la fine dell'apertura
-  await expect(async () => {
-    const ora = JSON.stringify(await l.boundingBox())
-    const ferma = ora === prima
-    prima = ora
-    expect(ferma).toBe(true)
-  }).toPass()
-  return prima
-}
-
 test.beforeEach(({ page }) => apri(page))
 
 test('"Aggiungi" resta della stessa misura', async ({ page }) => {

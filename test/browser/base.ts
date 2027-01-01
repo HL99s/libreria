@@ -8,6 +8,7 @@ import { fileDati } from '../../src/domain/esportazione'
 import type { Dati, Mappa, Oggetto, Serie } from '../../src/domain/tipi'
 import { unisci } from '../../src/domain/unione'
 import { zip } from '../../src/domain/zip'
+import { telefono } from './misure'
 
 export { expect }
 export const CHIAVE = 'chiave_buona'
@@ -225,7 +226,7 @@ export const cerca = (page: Page, t: string) => page.getByRole('searchbox').fill
 /** Apre una pagina dalla barra; sul telefono alcune sono nel menù "Altro". */
 export async function vista(page: Page, nome: string) {
   const barra = page.getByRole('navigation')
-  if (page.viewportSize()!.width < 800 && ['Cronologia', 'Impostazioni'].includes(nome)) {
+  if (telefono(page) && ['Cronologia', 'Impostazioni'].includes(nome)) {
     await barra.getByRole('button', { name: 'Altro' }).click()
     await page.getByRole('menuitem', { name: nome }).click()
   } else await barra.getByRole('link', { name: nome, exact: true }).click()

@@ -12,6 +12,7 @@ import {
   test,
   vista,
 } from './base'
+import { misura, telefono } from './misure'
 import type { Locator, Page } from '@playwright/test'
 
 const voci = (page: Page) => page.getByRole('list', { name: /^(Funko Pop|LEGO)$/ }).getByRole('listitem')
@@ -287,13 +288,12 @@ test.describe('con una collezione', () => {
     await page.getByRole('button', { name: 'Modifica' }).click()
     const f = page.getByRole('dialog', { name: 'Modifica Funko' })
     await expect(f.getByRole('button', { name: 'Salva' })).toBeInViewport({ ratio: 1 })
-    await page.waitForTimeout(400) // la fine dell'apertura
-    const prima = await f.boundingBox()
+    const prima = await misura(f)
     await f.getByText('Nella collezione', { exact: true }).click()
     await f.getByLabel('Nome').fill('')
     await f.getByRole('button', { name: 'Salva' }).click()
     await expect(f).toContainText('Scrivi il nome.')
-    expect(await f.boundingBox()).toEqual(prima)
+    expect(await misura(f)).toBe(prima)
   })
 
   test('si segna come comprato anche dalla sua pagina, e si può annullare', async ({ page, github }) => {
@@ -350,7 +350,7 @@ test.describe('con una collezione', () => {
     await vista(page, 'Da comprare')
     const lungo = page.getByRole('button', { name: /volume 3 Limited con cofanetto/ })
     await expect(lungo).toBeVisible()
-    if (page.viewportSize()!.width < 800) await page.setViewportSize({ width: 360, height: 700 })
+    if (telefono(page)) await page.setViewportSize({ width: 360, height: 700 })
     expect(await fuoriDiLato(page)).toBeLessThanOrEqual(0)
     await lungo.click()
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))

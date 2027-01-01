@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { apri, apriSerie, expect, test } from './base'
+import { misura } from './misure'
 
 const CONDIZIONE = '(display-mode:standalone)'
 
@@ -96,7 +97,7 @@ test('due dita ingrandiscono la foto aperta, un dito la sposta e la X la chiude'
   await page.getByRole('button', { name: /^Ingrandisci/ }).click()
   const grande = page.getByRole('dialog', { name: /^Foto di/ })
   const foto = grande.locator('img')
-  await page.waitForTimeout(400) // la fine dell'apertura
+  await misura(foto)
   const prima = (await foto.boundingBox())!
   const [x, y] = [prima.x + prima.width / 2, prima.y + prima.height / 2]
   const larga = async () => (await foto.boundingBox())!.width / prima.width
@@ -148,7 +149,7 @@ test("nell'app installata si ingrandisce la foto, non la pagina", async ({ page 
   await apriSerie(page, 'alba')
   await page.getByRole('button', { name: /^Ingrandisci/ }).tap()
   const foto = page.getByRole('dialog').locator('img')
-  await page.waitForTimeout(400) // la fine dell'apertura
+  await misura(foto)
   const prima = (await foto.boundingBox())!
   const cdp = await page.context().newCDPSession(page)
   const pizzica = async (da: number, a: number) => {

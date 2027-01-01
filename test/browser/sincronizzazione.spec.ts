@@ -10,6 +10,7 @@ import {
   test,
   vista,
 } from './base'
+import { telefono } from './misure'
 
 test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
   await apri(page)
@@ -86,8 +87,7 @@ test("senza rete l'avviso non sposta la pagina", async ({ page, context, github 
   github.guasto = 'rete'
   await page.getByRole('button', { name: 'Segna come comprato: volume 2 Regular' }).first().click()
   await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare', { timeout: 10_000 })
-  if (page.viewportSize()!.width < 800)
-    await expect(page.getByRole('status').filter({ hasText: 'Nessuna connessione' })).toBeVisible()
+  if (telefono(page)) await expect(page.getByRole('status').filter({ hasText: 'Nessuna connessione' })).toBeVisible()
   expect(await titolo.boundingBox()).toEqual(prima)
 })
 
@@ -96,7 +96,7 @@ test('non sovrascrive un file rovinato', async ({ page, github }) => {
   await page.addInitScript((k) => localStorage.setItem('chiave', k), CHIAVE)
   await page.goto('/')
   await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
-  if (page.viewportSize()!.width < 800)
+  if (telefono(page))
     await expect(page.getByRole('status').filter({ hasText: 'File dei dati illeggibile' })).toBeVisible()
   expect(github.scritture).toBe(0)
 })
@@ -110,7 +110,7 @@ test('un errore da risolvere si nota in ogni pagina, anche su PC', async ({ page
   const riprova = avviso.getByRole('button', { name: 'Riprova' })
   await expect(riprova).toBeVisible()
   await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
-  if (page.viewportSize()!.width >= 800) await expect(page.locator('#stato')).not.toHaveCSS('color', normale)
+  if (!telefono(page)) await expect(page.locator('#stato')).not.toHaveCSS('color', normale)
   // si riprova da lì, senza passare dalle Impostazioni
   github.scrivi('dati/novel.json', { versione: 1, serie: {} })
   await riprova.click()
