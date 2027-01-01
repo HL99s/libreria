@@ -22,6 +22,7 @@ export const GENERI = [
   'Sport',
   'Storico',
   'Time travel',
+  'Vita adulta',
 ]
 /** A chi è rivolta la rivista in cui è uscita: le light novel di solito non ce l'hanno. */
 export const TARGET = ['Shonen', 'Shojo', 'Seinen', 'Josei']
