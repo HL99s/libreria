@@ -4,6 +4,7 @@ import type { useSceltaCopertina } from './CampoCopertina'
 import { useAvvisaUscita } from './campo'
 import { Conferma } from './Conferma'
 import { Finestra, Fondo } from './Finestra'
+import stile from './Modulo.module.css'
 
 interface Props {
   titolo: string
@@ -40,7 +41,9 @@ export function Modulo({ titolo, nuovo, larga, cambiato, copertina, salva, chiud
     >
       <form onSubmit={invia}>
         <Stack>
-          {children}
+          <fieldset className={stile.campi} disabled={copertina.invio}>
+            {children}
+          </fieldset>
           <Fondo>
             <Text role="alert" mb="xs" c="var(--rosso-testo)" hidden={!copertina.guasto}>
               {copertina.guasto}

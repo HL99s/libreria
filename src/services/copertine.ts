@@ -82,7 +82,11 @@ export async function riduci(file: File): Promise<Blob> {
   const c = document.createElement('canvas')
   c.width = Math.min(800, b.width)
   c.height = Math.round((b.height * c.width) / b.width)
-  c.getContext('2d')!.drawImage(b, 0, 0, c.width, c.height)
+  const disegno = c.getContext('2d')!
+  // il JPEG non ha trasparenza: senza, lo sfondo di un PNG trasparente diventerebbe nero
+  disegno.fillStyle = '#fff'
+  disegno.fillRect(0, 0, c.width, c.height)
+  disegno.drawImage(b, 0, 0, c.width, c.height)
   return new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error('immagine'))), 'image/jpeg', 0.85))
 }
 

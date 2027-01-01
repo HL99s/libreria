@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Button, Stack, Text, Title } from '@mantine/core'
 import { IconPencil, IconPlus } from '@tabler/icons-react'
 import { Finestra } from '../../shared/Finestra'
-import { aggiuntoIl, cercate, daComprare, edizioni } from '../../domain/serie'
+import { aggiuntoIl, cercate, daComprare, edizioni, nonVoglia } from '../../domain/serie'
 import { conGiorno, giorno, maiuscola } from '../../domain/testi'
 import { REGULAR, type Serie } from '../../domain/tipi'
 import { nonVogliVolume, segnaVolume, togliVolume } from './azioni'
@@ -22,9 +22,11 @@ interface Props {
 /** Le edizioni di un volume. Ogni azione chiude la finestra, così si vede il messaggio con "Annulla". */
 export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi, modifica }: Props) {
   const ho = edizioni(s, n)
-  const scelte = cercate(s, n)
   // anche un volume saltato, se si sta completando la serie
-  const voglio = daComprare(s).flatMap(([x, e]) => (x === n ? e : []))
+  const voluti = (x: Serie) => daComprare(x).flatMap(([k, e]) => (k === n ? e : []))
+  const voglio = voluti(s)
+  // un volume saltato resterebbe nell'elenco anche togliendolo
+  const daTogliere = cercate(s, n).filter((e) => !voluti(nonVoglia(s, n, e)).includes(e))
   const quando = aggiuntoIl(s, n)
   const fai = (azione: () => void) => () => {
     azione()
@@ -57,14 +59,14 @@ export function SchedaVolume({ id, serie: s, n, chiudi, aggiungi, modifica }: Pr
           </Elenco>
         )}
         {voglio.length > 0 && (
-          <Elenco titolo="Da comprare" nota={scelte.length ? '' : 'È qui perché stai completando la serie.'}>
+          <Elenco titolo="Da comprare" nota={daTogliere.length ? '' : 'È qui perché stai completando la serie.'}>
             {voglio.map((e) => (
               <li key={e}>
                 <span>{e}</span>
                 <Button aria-label={`Segna come comprato: ${e}`} onClick={fai(() => segnaVolume(id, n, e))}>
                   Comprato
                 </Button>
-                {scelte.includes(e) && (
+                {daTogliere.includes(e) && (
                   <Button
                     variant="default"
                     c="var(--rosso-testo)"

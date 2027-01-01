@@ -10,7 +10,7 @@ import { Ingrandibile } from '../../shared/Ingrandibile'
 import { NonTrovata } from '../../shared/NonTrovata'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { PAROLE } from '../../domain/oggetti'
-import { REGULAR } from '../../domain/tipi'
+import { REGULAR, type TipoOggetto } from '../../domain/tipi'
 import { dataEstesa, numero } from '../../domain/testi'
 import { eliminaConAvviso, segnaOggettoComprato } from './azioni'
 import { ModuloOggetto } from './ModuloOggetto'
@@ -20,10 +20,19 @@ import stile from './PaginaOggetto.module.css'
 export function PaginaOggetto() {
   const { id = '' } = useParams()
   const o = useOggetto(id)
-  const [modifica, setModifica] = useState(false)
+  /** Il tipo dell'oggetto che si sta modificando: se viene eliminato non si potrebbe più leggere. */
+  const [modifica, setModifica] = useState<TipoOggetto | null>(null)
   const torna = useTorna(o ? COLLEZIONI[o.tipo].a : '/')
 
-  if (!o) return <NonTrovata titolo="Funko o LEGO non trovato" />
+  // con la stessa `key` resta aperto anche se un altro dispositivo elimina l'oggetto: salvando lo si rimette
+  const modulo = modifica && <ModuloOggetto key="modulo" id={id} tipo={modifica} chiudi={() => setModifica(null)} />
+  if (!o)
+    return (
+      <>
+        <NonTrovata titolo="Funko o LEGO non trovato" />
+        {modulo}
+      </>
+    )
 
   const dati: [string, string | undefined][] = [
     ['Numero', o.numero],
@@ -38,7 +47,7 @@ export function PaginaOggetto() {
 
   return (
     <>
-      <BarraPagina torna={torna} modifica={() => setModifica(true)} larghezza={980} />
+      <BarraPagina torna={torna} modifica={() => setModifica(o.tipo)} larghezza={980} />
       <div className={stile.pagina}>
         <div className={stile.foto}>
           <Ingrandibile titolo={o.nome} file={o.cop}>
@@ -84,7 +93,7 @@ export function PaginaOggetto() {
           </div>
         </div>
       </div>
-      {modifica && <ModuloOggetto id={id} tipo={o.tipo} chiudi={() => setModifica(false)} />}
+      {modulo}
     </>
   )
 }

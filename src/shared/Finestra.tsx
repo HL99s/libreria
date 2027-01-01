@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, type ReactNode } from 'react'
 import { Modal } from '@mantine/core'
+import { finestraCambiata } from './doppioTocco'
 import { useChiudiConIndietro } from './indietro'
 import stile from './Finestra.module.css'
 import { usePc } from './schermo'
@@ -29,6 +30,10 @@ export const SENZA_SPOSTARE = { error: stile.errore }
 export function Finestra({ titolo, chiudi, modulo, larga, coperta, obbligatoria, children }: Props) {
   useChiudiConIndietro(chiudi)
   useTornaFuoco()
+  useLayoutEffect(() => {
+    finestraCambiata()
+    return finestraCambiata
+  }, [])
   const piena = !usePc() && !!modulo
   return (
     <Modal

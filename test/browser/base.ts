@@ -170,6 +170,24 @@ export class GitHubFinto {
   }
 }
 
+/**
+ * Le prove cliccano molto più in fretta di una persona, e l'app scambierebbe due clic vicini per un doppio tocco. Qui
+ * ogni clic risulta un secondo dopo quello prima.
+ */
+function distanzia() {
+  let clic = 0
+  addEventListener(
+    'click',
+    (e) => {
+      if ('tempiVeri' in window) return
+      Object.defineProperty(e, 'timeStamp', { value: e.timeStamp + ++clic * 1000 })
+    },
+    true,
+  )
+}
+/** Per le prove sul doppio tocco: da qui in poi i clic tengono il loro momento. Vale fino alla ricarica. */
+export const tempiVeri = (page: Page) => page.evaluate(() => void Object.assign(window, { tempiVeri: true }))
+
 /** `github` è già collegato a tutte le pagine; ogni errore JavaScript o blocco della CSP fa fallire la prova. */
 export const test = base.extend<{ github: GitHubFinto }>({
   serviceWorkers: 'block', // altrimenti le richieste a GitHub non passerebbero dal finto
@@ -180,6 +198,7 @@ export const test = base.extend<{ github: GitHubFinto }>({
       page.on('console', (m) => {
         if (/Content.Security.Policy/i.test(m.text())) errori.push(m.text())
       })
+      await context.addInitScript(distanzia)
       const g = new GitHubFinto()
       await g.collega(context)
       await usa(g)

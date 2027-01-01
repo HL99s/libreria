@@ -11,6 +11,7 @@ import {
   modificaSerie,
   oggetti,
   sincronizzata,
+  tempiVeri,
   test,
   vista,
 } from './base'
@@ -26,6 +27,7 @@ test.beforeEach(async ({ page, github }) => {
 })
 
 test('un doppio tocco su un volume non preme "Annulla", comparso sotto il dito', async ({ page, github }) => {
+  await tempiVeri(page)
   test.skip(!telefono(page), 'sul PC il messaggio non sta sopra i volumi')
   // tanti volumi da comprare: riempiono lo schermo, anche dove compare il messaggio
   await github.arriva(page, (d) => {

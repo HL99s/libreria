@@ -44,7 +44,15 @@ export function PaginaSerie() {
   const [etichetta, setEtichetta] = useState<{ n: number | ''; nome: string } | null>(null)
   const indietro = useTorna(s ? COLLEZIONI[tipoDi(s)].a : '/')
 
-  if (!s) return <NonTrovata titolo="Serie non trovata" />
+  // con la stessa `key` resta aperto anche se un altro dispositivo elimina la serie: salvando la si rimette
+  const modulo = modifica && <ModuloSerie key="modulo" id={id} chiudi={() => setModifica(false)} />
+  if (!s)
+    return (
+      <>
+        <NonTrovata titolo="Serie non trovata" />
+        {modulo}
+      </>
+    )
 
   return (
     <>
@@ -113,7 +121,7 @@ export function PaginaSerie() {
         <AggiungiVolume id={id} serie={s} volume={nuovo === true ? undefined : nuovo} chiudi={() => setNuovo(false)} />
       )}
       {etichetta && <ModificaEtichetta id={id} serie={s} {...etichetta} chiudi={() => setEtichetta(null)} />}
-      {modifica && <ModuloSerie id={id} chiudi={() => setModifica(false)} />}
+      {modulo}
     </>
   )
 }

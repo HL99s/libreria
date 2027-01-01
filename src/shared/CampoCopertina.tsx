@@ -53,6 +53,8 @@ export function useSceltaCopertina(collezione: Collezione) {
     lettura,
     setLettura,
     guasto,
+    /** In invio: ciò che si cambiasse adesso non verrebbe salvato. */
+    invio,
     occupata: invio || lettura,
     cambiata: scelta !== undefined,
     invia,

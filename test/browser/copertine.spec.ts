@@ -155,3 +155,49 @@ test("scegliendo la foto sbagliata si rimette quella di prima, e l'errore non re
   expect(github.dati.serie.alba).toMatchObject({ cop: 'alba-a.jpg', editore: 'Editore Tre' })
   expect(github.copertine).toEqual([])
 })
+
+test('mentre la foto è in invio i campi non si possono cambiare', async ({ page, github }) => {
+  let via = () => {}
+  const attesa = new Promise<void>((f) => (via = f))
+  await page.route('https://api.github.com/**/copertine/**', async (r) => {
+    if (r.request().method() === 'PUT') await attesa
+    await r.fallback()
+  })
+  const f = await modificaSerie(page, 'alba')
+  const editore = f.getByLabel('Editore')
+  await editore.fill('Editore Tre')
+  await f.locator('input[type=file]').setInputFiles('public/icona-512.png')
+  await expect(f.getByRole('button', { name: 'Rimetti' })).toBeEnabled()
+  const prima = await editore.boundingBox()
+  // non `click()`, che prima fa scorrere il modulo
+  await f.getByRole('button', { name: 'Salva' }).dispatchEvent('click')
+  await expect(editore).toBeDisabled()
+  await expect(f.getByRole('button', { name: 'Rimetti' })).toBeDisabled()
+  expect(await editore.boundingBox()).toEqual(prima)
+  via()
+  await expect(f).toBeHidden()
+  await sincronizzata(page)
+  expect(github.dati.serie.alba.editore).toBe('Editore Tre')
+})
+
+test('lo sfondo trasparente di una foto diventa bianco', async ({ page }) => {
+  const f = await modificaSerie(page, 'alba')
+  const trasparente = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 50
+    c.getContext('2d')!.fillRect(20, 20, 10, 10)
+    return c.toDataURL('image/png').split(',')[1]
+  })
+  await f
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(trasparente, 'base64') })
+  await expect(f.getByRole('button', { name: 'Rimetti' })).toBeVisible()
+  const angolo = await f.locator('img').evaluate(async (i: HTMLImageElement) => {
+    await i.decode()
+    const c = document.createElement('canvas')
+    const x = c.getContext('2d')!
+    x.drawImage(i, 0, 0)
+    return [...x.getImageData(2, 2, 1, 1).data]
+  })
+  expect(Math.min(...angolo)).toBeGreaterThan(250)
+})

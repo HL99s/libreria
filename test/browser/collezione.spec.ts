@@ -11,9 +11,12 @@ import {
   modificaSerie,
   schede,
   sincronizzata,
+  tempiVeri,
   test,
   vista,
 } from './base'
+import type { Locator } from '@playwright/test'
+import { misura } from './misure'
 
 test.beforeEach(({ page }) => apri(page))
 
@@ -271,6 +274,7 @@ test("un'edizione scritta con altre maiuscole non si aggiunge due volte", async 
 })
 
 test('un doppio tocco segna un volume senza aprirlo', async ({ page }) => {
+  await tempiVeri(page)
   await apriSerie(page, 'alba')
   const box = (await page.getByRole('button', { name: 'Aggiungi il volume 5' }).boundingBox())!
   await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2, { delay: 60 })
@@ -354,6 +358,7 @@ test("un'edizione speciale si rinomina, e si può annullare", async ({ page }) =
 })
 
 test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', async ({ page }) => {
+  await tempiVeri(page)
   await vista(page, 'Da comprare')
   const drago = page.getByRole('listitem').filter({ hasText: 'Drago' })
   const daPrendere = page.getByRole('button', { name: /^Segna come comprato/ })
@@ -898,4 +903,58 @@ test('scorrendo la cronologia il mese resta in vista', async ({ page, github }) 
   await expect(mese).toBeVisible()
   await page.getByRole('link', { name: /Serie 10/ }).evaluate((e) => e.scrollIntoView({ block: 'center' }))
   await expect(mese).toBeInViewport({ ratio: 1 })
+})
+
+test('un doppio tocco che chiude o apre una finestra non tocca ciò che compare sotto', async ({ page, github }) => {
+  await tempiVeri(page)
+  // un volume sì e uno no: ovunque arrivi il secondo tocco, segnerebbe un volume o ne aprirebbe uno
+  const dispari = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [2 * i + 1, [1, 1] as [1, number]]))
+  await github.arriva(page, (d) => void (d.serie.alba.vol = dispari))
+  await apriSerie(page, 'alba')
+  const dueTocchi = async (l: Locator) => {
+    const b = JSON.parse(await misura(l))
+    const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]
+    await page.mouse.click(x, y)
+    await page.waitForTimeout(150)
+    await page.mouse.click(x, y)
+  }
+  const segnati = () => {
+    const { vol } = github.dati.serie.alba
+    return Object.keys(vol).filter((n) => vol[n][0])
+  }
+  const finestra = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
+  await expect(finestra.getByLabel('Dal volume')).toHaveValue('400')
+  await dueTocchi(finestra.getByRole('button', { name: 'Aggiungi alla collezione' }))
+  await expect(messaggio(page)).toContainText('Volume 400 aggiunto')
+  await expect(finestra).toBeHidden()
+
+  // dopo mezzo secondo è un tocco nuovo
+  await page.waitForTimeout(600)
+  await page.getByRole('button', { name: 'Volume 1: Regular' }).click()
+  await dueTocchi(finestra.getByRole('button', { name: 'Togli Regular dalla collezione' }))
+  await expect(messaggio(page)).toContainText('Volume 1 tolto')
+  await expect(finestra).toBeHidden()
+  await sincronizzata(page)
+  // c'erano anche il 2 e il 4
+  expect(segnati()).toEqual(['2', '3', '4', ...Object.keys(dispari).slice(2), '400'])
+})
+
+test('un volume saltato che resterebbe da comprare non ha "Togli"', async ({ page, github }) => {
+  await github.arriva(page, (d) => void (d.serie.drago.cerca = { '3|Regular': [1, 1], '4|Variant': [1, 1] }))
+  await apriSerie(page, 'drago')
+  const finestra = page.getByRole('dialog')
+  await page.getByRole('button', { name: /^Volume 3:/ }).click()
+  await expect(finestra).toContainText('È qui perché stai completando la serie.')
+  await expect(finestra.getByRole('button', { name: /^Togli/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /^Volume 4:/ }).click()
+  await expect(finestra.getByRole('button', { name: 'Togli Variant da quelli da comprare' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  // senza averlo scelto, il 2 c'è già
+  await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
+  await finestra.getByLabel('Dal volume').fill('2')
+  await finestra.getByText('Da comprare', { exact: true }).click()
+  await expect(finestra).toContainText('È già in "Da comprare".')
 })

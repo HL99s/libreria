@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Chip, Group, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra, Fondo } from '../../shared/Finestra'
-import { cercate, comeScritta, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
+import { comeScritta, daComprare, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
 import { daElenco, norm, quanti } from '../../domain/testi'
 import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../domain/tipi'
 import stile from './AggiungiVolume.module.css'
@@ -35,7 +35,9 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const scelte = edizione === ALTRA ? daElenco(altra) : [edizione]
   const voci = numeri.flatMap((n) => scelte.map((e): [number, string] => [n, comeScritta(s, n, e)]))
   const mancano = voci.filter(([n, e]) => !edizioni(s, n).includes(e))
-  const nuove = dove === 'ho' ? mancano : mancano.filter(([n, e]) => !cercate(s, n).includes(e))
+  // compresi i saltati, che ci sono da soli se si sta completando la serie
+  const voluti = new Set(daComprare(s).map((v) => v.join('|')))
+  const nuove = dove === 'ho' ? mancano : mancano.filter((v) => !voluti.has(v.join('|')))
   const diversi = new Set(nuove.map(([n]) => n)).size
   const tanti = numeri.length > 1
   const domanda = volume ? 'Dove la aggiungi?' : tanti ? 'Dove li aggiungi?' : 'Dove lo aggiungi?'

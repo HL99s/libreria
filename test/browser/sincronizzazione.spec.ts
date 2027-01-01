@@ -6,6 +6,7 @@ import {
   collezione,
   expect,
   modificaSerie,
+  oggetti,
   sincronizzata,
   test,
   vista,
@@ -203,4 +204,31 @@ test('le Impostazioni dicono dove sta la collezione, la versione e come creare u
     'href',
     /^https:\/\/github\.com\/settings\/personal-access-tokens\/new\?/,
   )
+})
+
+test('se un altro dispositivo elimina ciò che si sta modificando, il modulo resta e salvando torna', async ({
+  page,
+  github,
+}) => {
+  github.dati = { ...collezione(), oggetti: oggetti() }
+  await apri(page)
+  let f = await modificaSerie(page, 'alba')
+  await f.getByLabel('Editore').fill('Editore Tre')
+  await github.arriva(page, (d) => Object.assign(d.serie.alba, { eliminata: true, t: Date.now() }))
+  await expect(page.getByText('Serie non trovata')).toBeVisible()
+  await expect(f.getByLabel('Editore')).toHaveValue('Editore Tre')
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(page.getByText('Manga · Editore Tre')).toBeVisible()
+
+  await page.goto('/#/oggetto/faro')
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  f = page.getByRole('dialog', { name: /^Modifica/ })
+  await f.getByLabel('Note').fill('Con la scatola')
+  await github.arriva(page, (d) => Object.assign(d.oggetti!.faro, { eliminato: true, t: Date.now() }))
+  await expect(page.getByText('Funko o LEGO non trovato')).toBeVisible()
+  await f.getByRole('button', { name: 'Salva' }).click()
+  await expect(page.getByText('Con la scatola')).toBeVisible()
+  await sincronizzata(page)
+  expect(github.dati.oggetti!.faro).toMatchObject({ tipo: 'lego', eliminato: false, note: 'Con la scatola' })
+  expect(github.dati.serie.alba).toMatchObject({ eliminata: false, editore: 'Editore Tre' })
 })

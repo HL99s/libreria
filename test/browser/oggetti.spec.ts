@@ -9,6 +9,7 @@ import {
   messaggio,
   oggetti,
   sincronizzata,
+  tempiVeri,
   test,
   vista,
 } from './base'
@@ -148,6 +149,7 @@ test.describe('con una collezione', () => {
   })
 
   test('da comprare: resta al suo posto e un doppio tocco vale uno', async ({ page, github }) => {
+    await tempiVeri(page)
     await vista(page, 'Da comprare')
     const elenco = page.getByRole('list', { name: 'Funko Pop da comprare' })
     await elenco.getByRole('button', { name: 'Segna come comprato: Cuoco' }).dblclick()
