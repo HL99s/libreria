@@ -67,6 +67,25 @@ export function riepilogo(voci: Voce[]) {
   }
 }
 
+/** I set LEGO, contati in vari modi. Come per i Funko, solo `comprare` guarda quelli che non si hanno. */
+export function riepilogoLego(l: [string, Oggetto][]) {
+  const miei = l.filter(([, o]) => posseduto(o))
+  const gruppi = conta(miei.flatMap(([, o]) => o.gruppo || [])).sort(perNome)
+  return {
+    set: miei.length,
+    temi: gruppi.length,
+    pezzi: miei.reduce((a, [, o]) => a + (o.pezzi || 0), 0),
+    comprare: l.length - miei.length,
+    gruppi,
+    /** Quelli con più pezzi; senza numero di pezzi non si possono confrontare. */
+    top: miei
+      .map(([id, o]) => ({ id, nome: o.nome, pezzi: o.pezzi || 0 }))
+      .filter((x) => x.pezzi)
+      .sort((a, b) => b.pezzi - a.pezzi)
+      .slice(0, 5),
+  }
+}
+
 /** I Funko Pop, contati in vari modi. Solo `comprare` guarda quelli che non si hanno: l'elenco non li mostra. */
 export function riepilogoFunko(l: Oggetto[]) {
   const miei = l.filter(posseduto)

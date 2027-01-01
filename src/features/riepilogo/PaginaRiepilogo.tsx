@@ -4,27 +4,33 @@ import { Link, useSearchParams } from 'react-router'
 import { useOggetti, useVoci } from '../../shared/collezione'
 import { COLLEZIONI, diSerie } from '../../domain/collezioni'
 import { posseduto } from '../../domain/oggetti'
-import { riepilogo, riepilogoFunko, type Riga as Conto } from '../../domain/riepilogo'
+import { riepilogo, riepilogoFunko, riepilogoLego, type Riga as Conto } from '../../domain/riepilogo'
 import { copie } from '../../domain/serie'
 import { numero } from '../../domain/testi'
 import { TIPI, tipoDi, type Tipo } from '../../domain/tipoSerie'
-import type { TipoOggetto } from '../../domain/tipi'
+import type { Oggetto } from '../../domain/tipi'
 import stile from './PaginaRiepilogo.module.css'
 
 /** Quanto c'è in ogni collezione. Ogni voce apre l'elenco che ha contato. */
 export function PaginaRiepilogo() {
   const serie = useVoci()
-  const oggetti = useOggetti().map(([, o]) => o)
+  const funko = useOggetti('funko')
+  const lego = useOggetti('lego')
   const [indirizzo, setIndirizzo] = useSearchParams()
   const di = (t: Tipo) => serie.filter(([, s]) => tipoDi(s) === t)
   const volumi = (t: Tipo) => di(t).reduce((a, [, s]) => a + copie(s), 0)
-  const pezzi = (t: TipoOggetto) => oggetti.filter((o) => o.tipo === t && posseduto(o)).length
+  const quanti = (l: [string, Oggetto][]) => l.filter(([, o]) => posseduto(o)).length
   const conSerie = TIPI.filter((t) => di(t).length)
   // ogni collezione ha il suo elenco: contate insieme, il numero non sarebbe quello che si apre
-  const presenti = [...conSerie, ...(pezzi('funko') ? (['funko'] as const) : [])]
+  const presenti = [
+    ...conSerie,
+    ...(quanti(funko) ? (['funko'] as const) : []),
+    ...(quanti(lego) ? (['lego'] as const) : []),
+  ]
   const tipo = presenti.find((t) => t === indirizzo.get('di')) ?? presenti[0]
   const r = tipo && diSerie(tipo) && riepilogo(di(tipo))
-  const f = tipo === 'funko' && riepilogoFunko(oggetti.filter((o) => o.tipo === 'funko'))
+  const f = tipo === 'funko' && riepilogoFunko(funko.map(([, o]) => o))
+  const g = tipo === 'lego' && riepilogoLego(lego)
   const elenco = (filtri = {}) => `${COLLEZIONI[tipo].a}?${new URLSearchParams(filtri)}`
   return (
     <>
@@ -43,8 +49,8 @@ export function PaginaRiepilogo() {
         )}
         <Dato a={COLLEZIONI.manga.a} n={volumi('manga')} testo="Volumi manga" uno="Volume manga" />
         <Dato a={COLLEZIONI.novel.a} n={volumi('novel')} testo="Volumi light novel" uno="Volume light novel" />
-        <Dato a={COLLEZIONI.funko.a} n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
-        <Dato a={COLLEZIONI.lego.a} n={pezzi('lego')} testo="Set LEGO" />
+        <Dato a={COLLEZIONI.funko.a} n={quanti(funko)} testo={COLLEZIONI.funko.nome} />
+        <Dato a={COLLEZIONI.lego.a} n={quanti(lego)} testo="Set LEGO" />
       </dl>
       {tipo &&
         (presenti.length > 1 ? (
@@ -94,6 +100,23 @@ export function PaginaRiepilogo() {
           </div>
         </>
       )}
+      {g && (
+        <>
+          <dl className={stile.dati} aria-label={COLLEZIONI.lego.nome}>
+            <Dato a={elenco()} n={g.set} testo="Set LEGO" />
+            <Dato n={g.temi} testo="Temi" uno="Tema" />
+            <Dato n={g.pezzi} testo="Pezzi in tutto" uno="Pezzo in tutto" />
+            <Dato a="/comprare" n={g.comprare} testo="Set da comprare" />
+          </dl>
+          <div className={stile.sezioni}>
+            <Barre
+              titolo="Set con più pezzi"
+              righe={g.top.map(({ id, nome, pezzi }) => ({ nome, n: pezzi, a: '/oggetto/' + id }))}
+            />
+            <Barre titolo="Set per tema" righe={righe(g.gruppi, (gruppo) => elenco({ gruppo }))} />
+          </div>
+        </>
+      )}
     </>
   )
 }
@@ -132,7 +155,7 @@ function Barre({ titolo, righe }: { titolo: string; righe: Voce[] }) {
       <Title order={2} size="h4" mb="xs">
         {titolo}
       </Title>
-      <ul>
+      <ul className={max > 999 ? stile.migliaia : undefined}>
         {righe.map(({ nome, n, a }) => (
           <li key={a ?? nome}>
             <Riga a={a}>

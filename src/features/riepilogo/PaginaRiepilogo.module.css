@@ -16,7 +16,9 @@
 .sezioni { columns: 3 300px; column-gap: 40px; min-height: calc(100lvh - 220px); margin-top: 24px; }
 .sezioni section { break-inside: avoid; padding-bottom: 24px; }
 /* su una riga sola; il numero ha larghezza fissa, così le barre finiscono tutte allo stesso punto */
-.barra { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr) 2.6em; align-items: center; gap: 10px; min-height: 40px; margin: 0 -8px; padding: 2px 8px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 15px; line-height: 1.25; }
+.barra { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr) var(--cifre, 2.6em); align-items: center; gap: 10px; min-height: 40px; margin: 0 -8px; padding: 2px 8px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 15px; line-height: 1.25; }
+/* i pezzi di un set LEGO: "11.695" */
+.migliaia { --cifre: 3.6em; }
 .barra span { overflow-wrap: anywhere; text-wrap: balance; }
 .barra b { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
 .binario { height: 8px; border-radius: 0 4px 4px 0; background: var(--linea); overflow: hidden; }

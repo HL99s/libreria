@@ -184,7 +184,7 @@ test.describe('con una collezione', () => {
   test('nel riepilogo i Funko hanno i loro numeri, e ogni voce apre ciò che ha contato', async ({ page }) => {
     await vista(page, 'Riepilogo')
     const scelta = page.getByRole('radiogroup', { name: 'Quale collezione' })
-    await expect(scelta.getByRole('radio')).toHaveCount(3) // non i LEGO
+    await expect(scelta.getByRole('radio')).toHaveCount(4)
     await scelta.getByText('Funko Pop').click()
     await expect(page.locator('dl[aria-label="Funko Pop"] > div')).toHaveText([
       'Funko Pop2',
@@ -204,9 +204,41 @@ test.describe('con una collezione', () => {
     await expect(voci(page)).toHaveText([/Astronauta/])
   })
 
+  test('nel riepilogo i LEGO hanno i loro numeri, e ogni voce apre ciò che ha contato', async ({ page, github }) => {
+    await github.arriva(page, (d) => {
+      Object.assign(d.oggetti!.faro, { pezzi: 11695, t: Date.now() })
+      d.oggetti!.molo = { ...d.oggetti!.gru, nome: 'Molo', numero: '10002', cercato: true, t: Date.now() }
+    })
+    await vista(page, 'Riepilogo')
+    const scelta = page.getByRole('radiogroup', { name: 'Quale collezione' })
+    await scelta.getByText('LEGO').click()
+    await expect(page.locator('dl[aria-label="LEGO"] > div')).toHaveText([
+      'Set LEGO2',
+      'Tema1',
+      'Pezzi in tutto11.995',
+      'Set da comprare1',
+    ])
+    const sezione = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name }) })
+    const grandi = sezione('Set con più pezzi').getByRole('listitem')
+    await expect(grandi).toHaveText(['Faro11.695', 'Gru300'])
+    // un numero lungo sta nella sua colonna
+    expect(await grandi.locator('b').evaluateAll((l) => l.every((e) => e.scrollWidth <= e.clientWidth))).toBe(true)
+    // e le quattro scelte stanno ognuna su una riga
+    const alte = await scelta.locator('label').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))
+    expect(new Set(alte).size).toBe(1)
+    expect(alte[0]).toBeLessThan(50)
+    expect(await fuoriDiLato(page)).toBeLessThanOrEqual(0)
+    await sezione('Set per tema').getByRole('link', { name: /^Mare/ }).click()
+    await expect(voci(page)).toHaveText([/Faro/])
+    await page.goBack()
+    await grandi.getByRole('link', { name: /^Gru/ }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Gru' })).toBeVisible()
+  })
+
   test('con i soli Funko il riepilogo mostra i loro numeri, senza scelta', async ({ page, github }) => {
     await github.arriva(page, (d) => {
       for (const s of Object.values(d.serie)) Object.assign(s, { eliminata: true, t: Date.now() })
+      for (const o of [d.oggetti!.faro, d.oggetti!.gru]) Object.assign(o, { eliminato: true, t: Date.now() })
     })
     await vista(page, 'Riepilogo')
     await expect(page.getByRole('radiogroup', { name: 'Quale collezione' })).toHaveCount(0)

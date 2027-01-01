@@ -127,7 +127,7 @@ test("nel Riepilogo scegliendo la collezione il selettore resta dov'è", async (
   const novel = page.getByText('Light novel', { exact: true }).last()
   await novel.evaluate((e) => scrollTo(0, e.getBoundingClientRect().y + scrollY - 40))
   const prima = await posto(novel)
-  for (const nome of ['Light novel', 'Funko Pop']) {
+  for (const nome of ['Light novel', 'Funko Pop', 'LEGO']) {
     await page.getByRole('radiogroup', { name: 'Quale collezione' }).getByText(nome).click()
     await expect(page.getByRole('radio', { name: nome })).toBeChecked()
     expect(await posto(novel), nome).toEqual(prima)

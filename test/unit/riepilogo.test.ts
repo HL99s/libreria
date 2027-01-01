@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { inBreve, riepilogo, riepilogoFunko } from '../../src/domain/riepilogo'
+import { inBreve, riepilogo, riepilogoFunko, riepilogoLego } from '../../src/domain/riepilogo'
 import type { Oggetto, Serie, Voce } from '../../src/domain/tipi'
 
 const voci = (...l: Serie[]) => l.map((s, i): Voce => [String(i), s])
@@ -68,6 +68,35 @@ it('i Funko: quelli da comprare si contano a parte, e due edizioni insieme valgo
     edizioni: [
       ['Glow in the Dark', 2],
       ['Special Edition', 1],
+    ],
+  })
+})
+
+it('i LEGO: quelli da comprare si contano a parte, e chi non ha il numero di pezzi non è tra i più grandi', () => {
+  const lego = (id: string, x: Partial<Oggetto>): [string, Oggetto] => [
+    id,
+    { tipo: 'lego', nome: id.toUpperCase(), eliminato: false, t: 1, ...x },
+  ]
+  const r = riepilogoLego([
+    lego('a', { gruppo: 'Mare', pezzi: 300 }),
+    lego('b', { gruppo: 'Città', pezzi: 1200 }),
+    lego('c', { gruppo: 'Mare' }),
+    lego('d', { pezzi: 50 }),
+    lego('e', { gruppo: 'Spazio', pezzi: 9000, cercato: true }),
+  ])
+  expect(r).toEqual({
+    set: 4,
+    temi: 2,
+    pezzi: 1550,
+    comprare: 1,
+    gruppi: [
+      ['Mare', 2],
+      ['Città', 1],
+    ],
+    top: [
+      { id: 'b', nome: 'B', pezzi: 1200 },
+      { id: 'a', nome: 'A', pezzi: 300 },
+      { id: 'd', nome: 'D', pezzi: 50 },
     ],
   })
 })
