@@ -7,14 +7,14 @@ import { cartella, esegui, git, invia, scrivi } from './repository'
 const VUOTA = { versione: 1, serie: {} }
 
 /** Ripristina un file della copia su una collezione vuota. Le risposte mancanti valgono Invio: mostra ed esce. */
-function ripristina(copia: Record<string, unknown>) {
+function ripristina(copia: Record<string, unknown>, risposte = '\n') {
   const c = cartella()
   const dati = join(c, 'github')
   scrivi(dati, { 'dati/manga.json': VUOTA })
   git(dati, ['init', '-q'])
   invia(dati)
   scrivi(join(c, 'copia'), copia)
-  return esegui(['ripristina', join(c, 'copia', Object.keys(copia)[0])], dati, join(c, 'backup'), '\n')
+  return esegui(['ripristina', join(c, 'copia', Object.keys(copia)[0])], dati, join(c, 'backup'), risposte)
 }
 
 it('una copia con la disposizione vecchia dà errore, non sembra uguale', () => {
@@ -27,6 +27,14 @@ it('una copia con la disposizione vecchia dà errore, non sembra uguale', () => 
 it('una copia della demo non si ripristina', () => {
   const r = ripristina({ 'dati/manga.json': { ...VUOTA, demo: true } })
   expect(r.stderr).toContain('viene dalla demo')
+  expect(r.status).toBe(1)
+}, 30_000)
+
+it('una copia con una voce rovinata non si ripristina', () => {
+  const a = { titolo: null, conclusa: false, eliminata: false, t: 1, vol: {} }
+  const r = ripristina({ 'dati/manga.json': { versione: 1, serie: { a } } }, 'tutto\nsi\n')
+  expect(r.stderr).toContain('non contiene una collezione leggibile')
+  expect(r.stdout).not.toContain('Cosa cambierebbe')
   expect(r.status).toBe(1)
 }, 30_000)
 

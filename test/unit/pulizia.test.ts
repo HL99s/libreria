@@ -24,7 +24,7 @@ const manga = (...cop: string[]) =>
       serie: Object.fromEntries(
         cop.map((c, i) => [
           's' + i,
-          { titolo: 'S' + i, cop: c.replace(/[()]/g, ''), eliminata: c.startsWith('('), t: 1 },
+          { titolo: 'S' + i, cop: c.replace(/[()]/g, ''), eliminata: c.startsWith('('), t: 1, vol: {} },
         ]),
       ),
     }),

@@ -26,17 +26,18 @@ export async function daAggiornare(): Promise<boolean> {
     const reg = await Promise.race([
       registrazione.then(async (r) => {
         await r.update()
+        const nuova = r.installing
+        // anche scaricarla può non finire mai: resta nello stesso limite di tempo
+        if (nuova)
+          await new Promise<void>((fatto) => {
+            const guarda = () => nuova.state !== 'installing' && fatto()
+            nuova.addEventListener('statechange', guarda)
+            guarda()
+          })
         return r
       }),
       new Promise<never>((_, no) => setTimeout(no, ATTESA)),
     ])
-    const nuova = reg.installing
-    if (nuova)
-      await new Promise<void>((fatto) => {
-        const guarda = () => nuova.state !== 'installing' && fatto()
-        nuova.addEventListener('statechange', guarda)
-        guarda()
-      })
     if (reg.waiting) nuovaVersione.set(true)
   } catch {
     // si va avanti

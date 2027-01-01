@@ -9,6 +9,8 @@ let scritti: string[]
 let sha: number
 let scritture: number
 let primaDelPut: (() => void) | null
+/** Il file di cui la scrittura non riesce. */
+let rifiutato: string
 let codice: number
 let intestazioni: Record<string, string>
 let appesa: boolean
@@ -35,6 +37,7 @@ beforeEach(() => {
   sha = 1
   scritture = 0
   primaDelPut = null
+  rifiutato = ''
   codice = 0
   intestazioni = {}
   appesa = false
@@ -47,6 +50,7 @@ beforeEach(() => {
     if (appesa) return new Promise((_, no) => o.signal?.addEventListener('abort', () => no(o.signal!.reason)))
     if (codice) return new Response('{}', { status: codice, headers: intestazioni })
     const nome = url.split('/contents/')[1]
+    if (o.method === 'PUT' && nome === rifiutato) throw new TypeError('Failed to fetch')
     if (o.method === 'PUT') scritti.push(nome)
     if (nome !== 'dati/manga.json') {
       if (o.method !== 'PUT') return altri[nome] ? risposta(200, altri[nome]) : risposta(404)
@@ -125,6 +129,48 @@ describe('sincronizzazione', () => {
     const n = scritture
     await sincronizza()
     expect(scritture).toBe(n)
+  })
+  it('dopo un invio riuscito a metà, ciò che si cambia di nuovo non torna indietro', async () => {
+    const bardo: Oggetto = { tipo: 'funko', nome: 'Bardo', eliminato: false, t: 1 }
+    file = inFile(d({}))
+    altri['dati/funko.json'] = { content: inFile({ versione: 1, oggetti: { bardo } }), sha: 'x' }
+    const { dati } = await avvia()
+    const { cambia, cambiaOggetti } = await import('../../src/services/modifiche')
+    const { sincronizza, stato } = await import('../../src/services/sincronizza')
+    cambia('a', (s) => ({ ...s, editore: 'Uno', t: 10 }))
+    cambiaOggetti((o) => ({ bardo: { ...o.bardo, note: 'Nuova', t: 10 } }))
+    rifiutato = 'dati/funko.json'
+    await sincronizza()
+    expect(stato.get()).toContain('Nessuna connessione')
+    expect(remoto().serie.a.editore).toBe('Uno')
+
+    cambia('a', (s) => ({ ...s, editore: 'Due', t: 20 }))
+    // intanto un altro dispositivo cambia un altro campo della stessa serie
+    const r = remoto()
+    file = inFile({ ...r, serie: { a: { ...r.serie.a, titolo: 'Altrove', t: 30 } } })
+    sha++
+    rifiutato = ''
+    await sincronizza()
+    expect(stato.get()).toBe('Sincronizzato')
+    expect(remoto().serie.a).toMatchObject({ titolo: 'Altrove', editore: 'Due' })
+    expect(dati.get().serie.a).toEqual(remoto().serie.a)
+    expect(dati.get().oggetti!.bardo.note).toBe('Nuova')
+  })
+  it.each([
+    ['dati/manga.json', { versione: 1, serie: { a: { ...serie({}), titolo: null } } }],
+    ['dati/novel.json', { versione: 1, serie: { a: { ...serie({}), vol: { 1: 1 } } } }],
+    ['dati/funko.json', { versione: 1, oggetti: { f: { tipo: 'funko', eliminato: false, t: 1 } } }],
+  ])("una voce rovinata in %s non entra nell'app", async (nome, contenuto) => {
+    file = inFile(d({}))
+    if (nome === 'dati/manga.json') file = inFile(contenuto)
+    else altri[nome] = { content: inFile(contenuto), sha: 'x' }
+    const { dati, stato } = await avvia(d({ 1: [1, 1] }))
+    expect(stato).toBe('File dei dati illeggibile')
+    expect([scritti, dati.get()]).toEqual([[], d({ 1: [1, 1] })])
+  })
+  it("un valore strano che l'app accetta non ferma la sincronizzazione", async () => {
+    file = inFile({ versione: 1, serie: { a: { ...serie({ 1000: [1, 1] }), aggiunta: '20266-01-01' } } })
+    expect((await avvia()).stato).toBe('Sincronizzato')
   })
   it('ogni collezione va nel suo file', async () => {
     const cometa = { ...serie({ 1: [1, 1] }), titolo: 'Cometa (novel)' }

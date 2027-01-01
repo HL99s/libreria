@@ -17,13 +17,17 @@ let server: Server
 let indirizzo: string
 let versione: number
 let paginaVecchia: boolean
+/** Il JavaScript della versione nuova non arriva mai. */
+let appesa: boolean
 
 test.use({ serviceWorkers: 'allow' })
 test.beforeEach(async () => {
   versione = 1
   paginaVecchia = false
+  appesa = false
   server = createServer((r, w) => {
     const nome = new URL(r.url!, 'http://x').pathname.slice(1) || 'index.html'
+    if (appesa && nome.endsWith('seconda.js')) return
     // come in una pubblicazione vera, la versione successiva ha un JavaScript con un altro nome
     const js = readdirSync('dist/assets').find((f) => f.endsWith('.js'))!
     const file = join('dist', versione > 1 ? nome.replace('seconda.js', js) : nome)
@@ -170,19 +174,22 @@ test('con una versione nuova si sincronizza solo dopo averla installata', async 
   expect(await richieste()).toContain('PUT dati/manga.json')
 })
 
-test('se la versione nuova non si installa si sincronizza lo stesso', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('chiave', 'chiave_buona')
-    const vera = window.fetch
-    window.fetch = async (url, o) =>
-      String(url).startsWith('https://api.github.com/')
-        ? new Response('{}', { status: o?.method === 'PUT' ? 200 : 404 })
-        : vera(url, o)
+for (const caso of ['non si installa', 'non finisce di scaricarsi'])
+  test(`se la versione nuova ${caso} si sincronizza lo stesso`, async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('chiave', 'chiave_buona')
+      const vera = window.fetch
+      window.fetch = async (url, o) =>
+        String(url).startsWith('https://api.github.com/')
+          ? new Response('{}', { status: o?.method === 'PUT' ? 200 : 404 })
+          : vera(url, o)
+    })
+    await apriVersioneUno(page)
+    versione = 2
+    if (caso === 'non si installa') paginaVecchia = true
+    else appesa = true
+    await page.reload()
+    // aspetta al massimo 8 secondi
+    await expect(page.locator('#stato')).toHaveText('Sincronizzato', { timeout: 15_000 })
+    await expect(page.getByRole('dialog', { name: 'Nuova versione' })).toBeHidden()
   })
-  await apriVersioneUno(page)
-  versione = 2
-  paginaVecchia = true
-  await page.reload()
-  await expect(page.locator('#stato')).toHaveText('Sincronizzato')
-  await expect(page.getByRole('dialog', { name: 'Nuova versione' })).toBeHidden()
-})

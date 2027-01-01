@@ -8,48 +8,24 @@ import { attive, elenco } from './serie'
 import { MAPPE, type Dati, type Mappa, type Oggetto, type Serie } from './tipi'
 import { tipoDi } from './tipoSerie'
 import { unisci } from './unione'
+import { manca, oggettoLeggibile, serieLeggibile, voce } from './voci'
 
 /** Errore con un messaggio da mostrare così com'è. */
 export class FileNonValido extends Error {}
 
-type Voce = Record<string, unknown>
-const voce = (x: unknown): x is Voce => !!x && typeof x === 'object' && !Array.isArray(x)
-const manca = (x: unknown) => x === undefined || x === null
-const testi = (x: Voce, ...campi: string[]) => campi.every((k) => manca(x[k]) || typeof x[k] === 'string')
-/** Un momento che si può mostrare come data. */
-const momento = (x: unknown) => typeof x === 'number' && x >= 0 && x < 8.64e15
 const giorno = (x: unknown) =>
   manca(x) || x === '' || (typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x)))
 /** Finisce nell'indirizzo con cui la si chiede. */
 const nomeFoto = (x: unknown) => manca(x) || (typeof x === 'string' && /^[\w.-]*$/.test(x))
-/** Con un numero enorme l'elenco dei volumi saltati non finirebbe mai. */
 const CHIAVI = { vol: /^\d{1,3}$/, ed: /^(\d{1,3})?\|/, cerca: /^(\d{1,3})?\|/ }
-const mappa = (x: unknown, chiave: RegExp) =>
-  voce(x) &&
-  Object.entries(x).every(
-    ([k, s]) =>
-      chiave.test(k) && Array.isArray(s) && (s[0] === 0 || s[0] === 1) && s.length > 1 && s.slice(1).every(momento),
-  )
 
+// più severi di `voci.ts`: un file può venire da chiunque
 const serieBuona = (s: unknown) =>
-  voce(s) &&
-  typeof s.titolo === 'string' &&
-  momento(s.t) &&
-  !!s.vol &&
-  MAPPE.every((m) => manca(s[m]) || mappa(s[m], CHIAVI[m])) &&
-  testi(s, 'altri', 'editore', 'target') &&
-  (manca(s.generi) || (Array.isArray(s.generi) && s.generi.every((g) => typeof g === 'string'))) &&
+  serieLeggibile(s) &&
+  MAPPE.every((m) => Object.keys(s[m] || {}).every((k) => CHIAVI[m].test(k))) &&
   giorno(s.aggiunta) &&
   nomeFoto(s.cop)
-const oggettoBuono = (o: unknown) =>
-  voce(o) &&
-  typeof o.nome === 'string' &&
-  (o.tipo === 'funko' || o.tipo === 'lego') &&
-  momento(o.t) &&
-  testi(o, 'numero', 'gruppo', 'edizione', 'note') &&
-  (manca(o.pezzi) || typeof o.pezzi === 'number') &&
-  giorno(o.aggiunta) &&
-  nomeFoto(o.cop)
+const oggettoBuono = (o: unknown) => oggettoLeggibile(o) && giorno(o.aggiunta) && nomeFoto(o.cop)
 
 const ROVINATO = 'Il file è rovinato: non è cambiato nulla.'
 

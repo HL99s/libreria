@@ -1,6 +1,7 @@
 // Le quattro collezioni e i file in cui stanno su GitHub. Sul dispositivo i dati sono insieme.
 import type { Dati, Oggetto, Serie, TipoOggetto } from './tipi'
 import { tipoDi, type Tipo } from './tipoSerie'
+import { oggettoLeggibile, serieLeggibile, voce } from './voci'
 
 export type Collezione = Tipo | TipoOggetto
 
@@ -32,9 +33,12 @@ export const parte = (d: Dati, c: Collezione): Archivio =>
     : { versione: 1, oggetti: scegli(d.oggetti, (o) => o.tipo === c) }
 
 export const codici = (a?: Archivio) => Object.keys(a?.serie || a?.oggetti || {})
-/** Il contenuto di un file, se è del tipo giusto. */
+/** Il contenuto di un file, se è del tipo giusto e se l'app può aprire ogni sua voce. */
 export function daFile(x: unknown, c: Collezione): Archivio | undefined {
   const a = x as Archivio | null
   const voci = diSerie(c) ? a?.serie : a?.oggetti
-  return voci && typeof voci === 'object' ? { versione: 1, [diSerie(c) ? 'serie' : 'oggetti']: voci } : undefined
+  const leggibile = diSerie(c) ? serieLeggibile : oggettoLeggibile
+  return voce(voci) && Object.values(voci).every(leggibile)
+    ? { versione: 1, [diSerie(c) ? 'serie' : 'oggetti']: voci }
+    : undefined
 }

@@ -99,7 +99,7 @@ async function scambia() {
     if (mio !== prima) salva(uniti)
     // dopo `salva`: se l'app si chiudesse a metà, i dati vecchi sembrerebbero cambiati qui
     base.set(suGitHub)
-    if (await scrivi(daScrivere(uniti, remoti), prova)) {
+    if (await scrivi(daScrivere(uniti, remoti), suGitHub, prova)) {
       base.set(uniti)
       return fatto(mio)
     }
@@ -108,7 +108,8 @@ async function scambia() {
 }
 
 /** Uno alla volta: GitHub rifiuta due scritture insieme. `false` se nel frattempo ha scritto un altro dispositivo. */
-async function scrivi(file: ReturnType<typeof daScrivere>, prova: number) {
+async function scrivi(file: ReturnType<typeof daScrivere>, suGitHub: Dati, prova: number) {
+  let ora = suGitHub
   for (const { c, sha, nuovo } of file) {
     const w = await chiama(indirizzo(c), {
       method: 'PUT',
@@ -118,7 +119,17 @@ async function scrivi(file: ReturnType<typeof daScrivere>, prova: number) {
         ...(sha && { sha }),
       }),
     })
-    if (w.ok) continue
+    if (w.ok) {
+      // subito, non alla fine: se il prossimo file non passa, questo sembrerebbe cambiato da un altro dispositivo e il
+      // suo valore vincerebbe su quello che si scrivesse qui dopo
+      ora = {
+        ...ora,
+        serie: { ...ora.serie, ...nuovo.serie },
+        ...(nuovo.oggetti && { oggetti: { ...ora.oggetti, ...nuovo.oggetti } }),
+      }
+      base.set(ora)
+      continue
+    }
     if (w.status === 404) throw new Errore('La chiave non ha accesso al repository dei dati')
     // si rilegge tutto e si riprova
     if ((w.status !== 409 && w.status !== 422) || prova >= 4) throw new Errore('Invio non riuscito (' + w.status + ')')
