@@ -13,6 +13,7 @@ export const GENERI = [
   'Isekai',
   'Mistero e thriller',
   'Musica e spettacolo',
+  'Psicologico',
   'Romantico',
   'Scolastico',
   'Slice of life',
