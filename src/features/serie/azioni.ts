@@ -39,7 +39,7 @@ export function aggiungiVolumi(id: string, voci: [number, string][], dove: 'ho' 
   return cambiaVolumi(
     id,
     (s) => voci.reduce((x, [n, e]) => metti(x, n, e), s),
-    [nome, conE(inTesto(numeri)), conE(speciali.join(', ')), fatto].filter(Boolean).join(' '),
+    [nome, conE(inTesto(numeri)), speciali.join(' e '), fatto].filter(Boolean).join(' '),
   )
 }
 export const segnaVolume = (id: string, n: number, e = REGULAR) => aggiungiVolumi(id, [[n, e]])

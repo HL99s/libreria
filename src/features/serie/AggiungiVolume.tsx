@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, Chip, Group, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra, Fondo } from '../../shared/Finestra'
 import { comeScritta, daComprare, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
-import { daElenco, daNome, norm, quanti } from '../../domain/testi'
+import { daNome, norm, quanti } from '../../domain/testi'
 import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../domain/tipi'
 import stile from './AggiungiVolume.module.css'
 import { aggiungiExtra, aggiungiVolumi } from './azioni'
@@ -32,8 +32,8 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const primo = Number(dal)
   const ultimo = Number(al ?? dal)
   const numeri = primo > 0 ? Array.from({ length: Math.max(0, ultimo - primo + 1) }, (_, i) => primo + i) : []
-  const scelte = edizione === ALTRA ? daElenco(altra) : [edizione]
-  const voci = numeri.flatMap((n) => scelte.map((e): [number, string] => [n, comeScritta(s, n, e)]))
+  const scelta = edizione === ALTRA ? daNome(altra) : edizione
+  const voci = scelta ? numeri.map((n): [number, string] => [n, comeScritta(s, n, scelta)]) : []
   const mancano = voci.filter(([n, e]) => !edizioni(s, n).includes(e))
   // compresi i saltati, che ci sono da soli se si sta completando la serie
   const voluti = new Set(daComprare(s).map((v) => v.join('|')))
@@ -41,22 +41,14 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const diversi = new Set(nuove.map(([n]) => n)).size
   const tanti = numeri.length > 1
   const domanda = volume ? 'Dove la aggiungi?' : tanti ? 'Dove li aggiungi?' : 'Dove lo aggiungi?'
-  const piuEdizioni = scelte.length > 1
 
   /** Brevi: sul telefono stanno a destra di "Nome dell'edizione". */
   function avviso() {
     if (primo > 0 && ultimo > 0 && ultimo < primo) return 'I numeri sono invertiti.'
     if (!voci.length) return ''
     if (!mancano.length)
-      return volume
-        ? piuEdizioni
-          ? 'Hai già queste edizioni.'
-          : 'Hai già questa edizione.'
-        : tanti
-          ? 'Hai già questi volumi.'
-          : 'Hai già questo volume.'
-    if (!nuove.length)
-      return tanti ? 'Ci sono già tutti.' : piuEdizioni ? 'Ci sono già tutte.' : 'È già in "Da comprare".'
+      return volume ? 'Hai già questa edizione.' : tanti ? 'Hai già questi volumi.' : 'Hai già questo volume.'
+    if (!nuove.length) return tanti ? 'Ci sono già tutti.' : 'È già in "Da comprare".'
     const altri = numeri.length - diversi
     return altri > 1 ? 'Gli altri ci sono già.' : altri ? "L'altro c'è già." : ''
   }

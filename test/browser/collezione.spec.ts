@@ -349,11 +349,9 @@ test("un'edizione speciale si rinomina, e si può annullare", async ({ page }) =
   await expect(scheda).toContainText('Hai già questa edizione.')
   await expect(salva).toBeDisabled()
   await nome.fill('Variant, Natale')
-  await expect(salva).toBeDisabled()
-  await nome.fill('Variant Natale')
   await salva.click()
   await expect(scheda).toBeHidden()
-  await expect(speciali).toHaveText(['Limited', 'Variant Natale'])
+  await expect(speciali).toHaveText(['Limited', 'Variant, Natale'])
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
   await expect(speciali).toHaveText(['Limited', 'Variant'])
   // anche dall'elenco nella pagina, come gli extra
@@ -362,6 +360,20 @@ test("un'edizione speciale si rinomina, e si può annullare", async ({ page }) =
   await nome.fill('Limited Edition')
   await salva.click()
   await expect(speciali).toHaveText(['Limited Edition', 'Variant'])
+})
+
+test("il nome di un'edizione scritto a mano può contenere una virgola", async ({ page }) => {
+  await apriSerie(page, 'eco')
+  await page.getByRole('button', { name: 'Aggiungi un volume o un extra' }).click()
+  const f = page.getByRole('dialog', { name: 'Aggiungi alla serie' })
+  await f.getByLabel('Dal volume').fill('1')
+  await f.getByText('Altra', { exact: true }).click()
+  await f.getByLabel("Nome dell'edizione").fill('sole, luna')
+  await f.getByRole('button', { name: 'Aggiungi alla collezione' }).click()
+  await expect(f).toBeHidden()
+  await expect(messaggio(page)).toContainText('Volume 1 Sole, luna aggiunto')
+  const speciali = page.getByRole('region', { name: 'Edizioni speciali', exact: true }).getByRole('listitem')
+  await expect(speciali).toHaveText(['Limited', 'Sole, luna', 'Variant'])
 })
 
 test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', async ({ page }) => {
