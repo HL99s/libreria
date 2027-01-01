@@ -8,10 +8,10 @@ export const STATI = {
   seguite: { nome: 'Da finire', vale: seguita },
   complete: { nome: 'Complete', vale: completa },
 }
-/** Queste si possono sommare. */
+/** Queste si possono sommare. `breve` è per la riga dei filtri attivi, che non va a capo. */
 export const ALTRI_FILTRI = {
-  speciali: { nome: 'Solo con edizioni speciali', vale: haSpeciali },
-  uno: { nome: 'Solo con un volume', vale: (s: Serie) => copie(s) === 1 },
+  speciali: { nome: 'Solo con edizioni speciali', breve: 'Edizioni speciali', vale: haSpeciali },
+  uno: { nome: 'Solo con un volume', breve: 'Un volume', vale: (s: Serie) => copie(s) === 1 },
 }
 
 export interface Filtri {

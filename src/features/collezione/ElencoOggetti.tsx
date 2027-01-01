@@ -8,6 +8,7 @@ import { filtraOggetti, gruppi, ORDINI_OGGETTI, PAROLE, posseduto, type OrdineOg
 import type { TipoOggetto } from '../../domain/tipi'
 import { ordineOggettiSalvato } from '../../services/dispositivo'
 import { ModuloOggetto } from '../oggetti/ModuloOggetto'
+import barra from './BarraFiltri.module.css'
 import { CampoRicerca } from './CampoRicerca'
 import { Conteggio } from './Conteggio'
 import { Filtri } from './Filtri'
@@ -37,13 +38,25 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
     <>
       {tutti.length > 0 && (
         <>
-          <div className={stile.filtri}>
+          <div className={barra.barra}>
             <CampoRicerca
               suggerimento={`Nome, numero o ${parole.gruppo.toLowerCase()}`}
               valore={cerca}
               cambia={(v) => imposta('cerca', v)}
             />
-            <Filtri accesi={+!!gruppo}>
+            <NativeSelect
+              className={barra.gruppo}
+              classNames={{ input: barra.campo }}
+              aria-label={parole.gruppo}
+              data={[
+                { value: '', label: `${parole.gruppo}: ${parole.tutti.toLowerCase()}` },
+                // anche se nel frattempo non c'è più, altrimenti il filtro resterebbe acceso senza vedersi
+                ...new Set([...elencoGruppi, ...(gruppo ? [gruppo] : [])]),
+              ]}
+              value={gruppo}
+              onChange={(e) => imposta('gruppo', e.currentTarget.value || null)}
+            />
+            <Filtri nome="Ordina">
               <NativeSelect
                 label="Ordina"
                 data={Object.entries(ORDINI_OGGETTI).map(([value, { nome }]) => ({ value, label: nome }))}
@@ -54,16 +67,6 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
                   ordineOggettiSalvato.set(o)
                 }}
               />
-              <NativeSelect
-                label={parole.gruppo}
-                data={[
-                  { value: '', label: parole.tutti },
-                  // anche se nel frattempo non c'è più, altrimenti il filtro resterebbe acceso senza vedersi
-                  ...new Set([...elencoGruppi, ...(gruppo ? [gruppo] : [])]),
-                ]}
-                value={gruppo}
-                onChange={(e) => imposta('gruppo', e.currentTarget.value || null)}
-              />
             </Filtri>
           </div>
           <Conteggio
@@ -72,13 +75,14 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
               (pezzi > 0 ? ` · ${pezzi.toLocaleString('it-IT')} ${pezzi === 1 ? 'pezzo' : 'pezzi'}` : '')
             }
             filtri={gruppo ? [gruppo] : []}
-            ordine={ordine === 'nome' ? undefined : ORDINI_OGGETTI[ordine].nome}
+            ordine={ORDINI_OGGETTI[ordine].nome}
+            ordineSolito={ordine === 'nome'}
             togli={() => togli('gruppo')}
           />
         </>
       )}
       {voci.length > 0 ? (
-        <ul className={stile.griglia} aria-label={COLLEZIONI[tipo].nome}>
+        <ul className={`${stile.griglia} ${stile.elenco}`} aria-label={COLLEZIONI[tipo].nome}>
           {voci.map(([id, o]) => (
             <li key={id}>
               <Link to={'/oggetto/' + id} className={stile.serie}>

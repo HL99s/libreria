@@ -36,7 +36,7 @@ export function Nessuna({ quale, cerca, filtrata, testo, motivo, togliFiltri, az
   const posti = altrove.filter((x) => x.n)
   const altriPosti = qui + posti.length + daComprare > 0
   return (
-    <div className={stile.vuoto}>
+    <div className={`${stile.vuoto} ${stile.elenco}`}>
       <p>{motivo || (altriPosti ? 'Qui non risulta, ma si trova così:' : testo)}</p>
       {altriPosti && (
         <Group justify="center" gap="xs">

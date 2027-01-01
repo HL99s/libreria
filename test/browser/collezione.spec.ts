@@ -835,12 +835,12 @@ test('i filtri si chiudono con un tocco fuori o con "Indietro", senza lasciare l
 })
 
 test('filtri attivi e ordine si leggono sotto la ricerca, che si svuota con un tocco', async ({ page }) => {
-  await expect(page.locator('#perche')).toHaveCount(0)
+  await expect(page.locator('#perche')).toHaveText('Per titolo')
   await page.getByRole('button', { name: 'Filtri' }).click()
   await page.getByLabel('Ordina').selectOption('Per data di aggiunta')
   await page.getByLabel('Solo con edizioni speciali').check()
   await page.keyboard.press('Escape')
-  await expect(page.locator('#perche')).toHaveText('Solo con edizioni speciali · per data di aggiunta')
+  await expect(page.locator('#perche')).toHaveText('Edizioni speciali · per data di aggiunta')
   await cerca(page, 'bosco')
   await expect(schede(page)).toHaveCount(1)
   // i filtri si tolgono senza perdere la ricerca

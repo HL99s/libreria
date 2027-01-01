@@ -53,14 +53,15 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
               (volumi > 0 ? ` · ${volumi.toLocaleString('it-IT')} ${volumi === 1 ? 'volume' : 'volumi'}` : '')
             }
             filtri={[genere, target].filter(Boolean)}
-            altri={altri.map((k) => ALTRI_FILTRI[k].nome)}
-            ordine={ordine === 'titolo' ? undefined : ORDINI[ordine].nome}
+            altri={altri.map((k) => ALTRI_FILTRI[k].breve)}
+            ordine={ORDINI[ordine].nome}
+            ordineSolito={ordine === 'titolo'}
             togli={() => togli('genere', 'target', ...filtri.altri)}
           />
         </>
       )}
       {voci.length > 0 ? (
-        <ul className={stile.griglia} aria-label="Serie">
+        <ul className={`${stile.griglia} ${stile.elenco}`} aria-label="Serie">
           {voci.map(([id, s]) => {
             const per = trovataPer(s, p)
             return (

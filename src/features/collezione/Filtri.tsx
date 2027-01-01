@@ -4,13 +4,15 @@ import { IconAdjustmentsHorizontal } from '@tabler/icons-react'
 import { ChiudiConIndietro } from '../../shared/indietro'
 
 interface Props {
+  /** Cosa c'è scritto sul pulsante. */
+  nome?: string
   /** Quanti sono attivi. */
-  accesi: number
+  accesi?: number
   children: ReactNode
 }
 
-/** Il pulsante "Filtri" e il riquadro che apre. */
-export function Filtri({ accesi, children }: Props) {
+/** Il pulsante "Filtri", o "Ordina", e il riquadro che apre. */
+export function Filtri({ nome = 'Filtri', accesi, children }: Props) {
   const [aperto, setAperto] = useState(false)
   return (
     // con lo sfondo un tocco fuori chiude il riquadro e basta, senza aprire la serie che c'è sotto
@@ -31,7 +33,7 @@ export function Filtri({ accesi, children }: Props) {
           leftSection={<IconAdjustmentsHorizontal size={18} aria-hidden="true" />}
           onClick={() => setAperto(!aperto)}
         >
-          {accesi ? `Filtri (${accesi})` : 'Filtri'}
+          {accesi ? `${nome} (${accesi})` : nome}
         </Button>
       </Popover.Target>
       <Popover.Dropdown>

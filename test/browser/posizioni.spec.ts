@@ -251,7 +251,7 @@ test('sul telefono le precisazioni vanno a capo intere', async ({ page, github }
       return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size
     })
   await collezioneAperta(page, 'Funko Pop')
-  expect.soft(await righe(page.getByText('One Piece', { exact: true }))).toBe(1)
+  expect.soft(await righe(page.getByRole('listitem').getByText('One Piece', { exact: true }))).toBe(1)
   await apriSerie(page, 'eco')
   expect.soft(await righe(page.getByText(/^\(di cui/))).toBe(1)
 })
@@ -287,7 +287,10 @@ test("nell'app sull'iPhone i dati di un pezzo si vedono senza scorrere", async (
   expect(data.y + data.height).toBeLessThanOrEqual(barra.y)
 })
 
-test('i filtri attivi hanno tutta la riga, e "Togli filtri" sta accanto al conteggio', async ({ page, github }) => {
+test('sul telefono i filtri attivi hanno tutta la riga, e "Togli filtri" sta accanto al conteggio', async ({
+  page,
+  github,
+}) => {
   await page.setViewportSize({ width: 390, height: 664 })
   github.altroDispositivo((d) => {
     d.serie.eco = { ...d.serie.eco, generi: ['Fantascienza'], target: 'Shonen', t: Date.now() }
@@ -367,4 +370,99 @@ test('finestre strette: ricerca e filtri in riga da 900px, i cinque numeri del r
   expect.soft(alti).toHaveLength(5)
   expect.soft(new Set(alti).size).toBe(1)
   await nonEsce('1010')
+})
+
+const FINESTRE = [
+  [390, 844],
+  [844, 390],
+  [820, 1180],
+  [900, 800],
+  [1000, 800],
+  [1280, 800],
+]
+/** Dove inizia l'elenco, o ciò che c'è al suo posto, dall'inizio della pagina. */
+const inizio = (page: Page) =>
+  page.evaluate(() => {
+    const sotto = document.querySelector('#quante')!.parentElement!.nextElementSibling!
+    return sotto.getBoundingClientRect().y + scrollY
+  })
+
+test("l'elenco inizia sempre nello stesso punto, con qualunque filtro, ordine, ricerca e collezione", async ({
+  page,
+  github,
+}) => {
+  test.slow()
+  const lungo = 'Una serie di personaggi con un nome davvero molto lungo, che in una riga non ci sta'
+  github.altroDispositivo((d) => {
+    d.serie.eco = { ...d.serie.eco, generi: ['Fantascienza'], target: 'Shonen', t: Date.now() }
+    d.oggetti!.bardo = { ...d.oggetti!.bardo, gruppo: lungo, t: Date.now() }
+  })
+  await page.reload()
+  await sincronizzata(page)
+  const casi = [
+    ['', 'titolo', 'nome'],
+    ['?genere=Fantascienza', 'titolo', 'nome'],
+    ['', 'aggiunta', 'numero'],
+    ['?genere=Fantascienza&target=Shonen&speciali=si&uno=si', 'aggiunta', 'numero'],
+    ['?cerca=niente+di+simile', 'titolo', 'nome'],
+    ['?gruppo=' + encodeURIComponent(lungo), 'titolo', 'numero'],
+  ]
+  const posti: Record<string, Record<string, number>> = {}
+  for (const collezione of ['', 'novel', 'funko', 'lego'])
+    for (const [cerca, serie, oggetti] of casi) {
+      await page.evaluate(
+        ([s, o]) => {
+          localStorage.setItem('ordine', s)
+          localStorage.setItem('ordineOggetti', o)
+        },
+        [serie, oggetti],
+      )
+      await page.goto('/#/' + collezione + cerca)
+      await page.reload()
+      await expect(page.locator('#perche')).toBeVisible()
+      for (const [width, height] of FINESTRE) {
+        await page.setViewportSize({ width, height })
+        ;(posti[width] ??= {})[`${collezione || 'manga'} ${cerca} ${serie}`] = await inizio(page)
+      }
+    }
+  for (const [larga, p] of Object.entries(posti)) {
+    const y = Object.values(p)
+    expect.soft(Math.max(...y) - Math.min(...y), larga + ' ' + JSON.stringify(p)).toBeLessThan(1)
+  }
+})
+
+test('filtrando con la pagina già scorsa, la pagina non torna in alto da sola', async ({ page, github }) => {
+  github.altroDispositivo((d) => {
+    for (let i = 0; i < 40; i++) d.serie['altra' + i] = { ...d.serie.drago, titolo: 'Altra ' + i, t: Date.now() }
+  })
+  await page.reload()
+  await sincronizzata(page)
+  await page.evaluate(() => scrollTo(0, 80))
+  const y = () => page.evaluate(() => scrollY)
+  await page.evaluate(() =>
+    document.querySelector<HTMLInputElement>('input[type=search]')!.focus({ preventScroll: true }),
+  )
+  await page.keyboard.type('eco')
+  await expect(page.getByRole('list', { name: 'Serie' }).getByRole('listitem')).toHaveCount(1)
+  expect.soft(await y()).toBe(80)
+  await page.keyboard.type(' che non esiste')
+  await expect(page.getByText('Nessuna serie trovata.')).toBeVisible()
+  expect.soft(await y()).toBe(80)
+})
+
+test('serie dei Funko e tema dei LEGO si scelgono senza aprire un riquadro', async ({ page }) => {
+  await collezioneAperta(page, 'Funko Pop')
+  const gruppo = page.getByRole('combobox', { name: 'Serie' })
+  await expect(gruppo.locator('option')).toHaveText(['Serie: tutte', 'Fiabe', 'Spazio'])
+  await gruppo.selectOption('Spazio')
+  await expect(page.getByRole('list', { name: 'Funko Pop' }).getByRole('listitem')).toHaveText([/Astronauta/])
+  await expect(page.locator('#perche')).toHaveText('Spazio')
+  await page.getByRole('button', { name: 'Togli filtri' }).click()
+  await expect(gruppo).toHaveValue('')
+  await page.getByRole('button', { name: 'Ordina' }).click()
+  await page.getByRole('combobox', { name: 'Ordina' }).selectOption('Per numero')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#perche')).toHaveText('Per numero')
+  await collezioneAperta(page, 'LEGO')
+  await expect(page.getByRole('combobox', { name: 'Tema' }).locator('option')).toHaveText(['Tema: tutti', 'Mare'])
 })
