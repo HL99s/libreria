@@ -5,9 +5,7 @@ import type { Voce } from '../../domain/tipi'
 import { CampoRicerca } from './CampoRicerca'
 import { Filtri } from './Filtri'
 import stile from './BarraFiltri.module.css'
-
-const opzioni = (voci: Record<string, { nome: string }>) =>
-  Object.entries(voci).map(([value, { nome }]) => ({ value, label: nome }))
+import { opzioni } from './useRicerca'
 
 interface Props {
   /** Tutte quelle della collezione, anche fuori dai filtri. */

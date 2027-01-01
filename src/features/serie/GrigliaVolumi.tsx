@@ -143,19 +143,7 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
                   <div key={n}>
                     <dt>{n}</dt>
                     <dd>
-                      <ul className={stile.etichette}>
-                        {e.map((x) => (
-                          <li key={x}>
-                            <UnstyledButton
-                              aria-label={`${x}, volume ${n}: cambia nome o togli`}
-                              onClick={() => modifica(n, x)}
-                            >
-                              {x}
-                              <IconPencil size={14} aria-hidden="true" />
-                            </UnstyledButton>
-                          </li>
-                        ))}
-                      </ul>
+                      <Etichette n={n} nomi={e} modifica={modifica} />
                     </dd>
                   </div>
                 ))}
@@ -164,20 +152,31 @@ export function GrigliaVolumi({ id, serie: s, apri, aggiungi, modifica }: Props)
           )}
           {extra.length > 0 && (
             <Sezione titolo="Extra">
-              <ul className={`${stile.etichette} ${stile.extra}`}>
-                {extra.map((e) => (
-                  <li key={e}>
-                    <UnstyledButton aria-label={`${e}, extra: cambia nome o togli`} onClick={() => modifica('', e)}>
-                      {e}
-                      <IconPencil size={14} aria-hidden="true" />
-                    </UnstyledButton>
-                  </li>
-                ))}
-              </ul>
+              <Etichette n="" nomi={extra} modifica={modifica} />
             </Sezione>
           )}
         </div>
       )}
     </>
+  )
+}
+
+/** Le edizioni speciali di un volume, o gli extra (`n` = ''): toccandone una si cambia. */
+function Etichette({ n, nomi, modifica }: { n: number | ''; nomi: string[]; modifica: Props['modifica'] }) {
+  const extra = n === ''
+  return (
+    <ul className={extra ? `${stile.etichette} ${stile.extra}` : stile.etichette}>
+      {nomi.map((x) => (
+        <li key={x}>
+          <UnstyledButton
+            aria-label={`${x}, ${extra ? 'extra' : 'volume ' + n}: cambia nome o togli`}
+            onClick={() => modifica(n, x)}
+          >
+            {x}
+            <IconPencil size={14} aria-hidden="true" />
+          </UnstyledButton>
+        </li>
+      ))}
+    </ul>
   )
 }

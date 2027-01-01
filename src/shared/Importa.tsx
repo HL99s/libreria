@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Box, Button, FileButton, Stack, Text } from '@mantine/core'
 import { COLLEZIONI, diSerie, NOMI_COLLEZIONI, parte, type Collezione } from '../domain/collezioni'
 import { cosaCambia, FileNonValido, sostituisci } from '../domain/importazione'
 import { inBreve } from '../domain/riepilogo'
+import { quanti } from '../domain/testi'
 import { dati } from '../services/archivio'
 import { useDeposito } from '../services/deposito'
 import { collegato, questo } from '../services/dispositivo'
@@ -10,6 +11,7 @@ import { importa, leggiCopia, rimetti, type CopiaLetta } from '../services/impor
 import { Esporta } from './Esporta'
 import { Finestra } from './Finestra'
 import { avvisa } from './messaggio'
+import { useFermo } from './useFermo'
 
 /** Riporta la collezione com'è in un file esportato. Si usa solo senza GitHub. */
 export function Importa({ chiudi }: { chiudi: () => void }) {
@@ -20,12 +22,7 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
   // così si può scegliere di nuovo lo stesso file
   const azzera = useRef<() => void>(null)
   // chiusa la finestra non si importa più
-  const fermo = useRef(new AbortController())
-  useEffect(() => {
-    const c = new AbortController()
-    fermo.current = c
-    return () => c.abort()
-  }, [])
+  const fermo = useFermo()
   const ora = useDeposito(dati)
   const piena = !!inBreve(ora)
 
@@ -53,7 +50,7 @@ export function Importa({ chiudi }: { chiudi: () => void }) {
   }
   const conferma = (c: CopiaLetta) =>
     prova(async () => {
-      const prima = await importa(c, fermo.current.signal)
+      const prima = await importa(c, fermo())
       avvisa('Collezione importata', () => {
         // collegata la chiave nel frattempo, la collezione è un'altra
         if (!collegato()) rimetti(prima)
@@ -128,7 +125,7 @@ function Contenuto({ copia }: { copia: CopiaLetta }) {
       {cambiate > 0 && (
         <Text c={volumi ? 'var(--rosso-testo)' : undefined} fw={600}>
           Voci che tornano com'erano: {cambiate}
-          {volumi > 0 && `, con ${volumi === 1 ? '1 volume' : volumi + ' volumi'} in meno`}.
+          {volumi > 0 && `, con ${quanti(volumi, 'volume', 'volumi')} in meno`}.
         </Text>
       )}
     </Stack>

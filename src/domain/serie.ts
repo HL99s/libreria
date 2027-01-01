@@ -1,5 +1,4 @@
-import { inOrdine } from './generi'
-import { norm } from './testi'
+import { inOrdine, norm } from './testi'
 import {
   EDIZIONI_COMUNI,
   MAPPE,
@@ -11,6 +10,7 @@ import {
   type Serie,
   type Voce,
 } from './tipi'
+import { tipoDi, type Tipo } from './tipoSerie'
 import { testo } from './unione'
 
 /** Un momento di sicuro successivo a quello indicato, anche se l'orologio è indietro. */
@@ -107,13 +107,12 @@ export function primaDiComprare(s: Serie, comprati: [number, string][]): Serie {
 /** Il numero più alto tra i volumi posseduti e quelli da comprare. */
 export const ultimoSegnato = (s: Serie) => Math.max(ultimo(s), ...daComprare(s).map(([n]) => n))
 
-export const elenco = (d: Dati): Voce[] =>
+/** Le serie non eliminate, tutte o di una collezione, in ordine di titolo. */
+export const elenco = (d: Dati, tipo?: Tipo): Voce[] =>
   Object.entries(d.serie)
-    .filter(([, s]) => !s.eliminata)
+    .filter(([, s]) => !s.eliminata && (!tipo || tipoDi(s) === tipo))
     .sort((a, b) => a[1].titolo.localeCompare(b[1].titolo, 'it', { numeric: true }))
 
-/** Lo dice il finale del titolo, non la parola in sé: vedi `tipoSerie.ts`. */
-export const novel = (s: Serie) => /\(novel\)\s*$/i.test(s.titolo)
 /** Lo decide solo l'utente, anche se la numerazione ha dei buchi. Senza volumi non ha senso dirlo. */
 export const completa = (s: Serie) => s.conclusa && ultimo(s) > 0
 /** Quelle che l'utente sta raccogliendo, non tutte le incomplete. */
@@ -213,20 +212,18 @@ export interface CampiSerie {
   /** undefined = invariata, null = tolta, altrimenti il nome del file nuovo. */
   copertina?: string | null
 }
-/** I campi della scheda come si presentano all'apertura. */
-export function campiDi(s: Serie): CampiSerie {
-  return {
-    titolo: s.titolo,
-    altri: s.altri || '',
-    editore: s.editore || '',
-    target: s.target || '',
-    generi: inOrdine(s.generi || []),
-    aggiunta: s.aggiunta || '',
-    posseduti: new Set(regolari(s)),
-    conclusa: s.conclusa,
-    segui: !!s.segui,
-  }
-}
+/** I campi della scheda come si presentano all'apertura; vuoti senza una serie. */
+export const campiDi = (s?: Serie): CampiSerie => ({
+  titolo: s?.titolo || '',
+  altri: s?.altri || '',
+  editore: s?.editore || '',
+  target: s?.target || '',
+  generi: inOrdine(s?.generi || []),
+  aggiunta: s?.aggiunta || '',
+  posseduti: new Set(s && regolari(s)),
+  conclusa: !!s?.conclusa,
+  segui: !!s?.segui,
+})
 
 /**
  * `aperta` = la serie com'era quando si è aperta la finestra: si applica solo ciò che è cambiato da allora,
@@ -234,6 +231,7 @@ export function campiDi(s: Serie): CampiSerie {
  */
 export function salvaSerie(attuale: Serie | undefined, campi: CampiSerie, aperta = attuale): Serie {
   const { posseduti, copertina, ...scheda } = campi
+  // non `campiDi()` per una serie nuova: i campi vuoti sembrerebbero invariati e non verrebbero scritti
   const prima = aperta && campiDi(aperta)
   const nuovi: Partial<Serie> = prima
     ? Object.fromEntries(Object.entries(scheda).filter(([k, v]) => testo(v) !== testo(prima[k as keyof typeof scheda])))

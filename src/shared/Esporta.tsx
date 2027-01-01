@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Button, Stack, Switch, Text } from '@mantine/core'
 import { copertineDi } from '../domain/esportazione'
 import { dati } from '../services/archivio'
 import { collegato } from '../services/dispositivo'
 import { consegna, preparaCopia, type Copia } from '../services/esporta'
 import { Finestra } from './Finestra'
+import { useFermo } from './useFermo'
 
 const quante = (n: number) => (n === 1 ? '1 foto' : n + ' foto')
 
@@ -17,18 +18,13 @@ export function Esporta({ chiudi }: { chiudi: () => void }) {
   const [copia, setCopia] = useState<Copia>()
   const [errore, setErrore] = useState(false)
   // chiusa la finestra non si salva più nulla
-  const fermo = useRef(new AbortController())
-  useEffect(() => {
-    const c = new AbortController()
-    fermo.current = c
-    return () => c.abort()
-  }, [])
+  const fermo = useFermo()
 
   async function salva(c: Copia) {
     if (await consegna(c.file)) chiudi()
   }
   async function prepara() {
-    const { signal } = fermo.current
+    const signal = fermo()
     setErrore(false)
     setFatte(0)
     try {

@@ -25,6 +25,3 @@ export const GENERI = [
 export const TARGET = ['Shonen', 'Shojo', 'Seinen', 'Josei']
 /** Di più non aiutano a scegliere cosa leggere. */
 export const MASSIMO_GENERI = 5
-
-/** Sempre nello stesso ordine, qualunque sia quello in cui si toccano. Quelli fuori dall'elenco restano. */
-export const inOrdine = (l: string[]) => [...new Set(l)].sort((a, b) => a.localeCompare(b, 'it'))

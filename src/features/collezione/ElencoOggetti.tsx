@@ -1,19 +1,18 @@
-import { useState } from 'react'
 import { NativeSelect } from '@mantine/core'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useOggetti } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { filtraOggetti, gruppi, ORDINI_OGGETTI, PAROLE, posseduto, type OrdineOggetti } from '../../domain/oggetti'
+import { quanti } from '../../domain/testi'
 import type { TipoOggetto } from '../../domain/tipi'
-import { ordineOggettiSalvato } from '../../services/dispositivo'
 import { ModuloOggetto } from '../oggetti/ModuloOggetto'
 import barra from './BarraFiltri.module.css'
 import { CampoRicerca } from './CampoRicerca'
 import { Conteggio } from './Conteggio'
 import { Nessuna } from './Nessuna'
 import stile from './PaginaCollezione.module.css'
-import { leggiOrdineOggetti, useRicercaOggetti } from './useRicerca'
+import { opzioni, useOrdineOggetti, useRicercaOggetti } from './useRicerca'
 import { Vuota } from './Vuota'
 
 interface Props {
@@ -27,8 +26,7 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
   const parole = PAROLE[tipo]
   const tutti = useOggetti(tipo).filter(([, o]) => posseduto(o))
   const { cerca, gruppo, imposta, togli, azzera } = useRicercaOggetti()
-  const vai = useNavigate()
-  const [ordine, setOrdine] = useState(leggiOrdineOggetti)
+  const [ordine, setOrdine] = useOrdineOggetti()
   const voci = filtraOggetti(tutti, cerca, gruppo, ordine)
   const pezzi = voci.reduce((a, [, o]) => a + (o.pezzi || 0), 0)
   const elencoGruppi = gruppi(tutti)
@@ -57,19 +55,14 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
             <NativeSelect
               classNames={{ input: barra.campo }}
               aria-label="Ordina"
-              data={Object.entries(ORDINI_OGGETTI).map(([value, { nome }]) => ({ value, label: nome }))}
+              data={opzioni(ORDINI_OGGETTI)}
               value={ordine}
-              onChange={(e) => {
-                const o = e.currentTarget.value as OrdineOggetti
-                setOrdine(o)
-                ordineOggettiSalvato.set(o)
-              }}
+              onChange={(e) => setOrdine(e.currentTarget.value as OrdineOggetti)}
             />
           </div>
           <Conteggio
             testo={
-              `${voci.length} ${voci.length === 1 ? parole.uno : parole.tanti}` +
-              (pezzi > 0 ? ` · ${pezzi.toLocaleString('it-IT')} ${pezzi === 1 ? 'pezzo' : 'pezzi'}` : '')
+              quanti(voci.length, parole.uno, parole.tanti) + (pezzi > 0 ? ` · ${quanti(pezzi, 'pezzo', 'pezzi')}` : '')
             }
             filtri={gruppo ? [gruppo] : []}
             ordine={ORDINI_OGGETTI[ordine].nome}
@@ -108,7 +101,7 @@ export function ElencoOggetti({ tipo, nuova, chiudiNuova }: Props) {
       ) : (
         <Vuota prima={`il primo ${parole.uno}`} />
       )}
-      {nuova && <ModuloOggetto id={null} tipo={tipo} chiudi={chiudiNuova} suCreato={(id) => vai('/oggetto/' + id)} />}
+      {nuova && <ModuloOggetto id={null} tipo={tipo} chiudi={chiudiNuova} />}
     </>
   )
 }

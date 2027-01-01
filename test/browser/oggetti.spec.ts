@@ -254,6 +254,34 @@ test.describe('con una collezione', () => {
     await expect(dove).toBeVisible()
   })
 
+  test('uscendo dal modulo cambiato si chiede conferma', async ({ page }) => {
+    await collezioneAperta(page, 'Funko Pop')
+    await voci(page).getByRole('link', { name: /Bardo/ }).click()
+    await page.getByRole('button', { name: 'Modifica' }).click()
+    const f = page.getByRole('dialog', { name: 'Modifica Funko' })
+    const domanda = page.getByRole('dialog', { name: 'Modifiche non salvate' })
+    await f.getByLabel('Note').fill('Prova')
+    await page.goBack()
+    await domanda.getByRole('button', { name: 'Continua a modificare' }).click()
+    await expect(f.getByLabel('Note')).toHaveValue('Prova')
+    await page.keyboard.press('Escape')
+    await domanda.getByRole('button', { name: 'Esci senza salvare' }).click()
+    await expect(f).toBeHidden()
+    await expect(page.locator('main dl')).not.toContainText('Prova')
+  })
+
+  test('una scheda che non esiste riporta alla collezione', async ({ page }) => {
+    for (const [a, titolo] of [
+      ['oggetto', 'Funko o LEGO non trovato'],
+      ['serie', 'Serie non trovata'],
+    ]) {
+      await page.goto(`/#/${a}/nessuna`)
+      await expect(page.getByRole('heading', { level: 1, name: titolo })).toBeVisible()
+      await page.getByRole('link', { name: 'Vai alla collezione' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Collezione' })).toBeVisible()
+    }
+  })
+
   test('la scheda resta della stessa misura', async ({ page }) => {
     await vista(page, 'Da comprare')
     await page.getByRole('link', { name: 'Cuoco' }).click()

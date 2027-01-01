@@ -1,6 +1,6 @@
 // Funko Pop e set LEGO: ognuno è un pezzo solo, senza volumi né edizioni.
 import { dopo } from './serie'
-import { norm } from './testi'
+import { inOrdine, norm, parole } from './testi'
 import type { Dati, Oggetto, TipoOggetto } from './tipi'
 
 export type VoceOggetto = [string, Oggetto]
@@ -59,7 +59,7 @@ export type OrdineOggetti = keyof typeof ORDINI_OGGETTI
 
 /** Ogni parola cercata deve trovarsi in uno dei testi; "#12" vale "12". */
 export function filtraOggetti(l: VoceOggetto[], cerca: string, gruppo: string, ordine: OrdineOggetti) {
-  const p = norm(cerca).split(/\s+/).filter(Boolean)
+  const p = parole(cerca)
   const f = ORDINI_OGGETTI[ordine].confronta
   const trovati = l.filter(([, o]) => {
     const t = norm([o.nome, o.numero && '#' + o.numero, o.gruppo, o.edizione, o.note].filter(Boolean).join(' '))
@@ -67,8 +67,7 @@ export function filtraOggetti(l: VoceOggetto[], cerca: string, gruppo: string, o
   })
   return f ? trovati.toSorted((a, b) => f(a[1], b[1])) : trovati
 }
-export const gruppi = (l: VoceOggetto[]) =>
-  [...new Set(l.flatMap(([, o]) => o.gruppo || []))].sort((a, b) => a.localeCompare(b, 'it'))
+export const gruppi = (l: VoceOggetto[]) => inOrdine(l.flatMap(([, o]) => o.gruppo || []))
 
 type Chi = Pick<Oggetto, 'tipo' | 'nome' | 'numero' | 'edizione'>
 /** Il numero di un set LEGO è solo suo, comunque si scriva il nome. Quello di un Funko si ripete tra linee diverse. */

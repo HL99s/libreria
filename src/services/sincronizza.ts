@@ -20,7 +20,9 @@ const SCOLLEGATO = 'Senza GitHub'
 
 /** Scritta sulla sincronizzazione. */
 export const stato = deposito('')
-export const chiaveDaRifare = () => !chiave.get() || /^Chiave|^La chiave/.test(stato.get())
+/** Gli errori che si risolvono con un'altra chiave: i messaggi sono in `github.ts` e qui sotto. */
+export const CHIAVE = /^(Chiave|La chiave) /
+export const chiaveDaRifare = () => !chiave.get() || CHIAVE.test(stato.get())
 
 /** L'ultimo errore, vuoto se è andato tutto bene. Resta anche mentre si ritenta, così l'avviso non va e viene. */
 export const problema = deposito('')

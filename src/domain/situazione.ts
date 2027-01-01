@@ -1,8 +1,6 @@
 import { completa, copie, extraContati, mancanti, possedute, regolari } from './serie'
-import { alNumero, inTesto } from './testi'
+import { alNumero, inTesto, quanti } from './testi'
 import type { Serie } from './tipi'
-
-const quanti = (n: number, uno: string, tanti: string) => `${n} ${n === 1 ? uno : tanti}`
 
 /** "1, 3, 5" -> "1, 3 e 5" */
 export const conE = (elenco: string) => elenco.replace(/, (?=[^,]*$)/, ' e ')

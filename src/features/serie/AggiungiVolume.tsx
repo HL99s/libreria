@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, Chip, Group, Input, NumberInput, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { Finestra, Fondo } from '../../shared/Finestra'
 import { cercate, comeScritta, edizioni, etichette, ultimoSegnato } from '../../domain/serie'
-import { daElenco, norm } from '../../domain/testi'
+import { daElenco, norm, quanti } from '../../domain/testi'
 import { EDIZIONI_COMUNI, REGULAR, type Serie } from '../../domain/tipi'
 import stile from './AggiungiVolume.module.css'
 import { aggiungiExtra, aggiungiVolumi } from './azioni'
@@ -36,7 +36,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
   const voci = numeri.flatMap((n) => scelte.map((e): [number, string] => [n, comeScritta(s, n, e)]))
   const mancano = voci.filter(([n, e]) => !edizioni(s, n).includes(e))
   const nuove = dove === 'ho' ? mancano : mancano.filter(([n, e]) => !cercate(s, n).includes(e))
-  const quanti = new Set(nuove.map(([n]) => n)).size
+  const diversi = new Set(nuove.map(([n]) => n)).size
   const tanti = numeri.length > 1
   const domanda = volume ? 'Dove la aggiungi?' : tanti ? 'Dove li aggiungi?' : 'Dove lo aggiungi?'
   const piuEdizioni = scelte.length > 1
@@ -55,7 +55,7 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
           : 'Hai già questo volume.'
     if (!nuove.length)
       return tanti ? 'Ci sono già tutti.' : piuEdizioni ? 'Ci sono già tutte.' : 'È già in "Da comprare".'
-    const altri = numeri.length - quanti
+    const altri = numeri.length - diversi
     return altri > 1 ? 'Gli altri ci sono già.' : altri ? "L'altro c'è già." : ''
   }
 
@@ -145,8 +145,8 @@ export function AggiungiVolume({ id, serie: s, volume, chiudi }: Props) {
               </div>
               <Fondo>
                 <Button fullWidth type={extraAperto ? 'button' : 'submit'} disabled={!nuove.length}>
-                  {tanti && quanti
-                    ? `Aggiungi ${quanti} ${quanti === 1 ? 'volume' : 'volumi'}`
+                  {tanti && diversi
+                    ? `Aggiungi ${quanti(diversi, 'volume', 'volumi')}`
                     : dove === 'ho'
                       ? 'Aggiungi alla collezione'
                       : 'Aggiungi a "Da comprare"'}

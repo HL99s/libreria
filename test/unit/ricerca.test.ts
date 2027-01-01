@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { filtra, ordina, parole, trovata, trovataPer, type Filtri } from '../../src/domain/ricerca'
+import { filtra, ordina, trovata, trovataPer, type Filtri } from '../../src/domain/ricerca'
+import { parole } from '../../src/domain/testi'
 import type { Voce } from '../../src/domain/tipi'
 
 describe('ricerca', () => {

@@ -1,10 +1,11 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { Button, Group, Input, SegmentedControl, Stack, Text, Textarea, TextInput } from '@mantine/core'
-import { tornaAlCampo, useAvvisaUscita } from '../../shared/campo'
+import { useRef, useState } from 'react'
+import { Input, SegmentedControl, Textarea, TextInput } from '@mantine/core'
+import { useNavigate } from 'react-router'
+import { tornaAlCampo } from '../../shared/campo'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { useOggetti } from '../../shared/collezione'
-import { Conferma } from '../../shared/Conferma'
-import { Finestra, Fondo, SENZA_SPOSTARE } from '../../shared/Finestra'
+import { SENZA_SPOSTARE } from '../../shared/Finestra'
+import { Modulo } from '../../shared/Modulo'
 import { usePc } from '../../shared/schermo'
 import { campiOggetto, gruppi, PAROLE, salvaOggetto, uguale, type CampiOggetto } from '../../domain/oggetti'
 import { norm, oggi } from '../../domain/testi'
@@ -19,11 +20,11 @@ interface Props {
   id: string | null
   tipo: TipoOggetto
   chiudi: () => void
-  suCreato?: (id: string) => void
 }
 
-/** Dati di un Funko Pop o di un set LEGO, nuovo o da cambiare. */
-export function ModuloOggetto({ id, tipo, chiudi, suCreato }: Props) {
+/** Dati di un Funko Pop o di un set LEGO, nuovo o da cambiare; dopo averne aggiunto uno se ne apre la pagina. */
+export function ModuloOggetto({ id, tipo, chiudi }: Props) {
+  const vai = useNavigate()
   const parole = PAROLE[tipo]
   const voci = useOggetti(tipo)
   // su iPhone il fuoco all'apertura fa scorrere il modulo e nasconde il nome del campo
@@ -34,8 +35,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato }: Props) {
   const [campi, setCampi] = useState(iniziali)
   const [errore, setErrore] = useState('')
   const campoNome = useRef<HTMLInputElement>(null)
-  const [uscita, setUscita] = useState(false)
-  const copertina = useSceltaCopertina()
+  const copertina = useSceltaCopertina(tipo)
 
   const metti = (c: Partial<CampiOggetto>) => {
     setCampi((x) => ({ ...x, ...c }))
@@ -46,18 +46,14 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato }: Props) {
     onChange: (e: { currentTarget: { value: string } }) => metti({ [nome]: e.currentTarget.value }),
     autoComplete: 'off',
   })
-  const cambiato = copertina.cambiata || Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiOggetto])
-
-  useAvvisaUscita(cambiato)
+  const cambiato = Object.entries(campi).some(([k, v]) => v !== iniziali[k as keyof CampiOggetto])
 
   function sbagliato(testo: string) {
     setErrore(testo)
     tornaAlCampo(campoNome.current)
   }
 
-  async function salva(e: FormEvent) {
-    e.preventDefault()
-    if (copertina.occupata) return
+  async function salva() {
     const puliti = { ...campi, nome: campi.nome.trim(), numero: campi.numero.replace(/^\s*#\s*/, '').trim() }
     if (!puliti.nome) return sbagliato('Scrivi il nome.')
     // un doppione arrivato da un altro dispositivo si deve poter correggere: conta solo se cambia che pezzo è
@@ -74,99 +70,75 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato }: Props) {
       return sbagliato(`È già ${cercato ? 'tra quelli da comprare' : 'nella collezione'}${come}.`)
     }
     const codice = id ?? nuovoId()
-    const cop = await copertina.invia(tipo, puliti.nome + ' ' + puliti.numero)
+    const cop = await copertina.invia(puliti.nome + ' ' + puliti.numero)
     if (cop === false) return
     // ciò che è da comprare non è ancora entrato
     if (puliti.cercato) puliti.aggiunta = ''
     cambiaOggetto(codice, (o) => salvaOggetto(o, tipo, puliti, cop, aperto))
     chiudi()
-    if (!id) suCreato?.(codice)
+    if (!id) void vai('/oggetto/' + codice)
   }
 
   return (
-    <Finestra
+    <Modulo
       titolo={id ? parole.modifica : parole.aggiungi}
-      chiudi={() => (cambiato ? setUscita(true) : chiudi())}
-      modulo
-      coperta={uscita}
+      nuovo={!id}
+      cambiato={cambiato}
+      copertina={copertina}
+      salva={salva}
+      chiudi={chiudi}
     >
-      <form onSubmit={salva}>
-        <Stack>
+      <TextInput
+        ref={campoNome}
+        label="Nome"
+        data-autofocus={(pc && !id) || undefined}
+        maxLength={120}
+        error={errore}
+        classNames={SENZA_SPOSTARE}
+        {...testo('nome')}
+      />
+      <div className={stile.coppia} data-tipo={tipo}>
+        <TextInput label="Numero" maxLength={20} inputMode="numeric" {...testo('numero')} />
+        {tipo === 'lego' ? (
           <TextInput
-            ref={campoNome}
-            label="Nome"
-            data-autofocus={(pc && !id) || undefined}
-            maxLength={120}
-            error={errore}
-            classNames={SENZA_SPOSTARE}
-            {...testo('nome')}
+            label="Pezzi"
+            inputMode="numeric"
+            value={campi.pezzi}
+            autoComplete="off"
+            onChange={(e) => metti({ pezzi: e.currentTarget.value.replace(/\D/g, '').slice(0, 6) })}
           />
-          <div className={stile.coppia} data-tipo={tipo}>
-            <TextInput label="Numero" maxLength={20} inputMode="numeric" {...testo('numero')} />
-            {tipo === 'lego' ? (
-              <TextInput
-                label="Pezzi"
-                inputMode="numeric"
-                value={campi.pezzi}
-                autoComplete="off"
-                onChange={(e) => metti({ pezzi: e.currentTarget.value.replace(/\D/g, '').slice(0, 6) })}
-              />
-            ) : (
-              <TextInput label="Edizione" description="Vuota se è una regular." maxLength={60} {...testo('edizione')} />
-            )}
-          </div>
-          <TextInput label={parole.gruppo} maxLength={60} list="gruppi" {...testo('gruppo')} />
-          <datalist id="gruppi">
-            {gruppi(voci).map((g) => (
-              <option key={g} value={g} />
-            ))}
-          </datalist>
-          <CampoCopertina titolo={campi.nome} file={aperto?.cop} nome="foto" copertina={copertina} />
-          {/* ciò che si ha già non torna tra le cose da comprare */}
-          {(!id || iniziali.cercato) && (
-            <Input.Wrapper label="Dove" labelElement="div">
-              <SegmentedControl
-                fullWidth
-                aria-label="Dove"
-                value={campi.cercato ? 'cercato' : 'mio'}
-                onChange={(v) => {
-                  const cercato = v === 'cercato'
-                  // era da comprare: entra oggi, salvo scrivere un'altra data
-                  metti({ cercato, ...(!cercato && iniziali.cercato && !campi.aggiunta && { aggiunta: oggi() }) })
-                }}
-                data={[
-                  { value: 'mio', label: 'Nella collezione' },
-                  { value: 'cercato', label: 'Da comprare' },
-                ]}
-              />
-            </Input.Wrapper>
-          )}
-          <TextInput label="Data di aggiunta" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
-          <Textarea label="Note" rows={2} maxLength={500} {...testo('note')} />
-          <Fondo>
-            <Text role="alert" mb="xs" c="var(--rosso-testo)" hidden={!copertina.guasto}>
-              {copertina.guasto}
-            </Text>
-            <Group justify="flex-end">
-              <Button type="submit" loading={copertina.occupata}>
-                {id ? 'Salva' : 'Aggiungi'}
-              </Button>
-            </Group>
-          </Fondo>
-        </Stack>
-      </form>
-      {uscita && (
-        <Conferma
-          titolo="Modifiche non salvate"
-          no="Continua a modificare"
-          si="Esci senza salvare"
-          perde
-          chiudi={() => setUscita(false)}
-          conferma={chiudi}
-        >
-          Se esci ora perdi quello che hai cambiato.
-        </Conferma>
+        ) : (
+          <TextInput label="Edizione" description="Vuota se è una regular." maxLength={60} {...testo('edizione')} />
+        )}
+      </div>
+      <TextInput label={parole.gruppo} maxLength={60} list="gruppi" {...testo('gruppo')} />
+      <datalist id="gruppi">
+        {gruppi(voci).map((g) => (
+          <option key={g} value={g} />
+        ))}
+      </datalist>
+      <CampoCopertina titolo={campi.nome} file={aperto?.cop} copertina={copertina} />
+      {/* ciò che si ha già non torna tra le cose da comprare */}
+      {(!id || iniziali.cercato) && (
+        <Input.Wrapper label="Dove" labelElement="div">
+          <SegmentedControl
+            fullWidth
+            aria-label="Dove"
+            value={campi.cercato ? 'cercato' : 'mio'}
+            onChange={(v) => {
+              const cercato = v === 'cercato'
+              // era da comprare: entra oggi, salvo scrivere un'altra data
+              metti({ cercato, ...(!cercato && iniziali.cercato && !campi.aggiunta && { aggiunta: oggi() }) })
+            }}
+            data={[
+              { value: 'mio', label: 'Nella collezione' },
+              { value: 'cercato', label: 'Da comprare' },
+            ]}
+          />
+        </Input.Wrapper>
       )}
-    </Finestra>
+      <TextInput label="Data di aggiunta" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
+      <Textarea label="Note" rows={2} maxLength={500} {...testo('note')} />
+    </Modulo>
   )
 }

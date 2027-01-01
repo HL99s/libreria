@@ -3,6 +3,7 @@ import { campi, serie } from './esempi'
 import {
   aggiuntoIl,
   annullaVolumi,
+  campiDi,
   comeScritta,
   compra,
   completa,
@@ -186,4 +187,10 @@ describe('modifiche arrivate mentre una scheda è aperta', () => {
   it('cambiando solo i volumi la scheda non risulta modificata', () => {
     expect(salvaSerie(arrivata, { ...comeAperta, posseduti: new Set([1]) }, aperta).t).toBe(arrivata.t)
   })
+})
+
+it('una serie nuova ha tutti i campi, anche quelli lasciati vuoti', () => {
+  const x = salvaSerie(undefined, { ...campiDi(), titolo: 'Nuova' })
+  expect(x).toMatchObject({ titolo: 'Nuova', editore: '', generi: [], conclusa: false, segui: false, eliminata: false })
+  expect(x.vol).toEqual({})
 })

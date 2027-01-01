@@ -6,12 +6,10 @@ import { COLLEZIONI } from '../../domain/collezioni'
 import { posseduto } from '../../domain/oggetti'
 import { riepilogo, type Riga as Conto } from '../../domain/riepilogo'
 import { copie } from '../../domain/serie'
-import { tipoDi, type Tipo } from '../../domain/tipoSerie'
+import { numero } from '../../domain/testi'
+import { TIPI, tipoDi, type Tipo } from '../../domain/tipoSerie'
 import type { TipoOggetto } from '../../domain/tipi'
 import stile from './PaginaRiepilogo.module.css'
-
-const numero = (n: number) => n.toLocaleString('it-IT')
-const TIPI: Tipo[] = ['manga', 'novel']
 
 /** Quanto c'è in ogni collezione. Ogni voce apre l'elenco che ha contato. */
 export function PaginaRiepilogo() {
@@ -117,7 +115,7 @@ function Barre({ titolo, righe }: { titolo: string; righe: Voce[] }) {
       <Title order={2} size="h4" mb="xs">
         {titolo}
       </Title>
-      <ul className={stile.righe}>
+      <ul>
         {righe.map(({ nome, n, a }) => (
           <li key={a ?? nome}>
             <Riga a={a}>

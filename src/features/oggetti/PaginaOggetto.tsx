@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Button, Text, Title } from '@mantine/core'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { BarraPagina } from '../../shared/BarraPagina'
-import { ultimaCollezione, useOggetto } from '../../shared/collezione'
+import { useOggetto } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
 import { Elimina } from '../../shared/Elimina'
 import { useTorna } from '../../shared/indietro'
 import { Ingrandibile } from '../../shared/Ingrandibile'
+import { NonTrovata } from '../../shared/NonTrovata'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { PAROLE } from '../../domain/oggetti'
-import { dataEstesa } from '../../domain/testi'
-import { useDeposito } from '../../services/deposito'
+import { REGULAR } from '../../domain/tipi'
+import { dataEstesa, numero } from '../../domain/testi'
 import { eliminaConAvviso, segnaOggettoComprato } from './azioni'
 import { ModuloOggetto } from './ModuloOggetto'
 import stile from './PaginaOggetto.module.css'
@@ -19,26 +20,17 @@ import stile from './PaginaOggetto.module.css'
 export function PaginaOggetto() {
   const { id = '' } = useParams()
   const o = useOggetto(id)
-  const collezione = useDeposito(ultimaCollezione)
   const [modifica, setModifica] = useState(false)
   const torna = useTorna(o ? COLLEZIONI[o.tipo].a : '/')
 
-  if (!o)
-    return (
-      <>
-        <Title order={1}>Funko o LEGO non trovato</Title>
-        <Button component={Link} to={collezione} mt="md">
-          Vai alla collezione
-        </Button>
-      </>
-    )
+  if (!o) return <NonTrovata titolo="Funko o LEGO non trovato" />
 
   const dati: [string, string | undefined][] = [
     ['Numero', o.numero],
     [PAROLE[o.tipo].gruppo, o.gruppo],
     // nei Funko senza edizione è solo una scritta: nei dati resta vuota
-    ['Edizione', o.edizione || (o.tipo === 'funko' ? 'Regular' : undefined)],
-    ['Pezzi', o.pezzi?.toLocaleString('it-IT')],
+    ['Edizione', o.edizione || (o.tipo === 'funko' ? REGULAR : undefined)],
+    ['Pezzi', o.pezzi ? numero(o.pezzi) : undefined],
     ['Data di aggiunta', o.aggiunta && !o.cercato ? dataEstesa(o.aggiunta) : undefined],
     ['Note', o.note],
   ]

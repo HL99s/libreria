@@ -13,6 +13,16 @@ export const perFile = (t: string) =>
     .slice(0, 60)
     .replace(/^-|-$/g, '') || 'foto'
 
+/** Le parole cercate: ognuna si confronta con un testo passato da `norm`. */
+export const parole = (t: string) => norm(t).split(/\s+/).filter(Boolean)
+
+/** Senza doppioni e in ordine alfabetico, con le accentate e le minuscole al loro posto. */
+export const inOrdine = (l: string[]) => [...new Set(l)].sort((a, b) => a.localeCompare(b, 'it'))
+
+export const numero = (n: number) => n.toLocaleString('it-IT')
+/** "1 volume", "3 volumi" */
+export const quanti = (n: number, uno: string, tanti: string) => `${numero(n)} ${n === 1 ? uno : tanti}`
+
 /** AAAA-MM-GG nel fuso del dispositivo. */
 export const giorno = (t: number | Date = Date.now()) => new Date(t).toLocaleDateString('sv')
 export const oggi = () => giorno()

@@ -1,7 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { daElenco, daTesto, inTesto, alNumero, conGiorno, maiuscola, perFile } from '../../src/domain/testi'
+import {
+  daElenco,
+  daTesto,
+  inOrdine,
+  inTesto,
+  quanti,
+  alNumero,
+  conGiorno,
+  maiuscola,
+  perFile,
+} from '../../src/domain/testi'
 
 describe('testi', () => {
+  it('scrive quanti sono', () => {
+    expect([0, 1, 2, 12345].map((n) => quanti(n, 'volume', 'volumi'))).toEqual([
+      '0 volumi',
+      '1 volume',
+      '2 volumi',
+      '12.345 volumi',
+    ])
+  })
+  it('mette in ordine senza doppioni, con minuscole e accentate al loro posto', () => {
+    expect(inOrdine(['Zeta', 'beta', 'Étoile', 'Alfa', 'Zeta'])).toEqual(['Alfa', 'beta', 'Étoile', 'Zeta'])
+  })
   it('legge e scrive gli intervalli', () => {
     expect([...daTesto('1 - 3, 7')!]).toEqual([1, 2, 3, 7])
     expect(daTesto('')!.size).toBe(0)

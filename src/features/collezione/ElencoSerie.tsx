@@ -1,18 +1,17 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useVoci } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
 import { Fascetta } from './Fascetta'
-import { ALTRI_FILTRI, filtra, ordina, ORDINI, STATI, parole, trovataPer } from '../../domain/ricerca'
+import { ALTRI_FILTRI, filtra, ordina, ORDINI, STATI, trovataPer } from '../../domain/ricerca'
 import { copie } from '../../domain/serie'
-import { senzaTipo, tipoDi, type Tipo } from '../../domain/tipoSerie'
-import { ordineSalvato } from '../../services/dispositivo'
+import { parole, quanti } from '../../domain/testi'
+import { senzaTipo, type Tipo } from '../../domain/tipoSerie'
 import { ModuloSerie } from '../serie/ModuloSerie'
 import { BarraFiltri } from './BarraFiltri'
 import { Conteggio } from './Conteggio'
 import { Nessuna } from './Nessuna'
 import stile from './PaginaCollezione.module.css'
-import { leggiOrdine, useRicerca } from './useRicerca'
+import { useOrdine, useRicerca } from './useRicerca'
 import { Vuota } from './Vuota'
 
 interface Props {
@@ -24,10 +23,9 @@ interface Props {
 
 /** Le serie di una collezione, manga o light novel. */
 export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
-  const tutte = useVoci().filter(([, s]) => tipoDi(s) === tipo)
+  const tutte = useVoci(tipo)
   const { filtri, imposta, togli, azzera } = useRicerca()
-  const [ordine, setOrdine] = useState(leggiOrdine)
-  const vai = useNavigate()
+  const [ordine, setOrdine] = useOrdine()
   const voci = ordina(filtra(tutte, filtri), ordine)
   const volumi = voci.reduce((a, [, s]) => a + copie(s), 0)
   const p = parole(filtri.cerca)
@@ -37,21 +35,9 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
     <>
       {tutte.length > 0 && (
         <>
-          <BarraFiltri
-            serie={tutte}
-            filtri={filtri}
-            imposta={imposta}
-            ordine={ordine}
-            setOrdine={(o) => {
-              setOrdine(o)
-              ordineSalvato.set(o)
-            }}
-          />
+          <BarraFiltri serie={tutte} filtri={filtri} imposta={imposta} ordine={ordine} setOrdine={setOrdine} />
           <Conteggio
-            testo={
-              `${voci.length} serie` +
-              (volumi > 0 ? ` · ${volumi.toLocaleString('it-IT')} ${volumi === 1 ? 'volume' : 'volumi'}` : '')
-            }
+            testo={`${voci.length} serie` + (volumi > 0 ? ` · ${quanti(volumi, 'volume', 'volumi')}` : '')}
             filtri={[genere, target].filter(Boolean)}
             altri={altri.map((k) => ALTRI_FILTRI[k].breve)}
             ordine={ORDINI[ordine].nome}
@@ -109,7 +95,6 @@ export function ElencoSerie({ tipo, nuova, chiudiNuova }: Props) {
           titoloProposto={voci.length ? '' : filtri.cerca.trim()}
           tipoProposto={tipo}
           chiudi={chiudiNuova}
-          suCreata={(id) => vai('/serie/' + id)}
         />
       )}
     </>

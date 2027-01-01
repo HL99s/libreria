@@ -1,4 +1,4 @@
-.griglia { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
 .volume {
   position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; border-radius: 5px;
   border: 1.5px solid var(--linea); background: var(--piano); color: var(--tenue); font-size: 17px; font-weight: 600;
@@ -16,7 +16,7 @@
 .voglio { right: auto; left: 4px; }
 /* gli extra stanno accanto alle edizioni speciali; sul telefono non c'è spazio e vanno sotto */
 .elenchi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: 32px; }
-.elenchi dl, .elenchi ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.elenchi dl, .elenchi ul { display: grid; gap: 4px; }
 .elenchi li { overflow-wrap: anywhere; }
 /* una per edizione, viola, e una per extra, blu: con le virgole non si notava che sono più di una */
 .elenchi .etichette { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -31,8 +31,8 @@
 .elenchi dl { gap: 10px; }
 .elenchi dl div { align-items: baseline; display: grid; grid-template-columns: 32px 1fr; }
 .elenchi dt { font-weight: 700; color: var(--speciale-testo); font-variant-numeric: tabular-nums; }
-.elenchi dd { margin: 0; overflow-wrap: anywhere; }
-.legenda { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--tenue); }
+.elenchi dd { overflow-wrap: anywhere; }
+.legenda { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--tenue); }
 .legenda li { display: flex; align-items: center; gap: 7px; }
 .legenda .volume { width: 18px; height: 20px; border-radius: 3px; }
 @media (hover: hover) { button.volume:not([data-ho]):hover { border-color: var(--mantine-color-verde-6); color: var(--verde-testo); } }

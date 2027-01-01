@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import { Button, Group, Text, Title } from '@mantine/core'
-import { Link, useParams } from 'react-router'
-import { ultimaCollezione, useSerie } from '../../shared/collezione'
+import { Group, Text, Title } from '@mantine/core'
+import { useParams } from 'react-router'
+import { useSerie } from '../../shared/collezione'
 import { BarraPagina } from '../../shared/BarraPagina'
 import { Copertina } from '../../shared/Copertina'
 import { Elimina } from '../../shared/Elimina'
 import { useTorna } from '../../shared/indietro'
 import { Ingrandibile } from '../../shared/Ingrandibile'
+import { NonTrovata } from '../../shared/NonTrovata'
 import { COLLEZIONI } from '../../domain/collezioni'
 import { copie, etichette } from '../../domain/serie'
 import { alNumero, conGiorno } from '../../domain/testi'
 import type { Serie } from '../../domain/tipi'
 import { senzaTipo, tipoDi } from '../../domain/tipoSerie'
-import { useDeposito } from '../../services/deposito'
 import { AggiungiVolume } from './AggiungiVolume'
 import { eliminaSerie } from './azioni'
 import { GrigliaVolumi } from './GrigliaVolumi'
@@ -36,7 +36,6 @@ function contenuto(s: Serie) {
 export function PaginaSerie() {
   const { id = '' } = useParams()
   const s = useSerie(id)
-  const collezione = useDeposito(ultimaCollezione)
   const [modifica, setModifica] = useState(false)
   const [volume, setVolume] = useState<number | null>(null)
   /** Finestra per aggiungere: `true` = un volume da scegliere o un extra, un numero = un'altra edizione di quel volume. */
@@ -45,15 +44,7 @@ export function PaginaSerie() {
   const [etichetta, setEtichetta] = useState<{ n: number | ''; nome: string } | null>(null)
   const indietro = useTorna(s ? COLLEZIONI[tipoDi(s)].a : '/')
 
-  if (!s)
-    return (
-      <>
-        <Title order={1}>Serie non trovata</Title>
-        <Button component={Link} to={collezione} mt="md">
-          Vai alla collezione
-        </Button>
-      </>
-    )
+  if (!s) return <NonTrovata titolo="Serie non trovata" />
 
   return (
     <>

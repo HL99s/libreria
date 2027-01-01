@@ -5,22 +5,25 @@ import { Copertina } from '../../shared/Copertina'
 import { cronologia, type Gruppo, type Quanti } from '../../domain/cronologia'
 import { COLLEZIONI } from '../../domain/collezioni'
 import type { VoceOggetto } from '../../domain/oggetti'
-import { inTesto, maiuscola } from '../../domain/testi'
+import { inTesto, maiuscola, quanti } from '../../domain/testi'
 import stile from './PaginaCronologia.module.css'
 
-const volumi = (n: number) => `${n.toLocaleString('it-IT')} ${n === 1 ? 'volume' : 'volumi'}`
 const scrivi = (giorno: string, come: Intl.DateTimeFormatOptions) =>
   new Date(giorno + 'T12:00').toLocaleDateString('it-IT', come)
 
-const quanti = ({ copie, oggetti }: Quanti) =>
-  [copie && volumi(copie), oggetti.funko && `${oggetti.funko} Funko Pop`, oggetti.lego && `${oggetti.lego} LEGO`]
+const inTutto = ({ copie, oggetti }: Quanti) =>
+  [
+    copie && quanti(copie, 'volume', 'volumi'),
+    oggetti.funko && `${oggetti.funko} Funko Pop`,
+    oggetti.lego && `${oggetti.lego} LEGO`,
+  ]
     .filter(Boolean)
     .join(' · ')
 
 /** I volumi posseduti in ordine di arrivo, dal più recente. */
 export function PaginaCronologia() {
   const { mesi, iniziali } = cronologia(useVoci(), useOggetti())
-  const inizio = quanti(iniziali)
+  const inizio = inTutto(iniziali)
   return (
     <div className={stile.pagina}>
       <Title order={1}>Cronologia</Title>
@@ -33,7 +36,7 @@ export function PaginaCronologia() {
             <Title order={2} size="h4" id={mese}>
               {maiuscola(scrivi(mese + '-01', { month: 'long', year: 'numeric' }))}
             </Title>
-            <span>{quanti(somma)}</span>
+            <span>{inTutto(somma)}</span>
           </div>
           {giorni.map(({ giorno, serie, oggetti }) => (
             <div key={giorno} className={stile.giorno}>

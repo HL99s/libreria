@@ -1,5 +1,5 @@
 import { attive, completa, copie, daComprare, dividi, haSpeciali, seguita } from './serie'
-import { norm } from './testi'
+import { norm, parole } from './testi'
 import { MAPPE, type Serie, type Voce } from './tipi'
 
 /** Situazione delle serie da mostrare: una scelta sola. */
@@ -44,7 +44,6 @@ export function ordina(l: Voce[], ordine: Ordine): Voce[] {
   return f ? l.toSorted((a, b) => f(a[1], b[1])) : l
 }
 
-export const parole = (t: string) => norm(t).split(/\s+/).filter(Boolean)
 const scheda = (s: Serie) => [s.titolo, s.altri || '', s.editore || '', s.target || '', ...(s.generi || [])]
 
 /** Ogni parola deve trovarsi nei titoli, nell'editore, nel target, nei generi o nelle edizioni, possedute o da comprare. */

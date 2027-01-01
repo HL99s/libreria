@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Anchor, Button, PasswordInput, Stack, Text } from '@mantine/core'
 import { inDemo } from '../demo/barriera'
 import { inBreve } from '../domain/riepilogo'
@@ -8,6 +8,7 @@ import { controllaChiave } from '../services/github'
 import { sincronizza } from '../services/sincronizza'
 import { Conferma } from './Conferma'
 import { Finestra } from './Finestra'
+import { useFermo } from './useFermo'
 
 /** Il modulo di GitHub già compilato: resta da scegliere il repository, che l'indirizzo non può indicare. */
 const CREA = 'https://github.com/settings/personal-access-tokens/new?name=libreria&contents=write&expires_in=366'
@@ -26,11 +27,7 @@ export function ModuloChiave({ fatto, chiudi }: Props) {
   /** La chiave scritta, in attesa della conferma a eliminare la collezione che è solo qui. */
   const [daConfermare, setDaConfermare] = useState<string | null>(null)
   // chiusa la finestra durante il controllo, la chiave non si salva più
-  const aperto = useRef(true)
-  useEffect(() => {
-    aperto.current = true
-    return () => void (aperto.current = false)
-  }, [])
+  const fermo = useFermo()
 
   function invia(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -48,7 +45,7 @@ export function ModuloChiave({ fatto, chiudi }: Props) {
     if (!collegato()) svuota()
     try {
       await controllaChiave(k)
-      if (!aperto.current) return
+      if (fermo().aborted) return
       chiave.set(k)
       fatto()
     } catch (x) {

@@ -59,5 +59,17 @@ export function useRicercaOggetti() {
 }
 
 /** L'ordine invece si ricorda anche alla riapertura. */
-export const leggiOrdine = () => scelta(ORDINI, ordineSalvato.get(), 'titolo') as Ordine
-export const leggiOrdineOggetti = () => scelta(ORDINI_OGGETTI, ordineOggettiSalvato.get(), 'nome') as OrdineOggetti
+function useOrdineDi<K extends string>(voci: Record<K, object>, salvato: typeof ordineSalvato, base: K) {
+  const [ordine, setOrdine] = useState<K>(() => scelta(voci, salvato.get(), base))
+  function cambia(o: K) {
+    setOrdine(o)
+    salvato.set(o)
+  }
+  return [ordine, cambia] as const
+}
+export const useOrdine = () => useOrdineDi<Ordine>(ORDINI, ordineSalvato, 'titolo')
+export const useOrdineOggetti = () => useOrdineDi<OrdineOggetti>(ORDINI_OGGETTI, ordineOggettiSalvato, 'nome')
+
+/** Le voci di un menù. */
+export const opzioni = (voci: Record<string, { nome: string }>) =>
+  Object.entries(voci).map(([value, { nome }]) => ({ value, label: nome }))

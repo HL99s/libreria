@@ -1,50 +1,50 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, FileButton, Group, Stack, Text } from '@mantine/core'
 import { diSerie, type Collezione } from '../domain/collezioni'
+import { maiuscola } from '../domain/testi'
 import { inviaCopertina, riduci, useCopertina } from '../services/copertine'
 import { collegato } from '../services/dispositivo'
 import { Errore } from '../services/github'
 import { Copertina } from './Copertina'
 import stile from './CampoCopertina.module.css'
+import { useFermo } from './useFermo'
 
 /** undefined = invariata, null = tolta, altrimenti l'immagine scelta. */
 type Scelta = { blob: Blob; src: string } | null | undefined
 
 /** La copertina scelta in un modulo, che si invia solo al salvataggio. */
-export function useSceltaCopertina() {
+export function useSceltaCopertina(collezione: Collezione) {
+  const nome = diSerie(collezione) ? 'copertina' : 'foto'
   const [scelta, setScelta] = useState<Scelta>()
   const [guasto, setGuasto] = useState('')
   const [invio, setInvio] = useState(false)
   /** La foto scelta è ancora in lettura: finché dura non si può salvare. */
   const [lettura, setLettura] = useState(false)
   // se durante l'invio la finestra viene chiusa, non si salva più nulla
-  const montata = useRef(true)
-  useEffect(() => {
-    montata.current = true
-    return () => void (montata.current = false)
-  }, [])
+  const fermo = useFermo()
 
   /** Il nome del file nuovo, `null` se è stata tolta, `undefined` se è invariata; `false` = non salvare. */
-  async function invia(collezione: Collezione, titolo: string): Promise<string | null | undefined | false> {
+  async function invia(titolo: string): Promise<string | null | undefined | false> {
     if (!scelta) return scelta
     setInvio(true)
     setGuasto('')
-    let nome: string | false = false
+    let file: string | false = false
     try {
-      nome = await inviaCopertina(collezione, titolo, scelta.blob)
+      file = await inviaCopertina(collezione, titolo, scelta.blob)
     } catch (x) {
-      const [Nome, nuova] = diSerie(collezione) ? ['Copertina', 'copertina'] : ['Foto', 'foto']
       setGuasto(
-        (x instanceof Errore ? x.message : `${Nome} non inviata`) +
-          `. Riprova, oppure rinuncia alla ${nuova} nuova e salva il resto.`,
+        (x instanceof Errore ? x.message : `${maiuscola(nome)} non inviata`) +
+          `. Riprova, oppure rinuncia alla ${nome} nuova e salva il resto.`,
       )
     }
-    if (!montata.current) return false
+    if (fermo().aborted) return false
     setInvio(false)
-    return nome
+    return file
   }
 
   return {
+    /** Come si chiama in questa collezione. */
+    nome,
     scelta,
     scegli: (s: Scelta) => {
       setScelta(s)
@@ -65,13 +65,11 @@ interface Props {
   file?: string
   /** È quella dell'edizione originale, da sostituire. */
   originale?: boolean
-  /** Come si chiama: "copertina" o "foto". */
-  nome?: 'copertina' | 'foto'
   copertina: ReturnType<typeof useSceltaCopertina>
 }
 
-export function CampoCopertina({ titolo, file, originale, nome = 'copertina', copertina }: Props) {
-  const { scelta, scegli, lettura, setLettura } = copertina
+export function CampoCopertina({ titolo, file, originale, copertina }: Props) {
+  const { nome, scelta, scegli, lettura, setLettura } = copertina
   const [errore, setErrore] = useState('')
   // così si può scegliere di nuovo lo stesso file
   const azzera = useRef<() => void>(null)
@@ -93,7 +91,7 @@ export function CampoCopertina({ titolo, file, originale, nome = 'copertina', co
   }
 
   return (
-    <div className={stile.campo} role="group" aria-label={nome === 'foto' ? 'Foto' : 'Copertina'}>
+    <div className={stile.campo} role="group" aria-label={maiuscola(nome)}>
       <Copertina titolo={titolo || '?'} src={src} quadrata={nome === 'foto'} />
       <Stack gap="xs" align="flex-start">
         {collegato() ? (

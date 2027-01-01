@@ -43,7 +43,8 @@
 html { color-scheme: light dark; }
 /* solo nell'app installata: si scorre ma non si ingrandisce con due dita. Nel browser lo zoom resta. Vedi anche zoom.ts */
 @media (display-mode: standalone) { html { touch-action: pan-x pan-y; } }
-body, p { margin: 0; }
+body, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
 body { background: var(--fondo); color: var(--inchiostro); -webkit-text-size-adjust: 100%; }
 /* nell'app installata iOS scrive ora e batteria in bianco sopra la pagina: qui sotto serve sempre uno sfondo scuro */
 body::before { content: ''; position: fixed; z-index: 1000; inset: 0 0 auto; height: var(--alto); background: #14171c; }
