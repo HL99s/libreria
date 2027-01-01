@@ -409,3 +409,26 @@ test("senza GitHub avvisa che Safari elimina la collezione, tranne che nell'app 
     await expect(avviso).toHaveCount(si ? 1 : 0)
   }
 })
+
+test('la pagina ha la Content-Security-Policy, che ferma script e richieste estranei', async ({ browser }) => {
+  // a parte: nelle altre prove un blocco è un errore
+  const page = await browser.newPage()
+  await page.goto('/')
+  const esito = await page.evaluate(async () => {
+    const s = document.createElement('script')
+    s.textContent = 'window.entrato = true'
+    document.head.append(s)
+    const richiesta = await fetch('https://example.com/', { mode: 'no-cors' }).then(
+      () => 'partita',
+      () => 'fermata',
+    )
+    const regole = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')
+    return { entrato: 'entrato' in window, richiesta, regole }
+  })
+  expect(esito).toEqual({
+    entrato: false,
+    richiesta: 'fermata',
+    regole: expect.stringContaining("connect-src 'self' https://api.github.com;"),
+  })
+  await page.close()
+})

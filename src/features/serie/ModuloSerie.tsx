@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Chip, Group, Input, NativeSelect, TextInput } from '@mantine/core'
 import { useNavigate } from 'react-router'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
-import { tornaAlCampo } from '../../shared/campo'
+import { tornaAlCampo, ULTIMO_GIORNO } from '../../shared/campo'
 import { useVoci } from '../../shared/collezione'
 import { SENZA_SPOSTARE } from '../../shared/Finestra'
 import { Modulo } from '../../shared/Modulo'
@@ -138,7 +138,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
           maxLength={200}
           {...testo('altri')}
         />
-        <TextInput label="Nella collezione dal" type="date" {...testo('aggiunta')} />
+        <TextInput label="Nella collezione dal" type="date" max={ULTIMO_GIORNO} {...testo('aggiunta')} />
       </div>
     </Modulo>
   )

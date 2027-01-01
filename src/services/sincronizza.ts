@@ -98,7 +98,8 @@ async function scambia() {
     const mio = testo(uniti)
     if (mio !== prima) salva(uniti)
     // dopo `salva`: se l'app si chiudesse a metà, i dati vecchi sembrerebbero cambiati qui
-    base.set(suGitHub)
+    // nessun file: può essere la chiave che non vede più il repository, e senza `base` si perderebbe chi ha cambiato cosa
+    if (remoti.some((r) => r.archivio)) base.set(suGitHub)
     if (await scrivi(daScrivere(uniti, remoti), suGitHub, prova)) {
       base.set(uniti)
       return fatto(mio)

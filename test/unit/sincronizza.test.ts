@@ -156,6 +156,23 @@ describe('sincronizzazione', () => {
     expect(dati.get().serie.a).toEqual(remoto().serie.a)
     expect(dati.get().oggetti!.bardo.note).toBe('Nuova')
   })
+  it("se la chiave perde per un po' il repository, poi restano le modifiche di entrambi", async () => {
+    file = inFile(d({}))
+    const { dati } = await avvia()
+    const { cambia } = await import('../../src/services/modifiche')
+    const { sincronizza, stato } = await import('../../src/services/sincronizza')
+    cambia('a', (s) => ({ ...s, editore: 'Uno', t: 10 }))
+    codice = 404
+    await sincronizza()
+    expect(stato.get()).toContain('La chiave non ha accesso')
+    codice = 0
+    const r = remoto()
+    file = inFile({ ...r, serie: { a: { ...r.serie.a, titolo: 'Altrove', t: 30 } } })
+    sha++
+    await sincronizza()
+    expect(remoto().serie.a).toMatchObject({ titolo: 'Altrove', editore: 'Uno' })
+    expect(dati.get()).toEqual(remoto())
+  })
   it.each([
     ['dati/manga.json', { versione: 1, serie: { a: { ...serie({}), titolo: null } } }],
     ['dati/novel.json', { versione: 1, serie: { a: { ...serie({}), vol: { 1: 1 } } } }],

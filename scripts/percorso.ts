@@ -19,6 +19,15 @@ export const percorso = (file: string[]): Percorso =>
 const git = (...a: string[]) =>
   execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] })
 
+const antenato = (a: string, b: string) => {
+  try {
+    git('merge-base', '--is-ancestor', a, b)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Il commit online: l'ultimo pubblicato con successo. Un tentativo fallito o annullato non conta. */
 async function online() {
   const chiedi = async (u: string) => {
@@ -40,7 +49,10 @@ async function online() {
 export async function percorsoDiAdesso(): Promise<{ scelta: Percorso; file: string[]; motivo?: string }> {
   try {
     const base = await online()
-    git('merge-base', '--is-ancestor', base, 'HEAD')
+    // un giro vecchio rieseguito su GitHub: pubblicarlo rimetterebbe online, e sui dispositivi, una versione superata
+    if (base !== git('rev-parse', 'HEAD').trim() && antenato('HEAD', base))
+      return { scelta: 'niente', file: [], motivo: "Online c'è già una versione più recente." }
+    if (!antenato(base, 'HEAD')) throw new Error('la versione online non è tra i commit precedenti')
     const file = git('diff', '--name-only', '--no-renames', '-z', base, 'HEAD').split('\0').filter(Boolean)
     return { scelta: percorso(file), file }
   } catch (e) {

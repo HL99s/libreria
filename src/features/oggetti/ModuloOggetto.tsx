@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Input, SegmentedControl, Textarea, TextInput } from '@mantine/core'
 import { useNavigate } from 'react-router'
-import { tornaAlCampo } from '../../shared/campo'
+import { tornaAlCampo, ULTIMO_GIORNO } from '../../shared/campo'
 import { CampoCopertina, useSceltaCopertina } from '../../shared/CampoCopertina'
 import { useOggetti } from '../../shared/collezione'
 import { SENZA_SPOSTARE } from '../../shared/Finestra'
@@ -137,7 +137,13 @@ export function ModuloOggetto({ id, tipo, chiudi }: Props) {
           />
         </Input.Wrapper>
       )}
-      <TextInput label="Data di aggiunta" type="date" disabled={campi.cercato} {...testo('aggiunta')} />
+      <TextInput
+        label="Data di aggiunta"
+        type="date"
+        max={ULTIMO_GIORNO}
+        disabled={campi.cercato}
+        {...testo('aggiunta')}
+      />
       <Textarea label="Note" rows={2} maxLength={500} {...testo('note')} />
     </Modulo>
   )

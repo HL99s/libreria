@@ -27,6 +27,15 @@ function ascolta(f: () => void) {
 export const useCopertina = (nome?: string) =>
   useSyncExternalStore(ascolta, () => (nome ? immagini.get(nome) : undefined))
 
+/** La copia sul dispositivo è una comodità: se manca spazio la foto si vede lo stesso, e la prossima volta si riscarica. */
+async function conserva(nome: string, r: Response) {
+  try {
+    await (await caches.open('copertine')).put(copia(nome), r)
+  } catch {
+    // memoria piena
+  }
+}
+
 /** Dal dispositivo o, se manca, da GitHub; `undefined` se non c'è. */
 export async function leggiCopertina(collezione: Collezione, nome: string) {
   const c = await caches.open('copertine')
@@ -39,7 +48,7 @@ export async function leggiCopertina(collezione: Collezione, nome: string) {
     })
     if (!w.ok) return
     r = comeJpeg(await w.blob())
-    await c.put(copia(nome), r.clone())
+    await conserva(nome, r.clone())
   }
   return new Blob([await r.arrayBuffer()], { type: 'image/jpeg' })
 }
@@ -94,14 +103,20 @@ export async function riduci(file: File): Promise<Blob> {
 export async function inviaCopertina(collezione: Collezione, titolo: string, blob: Blob) {
   const nome = perFile(titolo) + '-' + Date.now().toString(36) + '.jpg'
   const content = inBase64(new Uint8Array(await blob.arrayBuffer()))
-  const r = await chiama(url(collezione, nome), {
-    method: 'PUT',
-    signal: AbortSignal.timeout(60_000),
-    body: JSON.stringify({ message: 'Aggiunge una copertina', content }),
-  })
+  const invia = () =>
+    chiama(url(collezione, nome), {
+      method: 'PUT',
+      signal: AbortSignal.timeout(60_000),
+      body: JSON.stringify({ message: 'Aggiunge una copertina', content }),
+    })
+  let r = await invia()
+  // GitHub rifiuta due scritture insieme: può essere in corso quella dei dati
+  for (let prova = 1; r.status === 409 && prova <= 3; prova++) {
+    await new Promise((f) => setTimeout(f, 500 * prova))
+    r = await invia()
+  }
   if (!r.ok) throw new Errore(`${diSerie(collezione) ? 'Copertina' : 'Foto'} non inviata (${r.status})`)
-  const c = await caches.open('copertine')
-  await c.put(copia(nome), comeJpeg(blob))
+  await conserva(nome, comeJpeg(blob))
   mostra(nome, blob)
   return nome
 }

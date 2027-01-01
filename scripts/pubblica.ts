@@ -20,6 +20,8 @@ function oxlintBloccato() {
 
 if (git('branch --show-current') !== 'main') ferma('Non sei su main: unisci prima il ramo, poi riprova.')
 // i controlli girano sui file così come sono, ma il push invia solo i commit: devono coincidere
+// si invia questo, non ciò che un'altra sessione aggiungesse durante i controlli
+const commit = git('rev-parse HEAD')
 if (git('status --porcelain')) ferma('Ci sono modifiche senza commit. Fai commit, poi riprova.')
 try {
   git('fetch -q origin main')
@@ -46,7 +48,7 @@ try {
   ferma('I controlli non passano: non ho pubblicato nulla.')
 }
 try {
-  esegui('git push origin main')
+  esegui(`git push origin ${commit}:refs/heads/main`)
 } catch {
   ferma('Controlli superati, ma il push non è riuscito.')
 }

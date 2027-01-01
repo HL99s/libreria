@@ -79,7 +79,7 @@
           {
             "patterns": [
               {
-                "group": ["../app/*", "../features/*", "../shared/*"],
+                "regex": "^(\\.\\./)+(app|features|shared)/",
                 "message": "services/ non conosce l'interfaccia."
               }
             ]

@@ -1,4 +1,4 @@
-// Ritorno a una versione precedente della collezione. Usato da scripts/salvataggi.ts, non dall'app.
+// Ritorno a una versione precedente della collezione. Lo usano scripts/salvataggi.ts e importazione.ts.
 import { NOMI_COLLEZIONI, type Archivio, type Collezione } from './collezioni'
 import { eliminaOggetto } from './oggetti'
 import { attive, dividi, dopo, elimina, entrato, regolari } from './serie'

@@ -201,3 +201,8 @@ test('lo sfondo trasparente di una foto diventa bianco', async ({ page }) => {
   })
   expect(Math.min(...angolo)).toBeGreaterThan(250)
 })
+
+test('nelle date non si può scrivere un anno di cinque cifre', async ({ page }) => {
+  const f = await modificaSerie(page, 'alba')
+  await expect(f.getByLabel('Nella collezione dal')).toHaveAttribute('max', '9999-12-31')
+})

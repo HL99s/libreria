@@ -18,6 +18,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { runnerImport } from 'vite'
 import type { Archivio, Collezione } from '../src/domain/collezioni'
+import { cronologiaBuona } from './backup.ts'
 import { daTogliere, GIORNI } from './pulizia.ts'
 
 const DATI = process.env.LIBRERIA_DATI || 'https://github.com/HL99s/libreria-dati.git'
@@ -124,7 +125,8 @@ async function copia() {
     if (existsSync(join(repo, 'copertine')))
       cpSync(join(repo, 'copertine'), join(parziale, 'copertine'), { recursive: true })
     git('bundle', 'create', join(parziale, 'cronologia.bundle'), '--all')
-    git('bundle', 'verify', join(parziale, 'cronologia.bundle'))
+    if (!cronologiaBuona(join(parziale, 'cronologia.bundle'), sha, join(temporanea, 'prova.git')))
+      throw new Ferma('La copia della cronologia è rovinata: non la tengo, e le copie precedenti restano. Riprova.')
     const nome = new Date().toLocaleDateString('sv') + ' ' + sha
     const finale = join(CARTELLA, nome)
     renameSync(parziale, finale)
