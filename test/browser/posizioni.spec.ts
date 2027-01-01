@@ -116,6 +116,7 @@ test("con l'iPhone in orizzontale i quattro numeri del riepilogo stanno in riga"
   await gira(page)
   for (const nome of ['Collezioni', 'Manga']) {
     const dati = page.locator(`dl[aria-label="${nome}"] > div`)
+    await expect(dati.first()).toBeVisible()
     const alti = await dati.evaluateAll((l) => l.slice(-4).map((e) => e.getBoundingClientRect().y))
     expect.soft(new Set(alti).size, nome).toBe(1)
   }
@@ -347,10 +348,9 @@ test('finestre strette: ricerca e filtri in riga da 900px, i cinque numeri del r
   await page.setViewportSize({ width: 1280, height: 800 })
   await vista(page, 'Riepilogo')
   await page.setViewportSize({ width: 1010, height: 800 })
-  const alti = await page
-    .locator('dl[aria-label="Collezioni"] > div')
-    .evaluateAll((l) => l.map((e) => e.getBoundingClientRect().y))
-  expect.soft(alti).toHaveLength(5)
+  const numeri = page.locator('dl[aria-label="Collezioni"] > div')
+  await expect(numeri).toHaveCount(5) // aspetta la pagina: la misura da sola non lo fa
+  const alti = await numeri.evaluateAll((l) => l.map((e) => e.getBoundingClientRect().y))
   expect.soft(new Set(alti).size).toBe(1)
   await nonEsce('1010')
 })

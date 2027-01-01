@@ -181,6 +181,39 @@ test.describe('con una collezione', () => {
     await expect(mese).toBeVisible()
   })
 
+  test('nel riepilogo i Funko hanno i loro numeri, e ogni voce apre ciò che ha contato', async ({ page }) => {
+    await vista(page, 'Riepilogo')
+    const scelta = page.getByRole('radiogroup', { name: 'Quale collezione' })
+    await expect(scelta.getByRole('radio')).toHaveCount(3) // non i LEGO
+    await scelta.getByText('Funko Pop').click()
+    await expect(page.locator('dl[aria-label="Funko Pop"] > div')).toHaveText([
+      'Funko Pop2',
+      'Serie2',
+      'Edizione speciale1',
+      'Funko da comprare1',
+    ])
+    const sezione = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name }) })
+    await expect(sezione('Funko per serie').getByRole('listitem')).toHaveText(['Fiabe1', 'Spazio1'])
+    await expect(sezione('Edizioni speciali').getByRole('listitem')).toHaveText(['Chase1'])
+    expect(await fuoriDiLato(page)).toBeLessThanOrEqual(0)
+    await page.getByRole('link', { name: /^Fiabe/ }).click()
+    await expect(voci(page)).toHaveText([/Bardo/])
+    // tornando indietro la scelta si ritrova
+    await page.goBack()
+    await page.getByRole('link', { name: /^Chase/ }).click()
+    await expect(voci(page)).toHaveText([/Astronauta/])
+  })
+
+  test('con i soli Funko il riepilogo mostra i loro numeri, senza scelta', async ({ page, github }) => {
+    await github.arriva(page, (d) => {
+      for (const s of Object.values(d.serie)) Object.assign(s, { eliminata: true, t: Date.now() })
+    })
+    await vista(page, 'Riepilogo')
+    await expect(page.getByRole('radiogroup', { name: 'Quale collezione' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 2, name: 'Funko Pop', exact: true })).toBeVisible()
+    await expect(page.locator('dl[aria-label="Funko Pop"] > div').first()).toHaveText('Funko Pop2')
+  })
+
   test('un doppione si può correggere', async ({ page, github }) => {
     await github.arriva(page, (d) => (d.oggetti!.bardo2 = { ...d.oggetti!.bardo, t: Date.now() }))
     await page.goto('/#/oggetto/bardo2')

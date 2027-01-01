@@ -686,7 +686,7 @@ test('riepilogo', async ({ page }) => {
   await expect(schede(page)).toHaveText([/Alba/])
   await page.goBack()
   // la scelta tra manga e light novel si ritrova tornando indietro
-  await page.getByRole('radiogroup', { name: 'Quali serie' }).getByText('Light novel').click()
+  await page.getByRole('radiogroup', { name: 'Quale collezione' }).getByText('Light novel').click()
   await expect(totali.locator('> div').first()).toHaveText('Serie1')
   await sezione('Serie con più volumi').getByRole('link', { name: 'Cometa' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Cometa' })).toBeVisible()
@@ -774,7 +774,7 @@ test('manga e novel con lo stesso nome si distinguono', async ({ page, github })
   await vista(page, 'Riepilogo')
   const top = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Serie con più volumi' }) })
   await expect(top.getByRole('link', { name: /Cometa/ })).toHaveAttribute('href', '#/serie/cometa2')
-  await page.getByRole('radiogroup', { name: 'Quali serie' }).getByText('Light novel').click()
+  await page.getByRole('radiogroup', { name: 'Quale collezione' }).getByText('Light novel').click()
   await expect(top.getByRole('link', { name: /Cometa/ })).toHaveAttribute('href', '#/serie/cometa')
   await github.arriva(page, (d) => {
     d.serie.cometa.vol[5] = [1, Date.UTC(2027, 1, 10, 12)]

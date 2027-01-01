@@ -1,8 +1,8 @@
-import { elencoOggetti } from './oggetti'
+import { elencoOggetti, posseduto } from './oggetti'
 import { attive, completa, copie, daComprare, dividi, elenco, extraContati, possedute } from './serie'
-import { norm } from './testi'
+import { daElenco, norm } from './testi'
 import { senzaTipo } from './tipoSerie'
-import type { Dati, Serie, Voce } from './tipi'
+import type { Dati, Oggetto, Serie, Voce } from './tipi'
 
 const ALTRE = 'Altre'
 const EXTRA = 'Extra'
@@ -64,5 +64,23 @@ export function riepilogo(voci: Voce[]) {
       .filter((x) => x.copie)
       .sort((a, b) => b.copie - a.copie)
       .slice(0, 5),
+  }
+}
+
+/** I Funko Pop, contati in vari modi. Solo `comprare` guarda quelli che non si hanno: l'elenco non li mostra. */
+export function riepilogoFunko(l: Oggetto[]) {
+  const miei = l.filter(posseduto)
+  const nomi = new Map<string, string>()
+  /** Lo stesso nome per chi differisce solo per maiuscole o accenti: aprendolo, la ricerca li trova insieme. */
+  const unico = (e: string) => nomi.get(norm(e)) ?? (nomi.set(norm(e), e), e)
+  const gruppi = conta(miei.flatMap((o) => o.gruppo || [])).sort(perNome)
+  return {
+    pezzi: miei.length,
+    serie: gruppi.length,
+    speciali: miei.filter((o) => o.edizione).length,
+    comprare: l.length - miei.length,
+    gruppi,
+    /** "Special Edition, Glow in the Dark" conta in tutte e due: la somma può superare `speciali`. */
+    edizioni: conta(miei.flatMap((o) => daElenco(o.edizione || '').map(unico))).sort(perNome),
   }
 }

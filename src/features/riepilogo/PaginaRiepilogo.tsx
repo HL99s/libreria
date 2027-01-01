@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { SegmentedControl, Title } from '@mantine/core'
 import { Link, useSearchParams } from 'react-router'
 import { useOggetti, useVoci } from '../../shared/collezione'
-import { COLLEZIONI } from '../../domain/collezioni'
+import { COLLEZIONI, diSerie } from '../../domain/collezioni'
 import { posseduto } from '../../domain/oggetti'
-import { riepilogo, type Riga as Conto } from '../../domain/riepilogo'
+import { riepilogo, riepilogoFunko, type Riga as Conto } from '../../domain/riepilogo'
 import { copie } from '../../domain/serie'
 import { numero } from '../../domain/testi'
 import { TIPI, tipoDi, type Tipo } from '../../domain/tipoSerie'
@@ -19,10 +19,12 @@ export function PaginaRiepilogo() {
   const di = (t: Tipo) => serie.filter(([, s]) => tipoDi(s) === t)
   const volumi = (t: Tipo) => di(t).reduce((a, [, s]) => a + copie(s), 0)
   const pezzi = (t: TipoOggetto) => oggetti.filter((o) => o.tipo === t && posseduto(o)).length
-  const presenti = TIPI.filter((t) => di(t).length)
-  // manga e light novel stanno in due elenchi: contati insieme, il numero non sarebbe quello che si apre
+  const conSerie = TIPI.filter((t) => di(t).length)
+  // ogni collezione ha il suo elenco: contate insieme, il numero non sarebbe quello che si apre
+  const presenti = [...conSerie, ...(pezzi('funko') ? (['funko'] as const) : [])]
   const tipo = presenti.find((t) => t === indirizzo.get('di')) ?? presenti[0]
-  const r = tipo && riepilogo(di(tipo))
+  const r = tipo && diSerie(tipo) && riepilogo(di(tipo))
+  const f = tipo === 'funko' && riepilogoFunko(oggetti.filter((o) => o.tipo === 'funko'))
   const elenco = (filtri = {}) => `${COLLEZIONI[tipo].a}?${new URLSearchParams(filtri)}`
   return (
     <>
@@ -31,7 +33,7 @@ export function PaginaRiepilogo() {
       </Title>
       <dl className={stile.dati} aria-label="Collezioni">
         {/* con un tipo solo ripeterebbe il numero accanto */}
-        {presenti.length > 1 && (
+        {conSerie.length > 1 && (
           <Dato
             className={stile.tutti}
             n={volumi('manga') + volumi('novel')}
@@ -44,21 +46,22 @@ export function PaginaRiepilogo() {
         <Dato a={COLLEZIONI.funko.a} n={pezzi('funko')} testo={COLLEZIONI.funko.nome} />
         <Dato a={COLLEZIONI.lego.a} n={pezzi('lego')} testo="Set LEGO" />
       </dl>
+      {tipo &&
+        (presenti.length > 1 ? (
+          <SegmentedControl
+            className={stile.scelta}
+            aria-label="Quale collezione"
+            value={tipo}
+            onChange={(v) => setIndirizzo({ di: v }, { replace: true, preventScrollReset: true })}
+            data={presenti.map((value) => ({ value, label: COLLEZIONI[value].nome }))}
+          />
+        ) : (
+          <Title order={2} size="h3" mt="xl" mb="sm">
+            {COLLEZIONI[tipo].nome}
+          </Title>
+        ))}
       {r && (
         <>
-          {presenti.length > 1 ? (
-            <SegmentedControl
-              className={stile.scelta}
-              aria-label="Quali serie"
-              value={tipo}
-              onChange={(v) => setIndirizzo({ di: v }, { replace: true, preventScrollReset: true })}
-              data={TIPI.map((value) => ({ value, label: COLLEZIONI[value].nome }))}
-            />
-          ) : (
-            <Title order={2} size="h3" mt="xl" mb="sm">
-              {COLLEZIONI[tipo].nome}
-            </Title>
-          )}
           <dl className={stile.dati} aria-label={COLLEZIONI[tipo].nome}>
             <Dato a={elenco()} n={r.serie} testo="Serie" />
             <Dato n={r.volumi} testo="Volumi diversi" uno="Volume" />
@@ -74,6 +77,20 @@ export function PaginaRiepilogo() {
             <Barre titolo="Serie per target" righe={righe(r.target, (target) => elenco({ target }))} />
             <Barre titolo="Serie per genere" righe={righe(r.generi, (genere) => elenco({ genere }))} />
             <Barre titolo="Serie per editore" righe={righe(r.editori, (cerca) => elenco({ cerca }))} />
+          </div>
+        </>
+      )}
+      {f && (
+        <>
+          <dl className={stile.dati} aria-label={COLLEZIONI.funko.nome}>
+            <Dato a={elenco()} n={f.pezzi} testo="Funko Pop" />
+            <Dato n={f.serie} testo="Serie" />
+            <Dato n={f.speciali} testo="Edizioni speciali" uno="Edizione speciale" />
+            <Dato a="/comprare" n={f.comprare} testo="Funko da comprare" />
+          </dl>
+          <div className={stile.sezioni}>
+            <Barre titolo="Funko per serie" righe={righe(f.gruppi, (gruppo) => elenco({ gruppo }))} />
+            <Barre titolo="Edizioni speciali" righe={righe(f.edizioni, (cerca) => elenco({ cerca }))} />
           </div>
         </>
       )}

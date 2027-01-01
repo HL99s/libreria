@@ -127,9 +127,11 @@ test("nel Riepilogo scegliendo la collezione il selettore resta dov'è", async (
   const novel = page.getByText('Light novel', { exact: true }).last()
   await novel.evaluate((e) => scrollTo(0, e.getBoundingClientRect().y + scrollY - 40))
   const prima = await posto(novel)
-  await novel.click()
-  await expect(page.getByRole('radio', { name: 'Light novel' })).toBeChecked()
-  expect(await posto(novel)).toEqual(prima)
+  for (const nome of ['Light novel', 'Funko Pop']) {
+    await page.getByRole('radiogroup', { name: 'Quale collezione' }).getByText(nome).click()
+    await expect(page.getByRole('radio', { name: nome })).toBeChecked()
+    expect(await posto(novel), nome).toEqual(prima)
+  }
 })
 
 test('nei moduli foto ed errori non spostano campi e pulsanti', async ({ page, github }) => {

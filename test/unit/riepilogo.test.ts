@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { serie } from './esempi'
-import { inBreve, riepilogo } from '../../src/domain/riepilogo'
-import type { Serie, Voce } from '../../src/domain/tipi'
+import { inBreve, riepilogo, riepilogoFunko } from '../../src/domain/riepilogo'
+import type { Oggetto, Serie, Voce } from '../../src/domain/tipi'
 
 const voci = (...l: Serie[]) => l.map((s, i): Voce => [String(i), s])
 
@@ -44,6 +44,31 @@ describe('riepilogo', () => {
     ])
     // stesso numero della copertina
     expect(r.top).toEqual([{ id: '0', titolo: 'Città', copie: 3 }])
+  })
+})
+
+it('i Funko: quelli da comprare si contano a parte, e due edizioni insieme valgono per tutte e due', () => {
+  const funko = (x: Partial<Oggetto>): Oggetto => ({ tipo: 'funko', nome: 'X', eliminato: false, t: 1, ...x })
+  const r = riepilogoFunko([
+    funko({ gruppo: 'Mare', edizione: 'Special Edition, Glow in the Dark' }),
+    funko({ gruppo: 'Mare', edizione: 'glow in the dark' }),
+    funko({ gruppo: 'Fiabe' }),
+    funko({}),
+    funko({ gruppo: 'Spazio', edizione: 'Chase', cercato: true }),
+  ])
+  expect(r).toEqual({
+    pezzi: 4,
+    serie: 2,
+    speciali: 2,
+    comprare: 1,
+    gruppi: [
+      ['Mare', 2],
+      ['Fiabe', 1],
+    ],
+    edizioni: [
+      ['Glow in the Dark', 2],
+      ['Special Edition', 1],
+    ],
   })
 })
 
