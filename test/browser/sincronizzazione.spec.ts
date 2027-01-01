@@ -27,11 +27,10 @@ test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
 test('una scheda aperta non annulla ciò che arriva da un altro dispositivo', async ({ page, github }) => {
   await apri(page)
   const arriva = async (n: number) => {
-    github.altroDispositivo((d) => {
+    await github.arriva(page, (d) => {
       d.serie.alba.vol[n] = [1, Date.now()]
       d.serie.alba.ed = { ...d.serie.alba.ed, [`1|Limited ${n}`]: [1, Date.now()] }
     })
-    await page.evaluate(() => dispatchEvent(new Event('online')))
     await expect(page.getByText(n === 8 ? 'Hai 6 volumi' : 'Hai 8 volumi')).toBeVisible()
     await sincronizzata(page)
   }

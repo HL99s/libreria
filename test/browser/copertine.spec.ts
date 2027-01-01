@@ -110,12 +110,10 @@ test('il disegno di chi non ha una foto non si ingrandisce', async ({ page }) =>
 })
 
 test('si ingrandiscono anche Funko e LEGO', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     const { bardo, gru } = oggetti()
     d.oggetti = { bardo: { ...bardo, cop: 'bardo-a.jpg' }, gru: { ...gru, cop: 'gru-a.jpg' } }
   })
-  await page.reload()
-  await sincronizzata(page)
   for (const [collezione, nome] of [
     ['Funko Pop', 'Bardo'],
     ['LEGO', 'Gru'],

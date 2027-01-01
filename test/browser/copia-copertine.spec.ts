@@ -18,10 +18,9 @@ test('quelle che non si usano più si tolgono dal dispositivo', async ({ page, g
     })
   await apri(page)
   await expect.poll(sulDispositivo).toEqual(['alba-a.jpg', 'eco-a.jpg'])
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.eco = { ...d.serie.eco, cop: 'eco-b.jpg', t: Date.now() }
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect.poll(sulDispositivo).toEqual(['alba-a.jpg', 'eco-b.jpg'])
   await expect(schede(page).locator('img')).toHaveCount(2)
 })

@@ -58,12 +58,10 @@ test('"Serie completa" resta sotto il dito, attivandola e disattivandola in fond
 })
 
 test('segnando volumi la griglia non si sposta, anche se la frase in alto cambia', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.drago = { ...d.serie.drago, segui: false, vol: volumi(30, 15), ed: { '|Fanbook': [1, T] }, t: Date.now() }
     d.serie.nuova = { ...d.serie.bosco, titolo: 'Nuova', conclusa: false, vol: {}, ed: {}, t: Date.now() }
   })
-  await page.reload()
-  await sincronizzata(page)
   await apriSerie(page, 'drago')
   const uno = page.getByRole('button', { name: /^Volume 1:/ })
   await expect(page.getByText("29 volumi diversi, dall'1 al 30 (manca il 15)")).toBeVisible()
@@ -121,12 +119,10 @@ test('un errore passeggero di GitHub non sposta la pagina, e sparisce da solo', 
 })
 
 test("nel Riepilogo scegliendo la collezione il selettore resta dov'è", async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     for (let i = 0; i < 30; i++)
       d.serie['x' + i] = { ...d.serie.alba, titolo: 'Serie ' + i, editore: 'Editore ' + i, t: Date.now() }
   })
-  await page.reload()
-  await sincronizzata(page)
   await vista(page, 'Riepilogo')
   const novel = page.getByText('Light novel', { exact: true }).last()
   await novel.evaluate((e) => scrollTo(0, e.getBoundingClientRect().y + scrollY - 40))
@@ -138,11 +134,9 @@ test("nel Riepilogo scegliendo la collezione il selettore resta dov'è", async (
 
 test('nei moduli foto ed errori non spostano campi e pulsanti', async ({ page, github }) => {
   github.guastoCopertine = 500
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.oggetti!.bardo = { ...d.oggetti!.bardo, cop: 'bardo-a.jpg', t: Date.now() }
   })
-  await page.reload()
-  await sincronizzata(page)
   await page.goto('/#/oggetto/bardo')
   await page.getByRole('button', { name: 'Modifica' }).click()
   const f = page.getByRole('dialog', { name: /^Modifica/ })

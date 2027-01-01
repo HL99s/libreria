@@ -65,8 +65,7 @@ test('la ricerca non perde lettere scrivendo in fretta', async ({ page }) => {
 })
 
 test('ordine, ricordato alla riapertura', async ({ page, github }) => {
-  github.altroDispositivo((d) => (d.serie.drago = { ...d.serie.drago, aggiunta: '2026-01-01', t: Date.now() }))
-  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await github.arriva(page, (d) => (d.serie.drago = { ...d.serie.drago, aggiunta: '2026-01-01', t: Date.now() }))
   await expect(schede(page).first()).toContainText('Alba')
   await page.getByRole('button', { name: 'Filtri' }).click()
   await page.getByLabel('Ordina').selectOption('Per data di aggiunta')
@@ -78,10 +77,9 @@ test('ordine, ricordato alla riapertura', async ({ page, github }) => {
 test('sulla copertina contano ogni edizione e gli extra, tranne il box', async ({ page, github }) => {
   await cerca(page, 'eco')
   await expect(schede(page)).toHaveText([/3 volumi.*Eco/])
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.eco.ed!['|Fanbook'] = [1, Date.now()]
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(schede(page)).toHaveText([/4 volumi.*Eco/])
   // dentro si legge lo stesso numero, con la spiegazione
   const volumi = page.getByRole('region', { name: 'Hai 4 volumi (di cui 2 edizioni speciali e 1 extra)', exact: true })
@@ -143,10 +141,9 @@ test('edizioni di un volume', async ({ page, github }) => {
 })
 
 test('regular, speciale ed entrambe si distinguono senza aprire il volume', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.bosco.ed!['2|Limited'] = [1, Date.now()]
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await apriSerie(page, 'bosco')
   const sfondo = (nome: string) =>
     page.getByRole('button', { name: nome, exact: true }).evaluate((e) => {
@@ -384,12 +381,11 @@ test('da comprare: il volume resta al suo posto e un doppio tocco vale uno', asy
 })
 
 test('da comprare: segnandone uno più avanti non compaiono i saltati sotto il dito', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.drago.cerca = { '9|Regular': [1, Date.now()], '9|Limited': [1, Date.now()] }
     d.serie.drago.editore = 'Editore Tre'
     d.serie.drago.t = Date.now()
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await vista(page, 'Da comprare')
   const drago = page.getByRole('listitem').filter({ hasText: 'Drago' })
   await expect(drago).toContainText('Editore Tre')
@@ -483,8 +479,7 @@ test("una ricerca senza risultati dice se la serie è nascosta dai filtri o in u
 })
 
 test("un'edizione solo da comprare non sembra posseduta", async ({ page, github }) => {
-  github.altroDispositivo((d) => (d.serie.alba.cerca = { '5|Deluxe': [1, Date.now()] }))
-  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await github.arriva(page, (d) => (d.serie.alba.cerca = { '5|Deluxe': [1, Date.now()] }))
   await cerca(page, 'deluxe')
   await expect(schede(page)).toHaveText([/Alba.*Da comprare: 5 Deluxe/])
   await expect(schede(page)).not.toContainText('Trovata per')
@@ -579,11 +574,10 @@ test('segnare completa chiede conferma se ci sono volumi saltati', async ({ page
 })
 
 test('le frasi si accordano con quanti volumi ed extra ci sono', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     const segna = (...n: number[]) => Object.fromEntries(n.map((x) => [x, [1, Date.now()] as [1, number]]))
     Object.assign(d.serie.alba, { vol: segna(1, 2, 3, 4, 5, 6, 7, 9), aggiunta: '2024-03-08', t: Date.now() })
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await apriSerie(page, 'alba')
   await expect(page.getByText("Nella collezione dall'8 marzo 2024")).toBeVisible()
   await page.getByRole('switch', { name: 'Serie completa' }).click()
@@ -595,8 +589,7 @@ test('le frasi si accordano con quanti volumi ed extra ci sono', async ({ page, 
 })
 
 test('una serie doppia si può correggere', async ({ page, github }) => {
-  github.altroDispositivo((d) => (d.serie.bosco2 = { ...d.serie.bosco, t: Date.now() }))
-  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await github.arriva(page, (d) => (d.serie.bosco2 = { ...d.serie.bosco, t: Date.now() }))
   await page.goto('/#/serie/bosco2')
   await page.getByRole('button', { name: 'Modifica' }).click()
   const f = page.getByRole('dialog', { name: 'Modifica serie' })
@@ -697,7 +690,7 @@ test('riepilogo', async ({ page }) => {
 })
 
 test('cronologia dei volumi aggiunti', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     const il = (g: number) => new Date(2027, 1, g, 12).getTime()
     d.serie.alba.vol[5] = [1, il(3)]
     d.serie.alba.vol[6] = [1, il(3) + 1]
@@ -705,7 +698,6 @@ test('cronologia dei volumi aggiunti', async ({ page, github }) => {
     d.serie.bosco.vol[4] = [1, il(9)]
     d.serie.drago.vol[2] = [1, new Date(2027, 0, 31, 12).getTime()]
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await vista(page, 'Cronologia')
   await expect(page.getByRole('heading', { level: 1, name: 'Cronologia' })).toBeVisible()
   const mese = (name: string) => page.getByRole('region', { name })
@@ -728,11 +720,10 @@ test('cronologia dei volumi aggiunti', async ({ page, github }) => {
 })
 
 test('un volume da comprare in edizione speciale si segna in quella edizione', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     const t = Date.now()
     d.serie.drago.cerca = { '3|Variant': [1, t], '4|Variant': [1, t], '4|Box': [1, t] }
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await apriSerie(page, 'drago variant')
   await page.getByRole('button', { name: 'Volume 3: manca, da comprare' }).click()
   await page.getByRole('button', { name: 'Segna come comprato: Variant' }).click()
@@ -761,12 +752,11 @@ test('un clic fuori non chiude la finestra e non perde ciò che si è scritto', 
 })
 
 test('manga e novel con lo stesso nome si distinguono', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.cometa2 = { ...d.serie.cometa, titolo: 'Cometa', cerca: { '2|Regular': [1, 1] } }
     d.serie.cometa.cerca = { '2|Regular': [1, 1] }
     d.serie.cometa.vol = { 1: [1, 1], 3: [1, 1], 4: [1, 1] } // abbastanza per stare tra le serie con più volumi
   })
-  await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(schede(page)).toHaveCount(5)
   await vista(page, 'Da comprare')
   for (const [elenco, id] of [
@@ -878,11 +868,9 @@ test('filtri attivi e ordine si leggono sotto la ricerca, che si svuota con un t
 
 test('i Funko e i LEGO caricati insieme stanno nella collezione iniziale', async ({ page, github }) => {
   const pezzo = { nome: 'Molo', aggiunta: '2026-12-28', eliminato: false, t: 1 }
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.oggetti = { a: { ...pezzo, tipo: 'funko' }, b: { ...pezzo, tipo: 'lego' } }
   })
-  await page.reload()
-  await sincronizzata(page)
   await vista(page, 'Cronologia')
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Collezione iniziale'])
   await expect(page.getByRole('region', { name: 'Collezione iniziale' })).toContainText(
@@ -891,12 +879,10 @@ test('i Funko e i LEGO caricati insieme stanno nella collezione iniziale', async
 })
 
 test('scorrendo la cronologia il mese resta in vista', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     for (let n = 1; n <= 20; n++)
       d.serie['x' + n] = { ...d.serie.bosco, titolo: 'Serie ' + n, vol: { 1: [1, Date.UTC(2027, 1, 1 + n)] }, ed: {} }
   })
-  await page.reload()
-  await sincronizzata(page)
   await vista(page, 'Cronologia')
   const mese = page.getByRole('heading', { name: 'Febbraio 2027' })
   await expect(mese).toBeVisible()

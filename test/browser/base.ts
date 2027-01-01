@@ -117,6 +117,12 @@ export class GitHubFinto {
     f(d)
     this.dati = d
   }
+  /** Una modifica da un altro dispositivo, che la pagina riceve subito. */
+  async arriva(page: Page, f: (d: Dati) => void) {
+    this.altroDispositivo(f)
+    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await sincronizzata(page)
+  }
 
   /** A tutte le pagine, anche quelle aperte dopo: nessuna deve raggiungere il GitHub vero. */
   async collega(contesto: BrowserContext) {

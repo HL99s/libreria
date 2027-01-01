@@ -179,8 +179,7 @@ test.describe('con una collezione', () => {
   })
 
   test('un doppione si può correggere', async ({ page, github }) => {
-    github.altroDispositivo((d) => (d.oggetti!.bardo2 = { ...d.oggetti!.bardo, t: Date.now() }))
-    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await github.arriva(page, (d) => (d.oggetti!.bardo2 = { ...d.oggetti!.bardo, t: Date.now() }))
     await page.goto('/#/oggetto/bardo2')
     await page.getByRole('button', { name: 'Modifica' }).click()
     const f = page.getByRole('dialog', { name: 'Modifica Funko' })
@@ -313,10 +312,9 @@ test.describe('con una collezione', () => {
   })
 
   test('"Annulla" resta intero anche con un nome lungo', async ({ page, github }) => {
-    github.altroDispositivo((d) => {
+    await github.arriva(page, (d) => {
       d.oggetti!.bardo = { ...d.oggetti!.bardo, nome: 'Bardo errante con liuto e mantello da viaggio', t: Date.now() }
     })
-    await page.evaluate(() => dispatchEvent(new Event('online')))
     await collezioneAperta(page, 'Funko Pop')
     await voci(page)
       .getByRole('link', { name: /Bardo errante/ })
@@ -346,10 +344,9 @@ test.describe('con una collezione', () => {
     page,
     github,
   }) => {
-    github.altroDispositivo((d) => {
+    await github.arriva(page, (d) => {
       d.serie.eco.cerca!['3|Limited con cofanetto, cartoline e segnalibro'] = [1, Date.now()]
     })
-    await page.evaluate(() => dispatchEvent(new Event('online')))
     await vista(page, 'Da comprare')
     const lungo = page.getByRole('button', { name: /volume 3 Limited con cofanetto/ })
     await expect(lungo).toBeVisible()

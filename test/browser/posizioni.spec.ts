@@ -35,11 +35,9 @@ test.beforeEach(async ({ page, github }) => {
 test('un doppio tocco su un volume non preme "Annulla", comparso sotto il dito', async ({ page, github }) => {
   test.skip(!telefono(page), 'sul PC il messaggio non sta sopra i volumi')
   // tanti volumi da comprare: riempiono lo schermo, anche dove compare il messaggio
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.drago = { ...d.serie.drago, vol: { 1: [1, T], 90: [1, T] }, t: Date.now() }
   })
-  await page.reload()
-  await sincronizzata(page)
   await vista(page, 'Da comprare')
   const annulla = messaggio(page).getByRole('button', { name: 'Annulla' })
   await page
@@ -158,7 +156,7 @@ test('cronologia: foto e titolo partono insieme, il mese non copre la riga scelt
   page,
   github,
 }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     for (let n = 1; n <= 20; n++)
       d.serie['x' + n] = {
         ...d.serie.bosco,
@@ -167,8 +165,6 @@ test('cronologia: foto e titolo partono insieme, il mese non copre la riga scelt
         ed: { '2|Variant di Natale': [1, T + n], '3|Limited con cofanetto': [1, T + n] },
       }
   })
-  await page.reload()
-  await sincronizzata(page)
   await vista(page, 'Cronologia')
   const riga = page.getByRole('link', { name: /Serie 10 / })
   await expect(riga).toBeVisible()
@@ -236,11 +232,9 @@ test('impostazioni: la copia viene prima del tema, e sul PC i comandi partono da
 
 test('sul telefono le precisazioni vanno a capo intere', async ({ page, github }) => {
   await page.setViewportSize({ width: 390, height: 664 })
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.oggetti!.bardo = { ...d.oggetti!.bardo, numero: '1607', gruppo: 'One Piece', t: Date.now() }
   })
-  await page.reload()
-  await sincronizzata(page)
   const righe = (l: Locator) =>
     l.evaluate((e) => {
       const r = document.createRange()
@@ -387,12 +381,10 @@ test("l'elenco inizia sempre nello stesso punto, con qualunque filtro, ordine, r
 }) => {
   test.slow()
   const lungo = 'Una serie di personaggi con un nome davvero molto lungo, che in una riga non ci sta'
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     d.serie.eco = { ...d.serie.eco, generi: ['Fantascienza'], target: 'Shonen', t: Date.now() }
     d.oggetti!.bardo = { ...d.oggetti!.bardo, gruppo: lungo, t: Date.now() }
   })
-  await page.reload()
-  await sincronizzata(page)
   const casi = [
     ['', 'titolo', 'nome'],
     ['?genere=Fantascienza', 'titolo', 'nome'],
@@ -426,11 +418,9 @@ test("l'elenco inizia sempre nello stesso punto, con qualunque filtro, ordine, r
 })
 
 test('filtrando con la pagina già scorsa, la pagina non torna in alto da sola', async ({ page, github }) => {
-  github.altroDispositivo((d) => {
+  await github.arriva(page, (d) => {
     for (let i = 0; i < 40; i++) d.serie['altra' + i] = { ...d.serie.drago, titolo: 'Altra ' + i, t: Date.now() }
   })
-  await page.reload()
-  await sincronizzata(page)
   await page.evaluate(() => scrollTo(0, 80))
   const y = () => page.evaluate(() => scrollY)
   await page.evaluate(() =>
