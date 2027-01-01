@@ -2,7 +2,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test as base, expect, type Page } from '@playwright/test'
+import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
 import { COLLEZIONI, NOMI_COLLEZIONI, parte } from '../../src/domain/collezioni'
 import { fileDati } from '../../src/domain/esportazione'
 import type { Dati, Mappa, Oggetto, Serie } from '../../src/domain/tipi'
@@ -86,6 +86,8 @@ export class GitHubFinto {
   richieste = 0
   scaricate = 0
   scritture = 0
+  /** Con cosa rispondere a tutto: uno stato, o `rete` per una connessione assente. */
+  guasto: 'rete' | number = 0
   /** Stato con cui rispondere all'invio delle copertine. */
   guastoCopertine = 0
   /** Eseguito una volta sola prima della prossima scrittura: simula un altro dispositivo. */
@@ -116,8 +118,9 @@ export class GitHubFinto {
     this.dati = d
   }
 
-  async collega(page: Page) {
-    await page.route('https://api.github.com/**', async (route) => {
+  /** A tutte le pagine, anche quelle aperte dopo: nessuna deve raggiungere il GitHub vero. */
+  async collega(contesto: BrowserContext) {
+    await contesto.route('https://api.github.com/**', async (route) => {
       this.richieste++
       const r = route.request()
       const headers = {
@@ -127,6 +130,8 @@ export class GitHubFinto {
       }
       const rispondi = (status: number, corpo: unknown = {}) => route.fulfill({ status, headers, json: corpo })
       if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+      if (this.guasto === 'rete') return route.abort()
+      if (this.guasto) return rispondi(this.guasto)
       if (r.headers().authorization !== 'Bearer ' + CHIAVE) return rispondi(401)
       const percorso = new URL(r.url()).pathname
       if (percorso.includes('/copertine/')) {
@@ -158,18 +163,18 @@ export class GitHubFinto {
   }
 }
 
-/** `github` è già collegato alla pagina; ogni errore JavaScript o blocco della CSP fa fallire la prova. */
+/** `github` è già collegato a tutte le pagine; ogni errore JavaScript o blocco della CSP fa fallire la prova. */
 export const test = base.extend<{ github: GitHubFinto }>({
   serviceWorkers: 'block', // altrimenti le richieste a GitHub non passerebbero dal finto
   github: [
-    async ({ page }, usa) => {
+    async ({ page, context }, usa) => {
       const errori: string[] = []
       page.on('pageerror', (e) => errori.push(e.message))
       page.on('console', (m) => {
         if (/Content.Security.Policy/i.test(m.text())) errori.push(m.text())
       })
       const g = new GitHubFinto()
-      await g.collega(page)
+      await g.collega(context)
       await usa(g)
       expect(errori, 'errori nella pagina').toEqual([])
     },

@@ -99,10 +99,14 @@ test("con l'iPhone in orizzontale la serie usa tutta la larghezza", async ({ pag
   expect(titolo.x).toBeLessThanOrEqual(foto.x + 1)
 })
 
-test("con l'iPhone in orizzontale l'avviso di rete assente si legge tutto nella barra", async ({ page, context }) => {
+test("con l'iPhone in orizzontale l'avviso di rete assente si legge tutto nella barra", async ({
+  page,
+  context,
+  github,
+}) => {
   await gira(page)
   await context.setOffline(true)
-  await page.route('https://api.github.com/**', (r) => r.abort())
+  github.guasto = 'rete'
   await page.getByRole('link', { name: 'Da comprare' }).click()
   await page
     .getByRole('button', { name: /^Segna come comprato/ })

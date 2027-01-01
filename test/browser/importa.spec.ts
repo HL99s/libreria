@@ -44,10 +44,9 @@ test('dalla collezione vuota si riprende tutto, foto comprese', async ({ page, g
   expect(github.richieste).toBe(0)
 })
 
-test('su una collezione già presente dice cosa si perde, e si può annullare', async ({ page, context, github }) => {
+test('su una collezione già presente dice cosa si perde, e si può annullare', async ({ page, context }) => {
   await senzaGitHub(page, solo())
   const altra = await context.newPage()
-  await github.collega(altra)
   await altra.goto('/')
   await expect(schede(altra)).toHaveCount(2)
   await vista(page, 'Impostazioni')

@@ -38,7 +38,6 @@ testConProfilo('la demo non tocca nulla di vero', async ({ page, context, github
   const prima = await veri(page)
 
   const d = await context.newPage()
-  await github.collega(d)
   await d.goto('/')
   await sincronizzata(d)
   await expect(schede(d).locator('img')).toHaveCount(2)

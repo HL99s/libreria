@@ -108,15 +108,6 @@ test('la pagina non scorre di lato', async ({ page, github }) => {
   }
 })
 
-const senzaAccesso = (page: Page, status: number) =>
-  page.route('https://api.github.com/**', (r) =>
-    r.fulfill({
-      status,
-      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
-      json: {},
-    }),
-  )
-
 test('con la chiave scaduta il pulsante nelle Impostazioni non cambia mentre si ritenta', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('chiave', 'scaduta'))
   await page.goto('/')
@@ -168,9 +159,9 @@ test('con la chiave scaduta se ne inserisce una nuova da dove ci si trova', asyn
   expect(github.scritture).toBe(0)
 })
 
-test("l'errore sulla chiave non sposta i pulsanti", async ({ page }) => {
+test("l'errore sulla chiave non sposta i pulsanti", async ({ page, github }) => {
   await page.goto('/')
-  await senzaAccesso(page, 404)
+  github.guasto = 404
   const collega = page.getByRole('button', { name: 'Collega', exact: true })
   const prima = await collega.boundingBox()
   await inserisci(page, 'altra')
@@ -218,7 +209,7 @@ test("sull'iPhone le tre scelte si vedono senza scorrere", async ({ page }, info
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0)
 })
 
-test('su ogni telefono i testi più lunghi non spostano i pulsanti', async ({ page }, info) => {
+test('su ogni telefono i testi più lunghi non spostano i pulsanti', async ({ page, github }, info) => {
   test.skip(info.project.name === 'pc', 'riguarda gli schermi stretti')
   // tanta roba in tutte le collezioni: il testo di "Senza GitHub" è il più lungo, e collegandosi si accorcia
   const tante = <T>(n: number, x: T) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${n}-${i}`, x]))
@@ -228,7 +219,7 @@ test('su ogni telefono i testi più lunghi non spostano i pulsanti', async ({ pa
     oggetti: { ...tante(120, astro), ...tante(110, faro) },
   }
   await page.goto('/')
-  await senzaAccesso(page, 404)
+  github.guasto = 404
   const misure = () =>
     Promise.all(
       ['Collega', 'Continua senza GitHub', 'Apri la demo'].map((name) =>
@@ -328,8 +319,6 @@ test('collegando la chiave, ciò che è solo in questo browser si elimina, dopo 
   await soloQui(page)
   await page.getByRole('button', { name: 'Collega GitHub' }).click()
   const domanda = page.getByRole('dialog', { name: "Qui c'è già una collezione" })
-  let richieste = 0
-  page.on('request', (r) => void (richieste += +r.url().startsWith('https://api.github.com/')))
   // prima si conferma, poi si controlla la chiave
   await inserisci(page, '  ') // anche se non c'è scritto nulla di utile, altrimenti il pulsante sembrerebbe rotto
   await expect(domanda).toBeVisible()
@@ -338,7 +327,7 @@ test('collegando la chiave, ciò che è solo in questo browser si elimina, dopo 
   await expect(domanda).toContainText('1 serie')
   await domanda.getByRole('button', { name: 'Annulla' }).click()
   await expect(domanda).toBeHidden()
-  expect(richieste).toBe(0)
+  expect(github.richieste).toBe(0)
   expect(await page.evaluate(() => localStorage.getItem('manga'))).toContain('Prova')
   // si elimina subito, anche se poi la chiave è sbagliata
   await page.getByRole('button', { name: 'Collega', exact: true }).click()

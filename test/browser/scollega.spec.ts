@@ -51,7 +51,7 @@ test('scollega e toglie tutto dal dispositivo, non da GitHub', async ({ page, gi
 
 test('avvisa delle modifiche non inviate, finché non partono', async ({ page, github }) => {
   await entra(page)
-  await page.route('https://api.github.com/**', (r) => r.abort())
+  github.guasto = 'rete'
   await aggiungiVolume(page, 'alba', '7')
   const f = await apriFinestra(page)
   await expect(f.getByRole('alert')).toContainText('modifiche non ancora inviate')
@@ -60,8 +60,7 @@ test('avvisa delle modifiche non inviate, finché non partono', async ({ page, g
   await page.waitForTimeout(400) // la fine dell'apertura
   const misura = await f.boundingBox()
 
-  await page.unroute('https://api.github.com/**')
-  await github.collega(page)
+  github.guasto = 0
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await expect(f.getByRole('button', { name: 'Scollega', exact: true })).toBeVisible()
   await expect(f.getByRole('alert')).toBeEmpty()
@@ -69,10 +68,9 @@ test('avvisa delle modifiche non inviate, finché non partono', async ({ page, g
   expect(github.dati!.serie.alba.vol[7][0]).toBe(1)
 })
 
-test('scollega anche le altre schede del browser', async ({ page, context, github }) => {
+test('scollega anche le altre schede del browser', async ({ page, context }) => {
   await entra(page)
   const altra = await context.newPage()
-  await github.collega(altra)
   await altra.goto('/')
   await sincronizzata(altra)
   await (await apriFinestra(page)).getByRole('button', { name: 'Scollega', exact: true }).click()

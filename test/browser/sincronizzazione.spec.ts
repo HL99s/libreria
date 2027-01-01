@@ -1,4 +1,15 @@
-import { aggiungiVolume, apri, apriSerie, collezione, expect, modificaSerie, sincronizzata, test, vista } from './base'
+import {
+  aggiungiVolume,
+  apri,
+  apriSerie,
+  CHIAVE,
+  collezione,
+  expect,
+  modificaSerie,
+  sincronizzata,
+  test,
+  vista,
+} from './base'
 
 test('unisce le modifiche di due dispositivi', async ({ page, github }) => {
   await apri(page)
@@ -58,23 +69,22 @@ test('due schede del browser non si sovrascrivono', async ({ page, context }) =>
 test('senza rete conserva la modifica e la invia dopo', async ({ page, github, context }) => {
   await apri(page)
   await context.setOffline(true)
-  await page.route('https://api.github.com/**', (r) => r.abort())
+  github.guasto = 'rete'
   await aggiungiVolume(page, 'alba', '7')
   await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare', { timeout: 10_000 })
-  await page.unroute('https://api.github.com/**')
-  await github.collega(page)
+  github.guasto = 0
   await context.setOffline(false)
   await sincronizzata(page)
   expect(github.dati!.serie.alba.vol[7][0]).toBe(1)
 })
 
-test("senza rete l'avviso non sposta la pagina", async ({ page, context }) => {
+test("senza rete l'avviso non sposta la pagina", async ({ page, context, github }) => {
   await apri(page)
   await vista(page, 'Da comprare')
   const titolo = page.getByRole('heading', { name: 'Da comprare' })
   const prima = await titolo.boundingBox()
   await context.setOffline(true)
-  await page.route('https://api.github.com/**', (r) => r.abort())
+  github.guasto = 'rete'
   await page.getByRole('button', { name: 'Segna come comprato: volume 2 Regular' }).first().click()
   await expect(page.locator('#stato')).toHaveText('Nessuna connessione · modifiche da inviare', { timeout: 10_000 })
   if (page.viewportSize()!.width < 800)
@@ -84,7 +94,7 @@ test("senza rete l'avviso non sposta la pagina", async ({ page, context }) => {
 
 test('non sovrascrive un file rovinato', async ({ page, github }) => {
   github.scrivi('dati/novel.json', '{rotto')
-  await page.addInitScript(() => localStorage.setItem('chiave', 'chiave_buona'))
+  await page.addInitScript((k) => localStorage.setItem('chiave', k), CHIAVE)
   await page.goto('/')
   await expect(page.locator('#stato')).toHaveText('File dei dati illeggibile')
   if (page.viewportSize()!.width < 800)
@@ -130,20 +140,18 @@ test("con l'app aperta e visibile le novità arrivano da sole, anche dopo un err
   await expect(titolo('Alba tre')).toBeVisible()
 
   await sincronizzata(page)
-  await page.route('https://api.github.com/**', (r) => r.abort())
+  github.guasto = 'rete'
   await page.clock.fastForward(125_000)
   await expect(page.locator('#stato')).toHaveText('Nessuna connessione')
-  await page.unroute('https://api.github.com/**')
-  await github.collega(page)
+  github.guasto = 0
   await page.clock.fastForward(125_000)
   await sincronizzata(page)
 
   // non mentre è nascosta
-  let richieste = 0
-  page.on('request', (r) => void (richieste += +r.url().includes('api.github.com')))
+  const { richieste } = github
   await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }))
   for (let i = 0; i < 5; i++) await page.clock.fastForward(125_000)
-  expect(richieste).toBe(0)
+  expect(github.richieste).toBe(richieste)
 })
 
 test("un tocco appena aperta l'app non rimette la scheda di prima", async ({ page, github }) => {
@@ -167,14 +175,13 @@ test("un tocco appena aperta l'app non rimette la scheda di prima", async ({ pag
     .toMatchObject({ titolo: 'Alba nuova', cop: 'alba-b.jpg', segui: true })
 })
 
-test("al primo collegamento non dice che la collezione è vuota finché non l'ha scaricata", async ({ page }) => {
-  let guasta = true
-  await page.route('https://api.github.com/**', (r) => (guasta ? r.abort() : r.fallback()))
-  await page.addInitScript((k) => localStorage.setItem('chiave', k), 'chiave_buona')
+test("al primo collegamento non dice che la collezione è vuota finché non l'ha scaricata", async ({ page, github }) => {
+  github.guasto = 'rete'
+  await page.addInitScript((k) => localStorage.setItem('chiave', k), CHIAVE)
   await page.goto('/')
   await expect(page.getByText('La collezione non è ancora arrivata da GitHub.')).toBeVisible()
   await expect(page.getByText(/Questa collezione è vuota/)).toHaveCount(0)
-  guasta = false
+  github.guasto = 0
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await sincronizzata(page)
   await expect(page.getByRole('list', { name: 'Serie' }).getByRole('listitem')).toHaveCount(4)
@@ -190,10 +197,7 @@ test('le Impostazioni dicono dove sta la collezione, la versione e come creare u
   await expect(
     page.getByText(/^Versione (del (?!8 |11 )|dell'(?=8 |11 ))\d{1,2} [a-z]+ \d{4}, \d{2}:\d{2}$/),
   ).toBeVisible()
-  await github.collega(page)
-  await page.route('https://api.github.com/**', (r) =>
-    r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }),
-  )
+  github.guasto = 401
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await page.getByRole('main').getByRole('button', { name: 'Inserisci una nuova chiave' }).click()
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Crea la chiave su GitHub' })).toHaveAttribute(

@@ -83,11 +83,11 @@ test('segnando volumi la griglia non si sposta, anche se la frase in alto cambia
   }
 })
 
-test('"Annulla" resta fermo quando manca la rete', async ({ page, context }) => {
+test('"Annulla" resta fermo quando manca la rete', async ({ page, context, github }) => {
   test.skip(!telefono(page), "sul PC l'avviso sta nella barra laterale")
   await vista(page, 'Da comprare')
   await context.setOffline(true)
-  await page.route('https://api.github.com/**', (r) => r.abort())
+  github.guasto = 'rete'
   await page
     .getByRole('button', { name: /: volume 2 Regular/ })
     .first()
@@ -101,9 +101,7 @@ test('"Annulla" resta fermo quando manca la rete', async ({ page, context }) => 
 test('un errore passeggero di GitHub non sposta la pagina, e sparisce da solo', async ({ page, github }) => {
   const titolo = page.getByRole('heading', { level: 1 })
   const prima = await posto(titolo)
-  await page.route('https://api.github.com/**', (r) =>
-    r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, json: {} }),
-  )
+  github.guasto = 500
   await aggiungiVolume(page, 'alba', '7')
   await vista(page, 'Collezione')
   await expect(page.locator('#stato')).toHaveText('GitHub ha risposto con un errore (500) · modifiche da inviare', {
@@ -116,8 +114,7 @@ test('un errore passeggero di GitHub non sposta la pagina, e sparisce da solo', 
     await expect(avviso).toBeVisible()
     expect(await avviso.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0)
   }
-  await page.unroute('https://api.github.com/**')
-  await github.collega(page)
+  github.guasto = 0
   await page.evaluate(() => dispatchEvent(new Event('online')))
   await sincronizzata(page)
   await expect(avviso).toBeHidden()
