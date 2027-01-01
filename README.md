@@ -26,7 +26,7 @@ Attenzione: collegando la chiave in sviluppo si modificano i dati veri. Per prov
 - `src/services/`: salvataggio nel browser, sincronizzazione con GitHub, copertine, aggiornamenti
 - `src/sw.js`: copia dell'app per aprirla senza rete; versione ed elenco dei file li scrive `vite.config.ts`
 - `scripts/`: i comandi `pubblica`, `copia` e `ripristina`, e `percorso.ts`, che dice se l'app è cambiata e va pubblicata
-- `test/`: tutte le prove. `unit/` per i dati, la sincronizzazione e la scelta del percorso di pubblicazione (`npm test`), `browser/` per l'app compilata e i backup (`npm run prove`)
+- `test/`: tutte le prove. `unit/` per i dati, la sincronizzazione, i backup e la scelta del percorso di pubblicazione (`npm test`), `browser/` per l'app compilata (`npm run prove`)
 
 ## Pubblicazione
 A ogni push GitHub esegue tutte le prove, anche con WebKit (il motore di Safari). Se passano, dal ramo `main` pubblica su GitHub Pages, tranne quando l'app è identica alla versione online (`scripts/percorso.ts`).

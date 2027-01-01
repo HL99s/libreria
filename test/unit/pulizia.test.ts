@@ -1,25 +1,17 @@
 // Pulizia delle foto non più usate su un repository inventato: vedi scripts/pulizia.ts.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { beforeEach, expect, it } from 'vitest'
 import { daTogliere } from '../../scripts/pulizia'
+import { cartella, esegui, git, invia as inviaIl } from './repository'
 
 const ADESSO = new Date('2027-06-30T12:00:00Z')
 let base: string
 let repo: string
 
-const git = (dove: string, giorniFa: number, ...a: string[]) => {
-  const quando = new Date(ADESSO.getTime() - giorniFa * 86_400_000).toISOString()
-  const env = { ...process.env, GIT_AUTHOR_DATE: quando, GIT_COMMITTER_DATE: quando }
-  const chi = ['-c', 'user.name=Prova', '-c', 'user.email=prova@example.com', '-c', 'commit.gpgsign=false']
-  return execFileSync('git', ['-C', dove, ...chi, ...a], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })
-}
-const invia = (giorniFa: number) => {
-  git(repo, giorniFa, 'add', '-A')
-  git(repo, giorniFa, 'commit', '-qm', 'x')
-}
+const giorniFa = (n: number) => new Date(ADESSO.getTime() - n * 86_400_000)
+const invia = (giorni: number) => inviaIl(repo, giorniFa(giorni))
 const foto = (...nomi: string[]) => {
   for (const n of nomi) writeFileSync(join(repo, 'copertine/manga', n), n)
 }
@@ -39,15 +31,14 @@ const manga = (...cop: string[]) =>
   )
 
 beforeEach(() => {
-  base = mkdtempSync(join(tmpdir(), 'pulizia-'))
+  base = cartella()
   repo = join(base, 'dati')
   for (const c of ['dati', 'copertine/manga']) mkdirSync(join(repo, c), { recursive: true })
-  git(repo, 0, 'init', '-q')
+  git(repo, ['init', '-q'])
   foto('a-1.jpg', 'b-1.jpg', 'c-1.jpg', 'd-1.jpg')
   manga('a-1.jpg', 'b-1.jpg', 'c-1.jpg', 'd-1.jpg')
   invia(100)
 })
-afterEach(() => rmSync(base, { recursive: true, force: true }))
 
 it('toglie le foto cambiate e quelle delle voci eliminate, non quelle in uso', () => {
   foto('a-2.jpg', 'è lei-1.jpg')
@@ -98,24 +89,14 @@ it('npm run pulisci: toglie solo dopo la conferma, e la foto resta nella cronolo
   invia((ADESSO.getTime() - Date.now()) / 86_400_000 + 40)
   const remoto = join(base, 'remoto.git')
   execFileSync('git', ['clone', '-q', '--bare', repo, remoto])
-  const chi = { GIT_AUTHOR_NAME: 'Prova', GIT_AUTHOR_EMAIL: 'p@example.com' }
-  const env = {
-    ...process.env,
-    ...chi,
-    GIT_COMMITTER_NAME: 'Prova',
-    GIT_COMMITTER_EMAIL: 'p@example.com',
-    LIBRERIA_DATI: remoto,
-    LIBRERIA_BACKUP: join(base, 'backup'),
-  }
-  const pulisci = (input: string) =>
-    execFileSync('node', ['scripts/salvataggi.ts', 'pulisci'], { encoding: 'utf8', env, input })
-  const foglie = () => git(remoto, 0, 'ls-tree', '-r', '--name-only', 'HEAD', 'copertine/')
+  const pulisci = (input: string) => esegui(['pulisci'], remoto, join(base, 'backup'), input).stdout
+  const foglie = () => git(remoto, ['ls-tree', '-r', '--name-only', 'HEAD', 'copertine/']).split('\n')
   const prima = foglie()
 
   expect(pulisci('\n')).toMatch(/a-1\.jpg[^]*Non ho cambiato nulla/)
-  expect(foglie()).toBe(prima)
+  expect(foglie()).toEqual(prima)
   expect(pulisci('si\n')).toContain('Fatto')
-  expect(foglie()).toBe(prima.replace('copertine/manga/a-1.jpg\n', ''))
-  expect(git(remoto, 0, 'show', 'HEAD^:copertine/manga/a-1.jpg')).toBe('a-1.jpg')
+  expect(foglie()).toEqual(prima.filter((f) => f !== 'copertine/manga/a-1.jpg'))
+  expect(git(remoto, ['show', 'HEAD^:copertine/manga/a-1.jpg'])).toBe('a-1.jpg')
   expect(pulisci('')).toContain('Nessuna foto da togliere')
 }, 60_000)
