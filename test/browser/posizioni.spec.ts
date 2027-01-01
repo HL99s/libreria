@@ -188,18 +188,10 @@ test('cronologia: foto e titolo partono insieme, il mese non copre la riga scelt
   }
 })
 
-test('nei moduli le etichette sono tutte grandi uguali ed "Elimina" parte dove partono i campi', async ({ page }) => {
+test('nei moduli le etichette sono tutte grandi uguali', async ({ page }) => {
   const grande = (l: Locator) => l.evaluate((e) => getComputedStyle(e).fontSize)
   const f = await modificaSerie(page, 'eco')
   expect.soft(await grande(f.getByText('Generi', { exact: true }))).toBe('16px')
-  const sinistra = async (l: Locator) =>
-    l.evaluate((e) => {
-      const r = document.createRange()
-      r.selectNodeContents(e)
-      return r.getBoundingClientRect().left
-    })
-  const campo = await riquadro(f.getByLabel('Titolo', { exact: true }))
-  expect.soft(Math.abs((await sinistra(f.getByText('Elimina serie'))) - campo.x)).toBeLessThan(3)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Aggiungi un volume' }).click()
   const a = page.getByRole('dialog', { name: 'Aggiungi alla serie' })

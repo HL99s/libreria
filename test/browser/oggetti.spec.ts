@@ -1,4 +1,5 @@
 import {
+  elimina,
   apri,
   cerca,
   collezione,
@@ -121,8 +122,13 @@ test.describe('con una collezione', () => {
     await expect(voci(page).filter({ hasText: 'Molo' }).locator('img')).toHaveCount(1)
 
     await voci(page).filter({ hasText: 'Gru' }).getByRole('link').click()
-    await page.getByRole('button', { name: 'Modifica' }).click()
-    await page.getByRole('dialog', { name: 'Modifica set' }).getByRole('button', { name: 'Elimina' }).click()
+    await page.getByRole('button', { name: 'Elimina set' }).click()
+    const domanda = page.getByRole('dialog', { name: 'Eliminare il set?' })
+    await expect(domanda).toContainText('Elimini Gru dalla collezione.')
+    await domanda.getByRole('button', { name: 'Annulla' }).click()
+    await expect(domanda).toBeHidden()
+    await expect(page.getByRole('heading', { name: 'Gru' })).toBeVisible()
+    await elimina(page)
     await expect(voci(page)).toHaveCount(2)
     await messaggio(page).getByRole('button', { name: 'Annulla' }).click()
     await expect(voci(page)).toHaveCount(3)
@@ -284,8 +290,7 @@ test.describe('con una collezione', () => {
     await voci(page)
       .getByRole('link', { name: /Bardo errante/ })
       .click()
-    await page.getByRole('button', { name: 'Modifica' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Elimina' }).click()
+    await elimina(page)
     const annulla = messaggio(page).getByRole('button', { name: 'Annulla' })
     await expect(annulla).toBeVisible()
     // la scritta, quando non ci sta, è tagliata dal suo contenitore

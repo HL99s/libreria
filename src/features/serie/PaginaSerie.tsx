@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { flushSync } from 'react-dom'
-import { Button, Text, Title } from '@mantine/core'
+import { Button, Group, Text, Title } from '@mantine/core'
 import { Link, useParams } from 'react-router'
 import { ultimaCollezione, useSerie } from '../../shared/collezione'
 import { BarraPagina } from '../../shared/BarraPagina'
 import { Copertina } from '../../shared/Copertina'
+import { Elimina } from '../../shared/Elimina'
 import { useTorna } from '../../shared/indietro'
 import { Ingrandibile } from '../../shared/Ingrandibile'
 import { COLLEZIONI } from '../../domain/collezioni'
-import { conGiorno } from '../../domain/testi'
+import { copie, etichette } from '../../domain/serie'
+import { alNumero, conGiorno } from '../../domain/testi'
+import type { Serie } from '../../domain/tipi'
 import { senzaTipo, tipoDi } from '../../domain/tipoSerie'
 import { useDeposito } from '../../services/deposito'
 import { AggiungiVolume } from './AggiungiVolume'
@@ -20,6 +22,16 @@ import stile from './PaginaSerie.module.css'
 import { SchedaVolume } from './SchedaVolume'
 import { Sezione } from './Sezione'
 import { StatoSerie } from './StatoSerie'
+
+/** Cosa si perde eliminandola: " e i 9 volumi che contiene", ma "gli 8" e "gli 11". */
+function contenuto(s: Serie) {
+  const volumi = copie(s)
+  const extra = etichette(s.ed, '').length
+  if (volumi === 1) return ' e il volume che contiene'
+  if (volumi) return ` e ${alNumero(volumi).startsWith("all'") ? 'gli' : 'i'} ${volumi} volumi che contiene`
+  // un cofanetto non conta come volume
+  return extra ? ` e ${extra === 1 ? "l'extra" : 'gli extra'} che contiene` : ''
+}
 
 export function PaginaSerie() {
   const { id = '' } = useParams()
@@ -69,11 +81,24 @@ export function PaginaSerie() {
           />
           <Sezione titolo="Stato della serie">
             <StatoSerie id={id} serie={s} />
-            {s.aggiunta && (
-              <Text size="sm" c="var(--tenue)" ta="right" mt="lg">
-                Nella collezione {conGiorno('dal', s.aggiunta)}
-              </Text>
-            )}
+            <Group justify="space-between" gap="xs" mt="lg">
+              <Elimina
+                nome="Elimina serie"
+                domanda="Eliminare la serie?"
+                elimina={() => {
+                  indietro()
+                  eliminaSerie(id)
+                }}
+              >
+                Elimini {senzaTipo(s.titolo)}
+                {contenuto(s)}.
+              </Elimina>
+              {s.aggiunta && (
+                <Text size="sm" c="var(--tenue)">
+                  Nella collezione {conGiorno('dal', s.aggiunta)}
+                </Text>
+              )}
+            </Group>
           </Sezione>
         </div>
       </div>
@@ -97,18 +122,7 @@ export function PaginaSerie() {
         <AggiungiVolume id={id} serie={s} volume={nuovo === true ? undefined : nuovo} chiudi={() => setNuovo(false)} />
       )}
       {etichetta && <ModificaEtichetta id={id} serie={s} {...etichetta} chiudi={() => setEtichetta(null)} />}
-      {modifica && (
-        <ModuloSerie
-          id={id}
-          chiudi={() => setModifica(false)}
-          suElimina={() => {
-            // la finestra va chiusa prima: finché è aperta "Indietro" chiuderebbe solo quella
-            flushSync(() => setModifica(false))
-            indietro()
-            eliminaSerie(id)
-          }}
-        />
-      )}
+      {modifica && <ModuloSerie id={id} chiudi={() => setModifica(false)} />}
     </>
   )
 }

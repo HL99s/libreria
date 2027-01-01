@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { flushSync } from 'react-dom'
 import { Button, Text, Title } from '@mantine/core'
 import { Link, useParams } from 'react-router'
 import { BarraPagina } from '../../shared/BarraPagina'
 import { ultimaCollezione, useOggetto } from '../../shared/collezione'
 import { Copertina } from '../../shared/Copertina'
+import { Elimina } from '../../shared/Elimina'
 import { useTorna } from '../../shared/indietro'
 import { Ingrandibile } from '../../shared/Ingrandibile'
 import { COLLEZIONI } from '../../domain/collezioni'
@@ -78,21 +78,21 @@ export function PaginaOggetto() {
               ))}
             </dl>
           )}
+          <div className={stile.elimina}>
+            <Elimina
+              nome={PAROLE[o.tipo].elimina}
+              domanda={PAROLE[o.tipo].eliminare}
+              elimina={() => {
+                torna()
+                eliminaConAvviso(id)
+              }}
+            >
+              Elimini {o.nome} {o.cercato ? 'da quelli da comprare' : 'dalla collezione'}.
+            </Elimina>
+          </div>
         </div>
       </div>
-      {modifica && (
-        <ModuloOggetto
-          id={id}
-          tipo={o.tipo}
-          chiudi={() => setModifica(false)}
-          suElimina={() => {
-            // la finestra va chiusa prima: finché è aperta "Indietro" chiuderebbe solo quella
-            flushSync(() => setModifica(false))
-            torna()
-            eliminaConAvviso(id)
-          }}
-        />
-      )}
+      {modifica && <ModuloOggetto id={id} tipo={o.tipo} chiudi={() => setModifica(false)} />}
     </>
   )
 }

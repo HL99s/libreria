@@ -8,6 +8,7 @@
 .cercato { color: var(--comprare); font-weight: 600; }
 .dati { margin: 20px 0 0; }
 .dati > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.elimina { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--linea); }
 .dati dt { color: var(--tenue); }
 .dati dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; white-space: pre-line; }
 /* con l'app installata su un iPhone 13 i dati si vedono senza scorrere */

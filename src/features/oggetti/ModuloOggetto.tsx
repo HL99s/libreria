@@ -20,11 +20,10 @@ interface Props {
   tipo: TipoOggetto
   chiudi: () => void
   suCreato?: (id: string) => void
-  suElimina?: () => void
 }
 
 /** Dati di un Funko Pop o di un set LEGO, nuovo o da cambiare. */
-export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) {
+export function ModuloOggetto({ id, tipo, chiudi, suCreato }: Props) {
   const parole = PAROLE[tipo]
   const voci = useOggetti(tipo)
   // su iPhone il fuoco all'apertura fa scorrere il modulo e nasconde il nome del campo
@@ -148,14 +147,7 @@ export function ModuloOggetto({ id, tipo, chiudi, suCreato, suElimina }: Props) 
             <Text role="alert" mb="xs" c="var(--rosso-testo)" hidden={!copertina.guasto}>
               {copertina.guasto}
             </Text>
-            <Group justify="space-between">
-              {id ? (
-                <Button variant="subtle" color="red" c="var(--rosso-testo)" ml={-12} px={12} onClick={suElimina}>
-                  Elimina
-                </Button>
-              ) : (
-                <span />
-              )}
+            <Group justify="flex-end">
               <Button type="submit" loading={copertina.occupata}>
                 {id ? 'Salva' : 'Aggiungi'}
               </Button>

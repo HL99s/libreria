@@ -1,5 +1,17 @@
 import type { Page } from '@playwright/test'
-import { apri, apriSerie, CHIAVE, collezione, copia, expect, oggetti, schede, sincronizzata, vista } from './base'
+import {
+  elimina,
+  apri,
+  apriSerie,
+  CHIAVE,
+  collezione,
+  copia,
+  expect,
+  oggetti,
+  schede,
+  sincronizzata,
+  vista,
+} from './base'
 import { test, testConProfilo } from './base'
 
 const barra = (p: Page) => p.getByRole('region', { name: 'Demo' })
@@ -180,9 +192,7 @@ test('dalla schermata di accesso, sempre da capo, con il tema scelto', async ({ 
     await expect(schede(page)).toHaveCount(7)
     await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark')
     await schede(page).first().getByRole('link').click()
-    await page.getByRole('button', { name: 'Modifica' }).click()
-    await page.getByRole('button', { name: 'Elimina serie' }).click()
-    await page.getByRole('button', { name: 'Elimina', exact: true }).click()
+    await elimina(page)
     await expect(schede(page)).toHaveCount(6)
     // la scritta non copre "Annulla" né la barra
     const [annulla, demo] = [page.getByRole('status').getByRole('button', { name: 'Annulla' }), barra(page)]

@@ -7,8 +7,8 @@ import { Finestra, Fondo, SENZA_SPOSTARE } from '../../shared/Finestra'
 import { useVoci } from '../../shared/collezione'
 import { usePc } from '../../shared/schermo'
 import { GENERI, inOrdine, MASSIMO_GENERI, TARGET } from '../../domain/generi'
-import { campiDi, copie, etichette, salvaSerie, type CampiSerie } from '../../domain/serie'
-import { alNumero, norm, oggi } from '../../domain/testi'
+import { campiDi, salvaSerie, type CampiSerie } from '../../domain/serie'
+import { norm, oggi } from '../../domain/testi'
 import { conTipo, senzaTipo, tipoDi, type Tipo } from '../../domain/tipoSerie'
 import { testo as inJson } from '../../domain/unione'
 import { dati } from '../../services/archivio'
@@ -35,11 +35,10 @@ interface Props {
   tipoProposto?: Tipo
   chiudi: () => void
   suCreata?: (id: string) => void
-  suElimina?: () => void
 }
 
 /** Dati di una serie. Volumi ed extra non sono qui: si segnano dalla pagina della serie. */
-export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', chiudi, suCreata, suElimina }: Props) {
+export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', chiudi, suCreata }: Props) {
   const voci = useVoci()
   // su iPhone il fuoco all'apertura fa scorrere il modulo e nasconde il nome del campo
   const pc = usePc()
@@ -57,7 +56,6 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
   const campoTitolo = useRef<HTMLInputElement>(null)
   const copertina = useSceltaCopertina()
   const [uscita, setUscita] = useState(false)
-  const [elimina, setElimina] = useState(false)
   const editori = [...new Set(voci.flatMap(([, s]) => s.editore || []))].sort()
   const metti = (c: Partial<CampiSerie>) => setCampi((x) => ({ ...x, ...c }))
   const testo = (nome: 'editore' | 'altri' | 'aggiunta') => ({
@@ -70,14 +68,6 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
     copertina.cambiata || Object.entries(campi).some(([k, v]) => inJson(v) !== inJson(iniziali[k as keyof CampiSerie]))
   useAvvisaUscita(cambiato)
   const esci = () => (cambiato ? setUscita(true) : chiudi())
-
-  // com'è adesso, non all'apertura: possono essere arrivati altri volumi
-  const attuale = id ? dati.get().serie[id] : undefined
-  const volumi = attuale ? copie(attuale) : 0
-  const extra = etichette(attuale?.ed, '').length
-  const piena = volumi > 0 || extra > 0
-  /** "i 9 volumi", ma "gli 8" e "gli 11". */
-  const articolo = alNumero(volumi).startsWith("all'") ? 'gli' : 'i'
 
   function sbagliato(testo: string) {
     setErrore(testo)
@@ -101,7 +91,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
   }
 
   return (
-    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={esci} modulo larga coperta={uscita || elimina}>
+    <Finestra titolo={id ? 'Modifica serie' : 'Aggiungi serie'} chiudi={esci} modulo larga coperta={uscita}>
       <form onSubmit={salva}>
         <Stack>
           <div className={stile.campi}>
@@ -165,21 +155,7 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
             <Text role="alert" mb="xs" c="var(--rosso-testo)" hidden={!copertina.guasto}>
               {copertina.guasto}
             </Text>
-            <Group justify="space-between">
-              {id ? (
-                <Button
-                  variant="subtle"
-                  color="red"
-                  c="var(--rosso-testo)"
-                  ml={-12}
-                  px={12}
-                  onClick={() => (piena ? setElimina(true) : suElimina?.())}
-                >
-                  Elimina serie
-                </Button>
-              ) : (
-                <span />
-              )}
+            <Group justify="flex-end">
               <Button type="submit" loading={copertina.occupata}>
                 {id ? 'Salva' : 'Aggiungi'}
               </Button>
@@ -187,22 +163,6 @@ export function ModuloSerie({ id, titoloProposto = '', tipoProposto = 'manga', c
           </Fondo>
         </Stack>
       </form>
-      {elimina && (
-        <Conferma
-          titolo="Eliminare la serie?"
-          no="Annulla"
-          si="Elimina"
-          perde
-          chiudi={() => setElimina(false)}
-          conferma={() => suElimina?.()}
-        >
-          {volumi === 0
-            ? `Elimini anche ${extra === 1 ? "l'extra" : 'gli extra'} che contiene.`
-            : volumi === 1
-              ? 'Elimini anche il volume che contiene.'
-              : `Elimini anche ${articolo} ${volumi} volumi che contiene.`}
-        </Conferma>
-      )}
       {uscita && (
         <Conferma
           titolo="Modifiche non salvate"

@@ -234,6 +234,17 @@ export async function modificaSerie(page: Page, titolo: string, collezione?: str
   await expect(f).toBeVisible()
   return f
 }
+/** Dalla pagina di una serie, un Funko o un set. */
+export async function elimina(page: Page) {
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: /^Elimina / })
+    .click()
+  await page
+    .getByRole('dialog', { name: /^Eliminare / })
+    .getByRole('button', { name: 'Elimina', exact: true })
+    .click()
+}
 /** Segna un volume qualsiasi, anche oltre l'ultimo. */
 export async function aggiungiVolume(page: Page, titolo: string, n: string) {
   await apriSerie(page, titolo)

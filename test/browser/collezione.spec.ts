@@ -1,4 +1,5 @@
 import {
+  elimina,
   aggiungiVolume,
   apri,
   apriSerie,
@@ -440,16 +441,19 @@ test('più volumi in una volta, con un solo "Annulla"', async ({ page }) => {
   await expect(page.getByText('Hai 4 volumi')).toBeVisible()
 })
 
-test('una serie con dei volumi si elimina solo dopo averlo confermato', async ({ page }) => {
+test('una serie si elimina dalla sua pagina, non da "Modifica", e solo dopo averlo confermato', async ({ page }) => {
   const f = await modificaSerie(page, 'alba')
+  await expect(f.getByRole('button', { name: /Elimina/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(f).toBeHidden()
   const domanda = page.getByRole('dialog', { name: 'Eliminare la serie?' })
-  await f.getByRole('button', { name: 'Elimina serie' }).click()
-  await expect(domanda).toContainText('Elimini anche i 4 volumi che contiene.')
+  const pulsante = page.getByRole('button', { name: 'Elimina serie' })
+  await pulsante.click()
+  await expect(domanda).toContainText("Elimini Alba d'acciaio e i 4 volumi che contiene.")
   await page.keyboard.press('Escape')
   await expect(domanda).toBeHidden()
-  await expect(f).toBeVisible()
-  await f.getByRole('button', { name: 'Elimina serie' }).click()
-  await domanda.getByRole('button', { name: 'Elimina', exact: true }).click()
+  await expect(pulsante).toBeFocused()
+  await elimina(page)
   await expect(messaggio(page)).toContainText('Serie eliminata')
   await cerca(page, '')
   await expect(schede(page)).toHaveCount(3)
@@ -586,15 +590,14 @@ test('le frasi si accordano con quanti volumi ed extra ci sono', async ({ page, 
   const saltato = page.getByRole('dialog', { name: "C'è un volume saltato" })
   await expect(saltato).toContainText('Manca il volume 8.')
   await saltato.getByRole('button', { name: 'Annulla' }).click()
-  await page.getByRole('button', { name: 'Modifica' }).click()
   await page.getByRole('button', { name: 'Elimina serie' }).click()
-  await expect(page.getByText('Elimini anche gli 8 volumi che contiene.')).toBeVisible()
+  await expect(page.getByText("Elimini Alba d'acciaio e gli 8 volumi che contiene.")).toBeVisible()
 })
 
 test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {
   await collezioneAperta(page, 'Light novel')
   await page.getByRole('button', { name: 'Aggiungi serie' }).click()
-  let f = page.getByRole('dialog', { name: 'Aggiungi serie' })
+  const f = page.getByRole('dialog', { name: 'Aggiungi serie' })
   const titolo = f.getByLabel('Titolo', { exact: true })
   const aggiungi = f.getByRole('button', { name: 'Aggiungi', exact: true })
   await aggiungi.click()
@@ -609,8 +612,8 @@ test('serie nuova, controlli ed eliminazione', async ({ page, github }) => {
   await expect(page.getByRole('switch', { name: 'Serie completa' })).toBeDisabled()
   await expect(page.getByText('Light novel', { exact: true })).toBeVisible()
 
-  f = await modificaSerie(page, 'zefiro', 'Light novel')
-  await f.getByRole('button', { name: 'Elimina serie' }).click()
+  // anche se è vuota si chiede conferma
+  await elimina(page)
   await cerca(page, '')
   await expect(schede(page)).toHaveCount(1)
   await messaggio(page).getByRole('button', { name: 'Annulla' }).click()

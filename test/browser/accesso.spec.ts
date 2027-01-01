@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { collezione, oggetti, apri, CHIAVE, expect, schede, sincronizzata, test, vista } from './base'
+import { elimina, collezione, oggetti, apri, CHIAVE, expect, schede, sincronizzata, test, vista } from './base'
 
 /** Senza GitHub, con una serie inserita solo in questo browser. */
 async function soloQui(page: Page) {
@@ -326,8 +326,7 @@ test('di una serie già eliminata non si chiede e su GitHub non arriva', async (
   await soloQui(page)
   await vista(page, 'Collezione')
   await schede(page).getByRole('link').click()
-  await page.getByRole('button', { name: 'Modifica' }).click()
-  await page.getByRole('button', { name: 'Elimina serie' }).click()
+  await elimina(page)
   await expect(schede(page)).toHaveCount(0)
   await vista(page, 'Impostazioni')
   await expect(page.getByRole('button', { name: 'Elimina da questo browser' })).toHaveCount(0)
