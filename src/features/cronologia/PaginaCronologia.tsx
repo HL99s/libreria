@@ -6,6 +6,7 @@ import { cronologia, type Gruppo, type Quanti } from '../../domain/cronologia'
 import { COLLEZIONI } from '../../domain/collezioni'
 import type { VoceOggetto } from '../../domain/oggetti'
 import { inTesto, maiuscola, quanti } from '../../domain/testi'
+import { senzaTipo, tipoDi } from '../../domain/tipoSerie'
 import stile from './PaginaCronologia.module.css'
 
 const scrivi = (giorno: string, come: Intl.DateTimeFormatOptions) =>
@@ -87,6 +88,12 @@ function RigaOggetto({ voce: [id, o] }: { voce: VoceOggetto }) {
 }
 
 function Riga({ id, s, regular, speciali, extra }: Gruppo) {
+  const testo = [
+    tipoDi(s) === 'novel' && COLLEZIONI.novel.nome, // un manga può avere lo stesso titolo
+    regular.length > 0 && `${regular.length === 1 ? 'Volume' : 'Volumi'} ${inTesto(regular)}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <li>
       <Link to={'/serie/' + id} className={stile.serie}>
@@ -94,13 +101,9 @@ function Riga({ id, s, regular, speciali, extra }: Gruppo) {
           <Copertina titolo={s.titolo} file={s.cop} />
         </span>
         <span className={stile.dati}>
-          <b>{s.titolo}</b>
+          <b>{senzaTipo(s.titolo)}</b>
           <span className={stile.volumi}>
-            {regular.length > 0 && (
-              <span>
-                {regular.length === 1 ? 'Volume' : 'Volumi'} {inTesto(regular)}
-              </span>
-            )}
+            {testo && <span>{testo}</span>}
             {speciali.map(([n, e]) => (
               <span key={n + '|' + e} className={stile.speciale}>
                 {n} {e}

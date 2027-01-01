@@ -771,6 +771,16 @@ test('manga e novel con lo stesso nome si distinguono', async ({ page, github })
   await expect(top.getByRole('link', { name: /Cometa/ })).toHaveAttribute('href', '#/serie/cometa2')
   await page.getByRole('radiogroup', { name: 'Quali serie' }).getByText('Light novel').click()
   await expect(top.getByRole('link', { name: /Cometa/ })).toHaveAttribute('href', '#/serie/cometa')
+  await github.arriva(page, (d) => {
+    d.serie.cometa.vol[5] = [1, Date.UTC(2027, 1, 10, 12)]
+    d.serie.cometa2.vol[5] = [1, Date.UTC(2027, 1, 10, 13)] // nello stesso istante sembrerebbero importate
+  })
+  await vista(page, 'Cronologia')
+  for (const [name, id] of [
+    ['Cometa Volume 5', 'cometa2'],
+    ['Cometa Light novel · Volume 5', 'cometa'],
+  ])
+    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', '#/serie/' + id)
 })
 
 test('una serie resta nella sua collezione, anche scrivendo "(novel)" nel titolo', async ({ page, github }) => {
